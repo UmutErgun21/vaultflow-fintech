@@ -1,0 +1,457 @@
+'use strict';
+
+/* ==========================================================================
+   VaultFlow - Stage 2 enhancements
+   Live analytics (Chart.js), theme manager, KPI count-up, list animations,
+   sample data reset. Works alongside the untouched Stage 1 app.js.
+   ========================================================================== */
+(() => {
+  const DATA_KEY = 'vaultflow_data_v1';
+  const THEME_KEY = 'vaultflow_theme';
+  const RESET_FLAG = 'vaultflow_reset_done';
+  const EVENT_DATA = 'vaultflow:data-changed';
+  const EVENT_THEME = 'vaultflow:theme-changed';
+
+  const CATEGORY_COLORS = {
+    'Maaş': '#10B981',
+    'Freelance/Ek Gelir': '#22D3EE',
+    'Kira & Aidat': '#F43F5E',
+    'Market & Gıda': '#F59E0B',
+    'Faturalar': '#FACC15',
+    'Ulaşım': '#38BDF8',
+    'Teknoloji & Abonelik': '#A78BFA',
+    'Yatırım': '#D4AF37',
+    'Diğer': '#94A3B8'
+  };
+
+  const moneyFmt = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 2 });
+  const rateFmt = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const compactFmt = new Intl.NumberFormat('tr-TR', { notation: 'compact', maximumFractionDigits: 1 });
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+  /** Reads transactions straight from localStorage (single source of truth) */
+  const readTransactions = () => {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(DATA_KEY));
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      return [];
+    }
+  };
+
+  /** Small toast helper that reuses the .toast styles from index.html */
+  const showToast = (message, color, icon) => {
+    const stack = document.getElementById('toast-stack');
+    if (!stack) return;
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.style.setProperty('--c', color);
+    const iconEl = document.createElement('iconify-icon');
+    iconEl.setAttribute('icon', icon);
+    const text = document.createElement('span');
+    text.textContent = message;
+    el.append(iconEl, text);
+    stack.appendChild(el);
+    setTimeout(() => {
+      el.classList.add('out');
+      setTimeout(() => el.remove(), 320);
+    }, 3200);
+  };
+
+  /* ------------------------------------------------------------------------
+     Storage bridge: same-tab writes do not fire the native "storage" event,
+     so writes to the VaultFlow data key are wrapped to emit a custom event.
+     ------------------------------------------------------------------------ */
+  const installStorageBridge = () => {
+    const nativeSet = Storage.prototype.setItem;
+    const nativeRemove = Storage.prototype.removeItem;
+    const notify = (storage, key) => {
+      if (key === DATA_KEY && storage === window.localStorage) {
+        document.dispatchEvent(new CustomEvent(EVENT_DATA));
+      }
+    };
+    Storage.prototype.setItem = function (key, value) {
+      nativeSet.call(this, key, value);
+      notify(this, key);
+    };
+    Storage.prototype.removeItem = function (key) {
+      nativeRemove.call(this, key);
+      notify(this, key);
+    };
+  };
+
+  /* ------------------------------------------------------------------------
+     Theme manager (dark carbon / light)
+     ------------------------------------------------------------------------ */
+  const initTheme = () => {
+    const button = document.getElementById('theme-toggle-btn');
+    if (!button) return;
+    button.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem(THEME_KEY, next); } catch (error) { /* storage unavailable */ }
+      document.dispatchEvent(new CustomEvent(EVENT_THEME, { detail: next }));
+    });
+  };
+
+  /* ------------------------------------------------------------------------
+     KPI count-up: watches the KPI elements that app.js writes to and animates
+     from the previously shown value to the new one.
+     ------------------------------------------------------------------------ */
+  class KpiCountUp {
+    constructor(ids) {
+      this.items = ids
+        .map((id) => document.getElementById(id))
+        .filter(Boolean)
+        .map((el) => ({ el, shown: 0, written: null, frame: 0, isRate: false }));
+      this.items.forEach((item) => {
+        new MutationObserver(() => this.onChange(item))
+          .observe(item.el, { childList: true, characterData: true, subtree: true });
+      });
+    }
+
+    parse(text) {
+      const negative = /[−-]/.test(text);
+      const value = parseFloat(text.replace(/[^\d,]/g, '').replace(',', '.'));
+      return Number.isFinite(value) ? (negative ? -value : value) : null;
+    }
+
+    format(item, value) {
+      if (item.isRate) return `%${rateFmt.format(value)}`;
+      return (value < 0 ? '−' : '') + moneyFmt.format(Math.abs(value));
+    }
+
+    onChange(item) {
+      const { el } = item;
+      const finalText = el.textContent;
+      if (finalText === item.written) return; // our own animation frame
+      const target = this.parse(finalText);
+      if (target === null) return;
+
+      item.isRate = finalText.trim().startsWith('%');
+      cancelAnimationFrame(item.frame);
+      const from = item.shown;
+      if (reducedMotion || from === target) {
+        item.shown = target;
+        item.written = finalText;
+        return;
+      }
+
+      const startText = this.format(item, from);
+      item.written = startText;
+      el.textContent = startText;
+
+      const duration = 950;
+      const start = performance.now();
+      const tick = (now) => {
+        const t = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const value = from + (target - from) * eased;
+        const output = t < 1 ? this.format(item, value) : finalText;
+        item.shown = t < 1 ? value : target;
+        item.written = output;
+        el.textContent = output;
+        if (t < 1) item.frame = requestAnimationFrame(tick);
+      };
+      item.frame = requestAnimationFrame(tick);
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Transaction list animations: staggered intro on first render and a
+     slide-in highlight for newly added rows only.
+     ------------------------------------------------------------------------ */
+  class ListAnimator {
+    constructor(listId) {
+      this.list = document.getElementById(listId);
+      if (!this.list) return;
+      this.known = new Set(readTransactions().map((t) => t.id));
+      this.pending = new Set();
+      this.introDone = false;
+
+      document.addEventListener(EVENT_DATA, () => {
+        const ids = readTransactions().map((t) => t.id);
+        ids.forEach((id) => { if (!this.known.has(id)) this.pending.add(id); });
+        this.known = new Set(ids);
+      });
+      new MutationObserver(() => this.onRender()).observe(this.list, { childList: true });
+    }
+
+    onRender() {
+      const rows = [...this.list.querySelectorAll('.tx')];
+      if (!rows.length) return;
+      if (!this.introDone) {
+        this.introDone = true;
+        rows.forEach((row, index) => {
+          row.style.setProperty('--i', index);
+          row.classList.add('tx-intro');
+        });
+        this.pending.clear();
+        return;
+      }
+      rows.forEach((row) => {
+        const button = row.querySelector('[data-delete]');
+        if (button && this.pending.has(button.dataset.delete)) row.classList.add('tx-new');
+      });
+      this.pending.clear();
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Sample data reset: clears the data key and reloads so app.js re-seeds.
+     ------------------------------------------------------------------------ */
+  const initReset = () => {
+    const button = document.getElementById('reset-data-btn');
+    if (button) {
+      button.addEventListener('click', () => {
+        const message = 'Tüm işlemleriniz silinecek ve örnek veriler geri yüklenecek. Devam etmek istiyor musunuz?';
+        if (!window.confirm(message)) return;
+        try {
+          sessionStorage.setItem(RESET_FLAG, '1');
+          localStorage.removeItem(DATA_KEY);
+        } catch (error) { /* storage unavailable */ }
+        window.location.reload();
+      });
+    }
+    try {
+      if (sessionStorage.getItem(RESET_FLAG)) {
+        sessionStorage.removeItem(RESET_FLAG);
+        showToast('Örnek veriler geri yüklendi.', '#D4AF37', 'lucide:rotate-ccw');
+      }
+    } catch (error) { /* storage unavailable */ }
+  };
+
+  /* ------------------------------------------------------------------------
+     Live analytics (Chart.js)
+     ------------------------------------------------------------------------ */
+  const gradientFill = (chart, rgb, topAlpha, bottomAlpha) => {
+    const { ctx, chartArea } = chart;
+    if (!chartArea) return `rgba(${rgb}, ${topAlpha})`;
+    const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+    gradient.addColorStop(0, `rgba(${rgb}, ${topAlpha})`);
+    gradient.addColorStop(1, `rgba(${rgb}, ${bottomAlpha})`);
+    return gradient;
+  };
+
+  /** Draws the total expense in the middle of the doughnut */
+  const centerTextPlugin = {
+    id: 'centerText',
+    afterDraw(chart) {
+      if (!chart.$theme || !chart.chartArea) return;
+      const { ctx, chartArea } = chart;
+      const cx = (chartArea.left + chartArea.right) / 2;
+      const cy = (chartArea.top + chartArea.bottom) / 2;
+      const arc = chart.getDatasetMeta(0).data[0];
+      const inner = arc ? arc.innerRadius : 80;
+      const amount = moneyFmt.format(chart.$total || 0);
+      const size = Math.max(11, Math.min(19, (inner * 1.7) / (amount.length * 0.62)));
+      ctx.save();
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = chart.$theme.text;
+      ctx.font = "600 12px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText('Toplam Gider', cx, cy - size * 0.9);
+      ctx.fillStyle = chart.$theme.ink;
+      ctx.font = `600 ${size}px 'JetBrains Mono', monospace`;
+      ctx.fillText(amount, cx, cy + size * 0.5);
+      ctx.restore();
+    }
+  };
+
+  const summarize = (items) => {
+    const now = new Date();
+    const months = Array.from({ length: 6 }, (_, i) => {
+      const d = new Date(now.getFullYear(), now.getMonth() - (5 - i), 1);
+      return {
+        key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`,
+        label: d.toLocaleDateString('tr-TR', { month: 'short', year: '2-digit' }),
+        income: 0,
+        expense: 0
+      };
+    });
+    const monthMap = new Map(months.map((m) => [m.key, m]));
+    const byCategory = {};
+    let totalExpense = 0;
+
+    items.forEach((t) => {
+      if (t.type === 'expense') {
+        byCategory[t.category] = (byCategory[t.category] || 0) + t.amount;
+        totalExpense += t.amount;
+      }
+      const month = monthMap.get(String(t.date).slice(0, 7));
+      if (month) month[t.type === 'income' ? 'income' : 'expense'] += t.amount;
+    });
+
+    const categories = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
+    return { categories, totalExpense, months };
+  };
+
+  class AnalyticsCharts {
+    constructor() {
+      this.refs = {
+        category: { canvas: document.getElementById('category-chart'), empty: document.getElementById('category-empty') },
+        cashflow: { canvas: document.getElementById('cashflow-chart'), empty: document.getElementById('cashflow-empty') }
+      };
+      if (!this.refs.category.canvas || !this.refs.cashflow.canvas) return;
+
+      if (typeof Chart === 'undefined') {
+        Object.values(this.refs).forEach(({ canvas, empty }) => {
+          canvas.style.opacity = '0';
+          empty.querySelector('span').textContent = 'Grafik kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.';
+          empty.hidden = false;
+        });
+        return;
+      }
+
+      Chart.defaults.font.family = "'Plus Jakarta Sans', system-ui, sans-serif";
+      Chart.defaults.font.size = 12;
+      this.categoryChart = this.buildCategoryChart();
+      this.cashChart = this.buildCashflowChart();
+      this.applyTheme(false);
+      this.refresh();
+
+      document.addEventListener(EVENT_DATA, () => this.refresh());
+      document.addEventListener(EVENT_THEME, () => this.applyTheme(true));
+    }
+
+    tooltipBase() {
+      return { padding: 12, cornerRadius: 10, boxPadding: 5, borderWidth: 1, usePointStyle: true };
+    }
+
+    buildCategoryChart() {
+      return new Chart(this.refs.category.canvas, {
+        type: 'doughnut',
+        data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderWidth: 3, hoverOffset: 10 }] },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '70%',
+          layout: { padding: 8 },
+          animation: { duration: 900, easing: 'easeOutQuart' },
+          plugins: {
+            legend: { position: 'bottom', labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 14 } },
+            tooltip: {
+              ...this.tooltipBase(),
+              callbacks: {
+                label: (ctx) => {
+                  const total = ctx.chart.$total || 1;
+                  const percent = (ctx.parsed / total) * 100;
+                  return ` ${ctx.label}: ${moneyFmt.format(ctx.parsed)} (%${rateFmt.format(percent)})`;
+                }
+              }
+            }
+          }
+        },
+        plugins: [centerTextPlugin]
+      });
+    }
+
+    buildCashflowChart() {
+      return new Chart(this.refs.cashflow.canvas, {
+        data: {
+          labels: [],
+          datasets: [
+            {
+              type: 'bar', label: 'Gelir', data: [], order: 2, borderRadius: 8, borderSkipped: false, maxBarThickness: 32,
+              backgroundColor: (ctx) => gradientFill(ctx.chart, '16, 185, 129', 0.95, 0.15)
+            },
+            {
+              type: 'bar', label: 'Gider', data: [], order: 2, borderRadius: 8, borderSkipped: false, maxBarThickness: 32,
+              backgroundColor: (ctx) => gradientFill(ctx.chart, '244, 63, 94', 0.95, 0.15)
+            },
+            {
+              type: 'line', label: 'Net Nakit Akışı', data: [], order: 1, tension: 0.4, borderWidth: 3,
+              borderColor: '#D4AF37', backgroundColor: '#D4AF37', pointRadius: 4, pointHoverRadius: 7, pointBorderWidth: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          animation: { duration: 900, easing: 'easeOutQuart' },
+          scales: {
+            x: { grid: { display: false }, border: { display: false } },
+            y: { border: { display: false }, ticks: { callback: (value) => `₺${compactFmt.format(value)}` } }
+          },
+          plugins: {
+            legend: { labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 16 } },
+            tooltip: {
+              ...this.tooltipBase(),
+              callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${moneyFmt.format(ctx.parsed.y)}` }
+            }
+          }
+        }
+      });
+    }
+
+    /** Re-reads theme tokens from CSS variables and repaints both charts */
+    applyTheme(animate) {
+      const tokens = {
+        text: cssVar('--chart-text'),
+        ink: cssVar('--text'),
+        grid: cssVar('--grid'),
+        surface: cssVar('--card-solid'),
+        border: cssVar('--border-strong')
+      };
+      const paintTooltip = (tooltip) => Object.assign(tooltip, {
+        backgroundColor: tokens.surface, titleColor: tokens.ink, bodyColor: tokens.text, borderColor: tokens.border
+      });
+
+      const cat = this.categoryChart;
+      cat.$theme = tokens;
+      cat.options.plugins.legend.labels.color = tokens.text;
+      paintTooltip(cat.options.plugins.tooltip);
+      cat.data.datasets[0].borderColor = tokens.surface;
+
+      const flow = this.cashChart;
+      flow.$theme = tokens;
+      flow.options.plugins.legend.labels.color = tokens.text;
+      paintTooltip(flow.options.plugins.tooltip);
+      flow.options.scales.x.ticks.color = tokens.text;
+      flow.options.scales.y.ticks.color = tokens.text;
+      flow.options.scales.y.grid.color = tokens.grid;
+      flow.data.datasets[2].pointBorderColor = tokens.surface;
+
+      const mode = animate ? undefined : 'none';
+      cat.update(mode);
+      flow.update(mode);
+    }
+
+    setVisible(key, hasData) {
+      this.refs[key].canvas.style.opacity = hasData ? '1' : '0';
+      this.refs[key].empty.hidden = hasData;
+    }
+
+    refresh() {
+      const { categories, totalExpense, months } = summarize(readTransactions());
+
+      const cat = this.categoryChart;
+      cat.data.labels = categories.map(([name]) => name);
+      cat.data.datasets[0].data = categories.map(([, value]) => value);
+      cat.data.datasets[0].backgroundColor = categories.map(([name]) => CATEGORY_COLORS[name] || CATEGORY_COLORS['Diğer']);
+      cat.$total = totalExpense;
+      this.setVisible('category', categories.length > 0);
+      cat.update();
+
+      const flow = this.cashChart;
+      flow.data.labels = months.map((m) => m.label);
+      flow.data.datasets[0].data = months.map((m) => m.income);
+      flow.data.datasets[1].data = months.map((m) => m.expense);
+      flow.data.datasets[2].data = months.map((m) => Math.round((m.income - m.expense) * 100) / 100);
+      this.setVisible('cashflow', months.some((m) => m.income || m.expense));
+      flow.update();
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Bootstrap (runs before app.js handles DOMContentLoaded)
+     ------------------------------------------------------------------------ */
+  installStorageBridge();
+  initTheme();
+  initReset();
+  new KpiCountUp(['kpi-balance', 'kpi-income', 'kpi-expense', 'kpi-savings-rate']);
+  new ListAnimator('transaction-list');
+  new AnalyticsCharts();
+})();
