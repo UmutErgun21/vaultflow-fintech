@@ -7,7 +7,6 @@
    ========================================================================== */
 (() => {
   const DATA_KEY = 'vaultflow_data_v1';
-  const THEME_KEY = 'vaultflow_theme';
   const RESET_FLAG = 'vaultflow_reset_done';
   const EVENT_DATA = 'vaultflow:data-changed';
   const EVENT_THEME = 'vaultflow:theme-changed';
@@ -80,20 +79,6 @@
       nativeRemove.call(this, key);
       notify(this, key);
     };
-  };
-
-  /* ------------------------------------------------------------------------
-     Theme manager (dark carbon / light)
-     ------------------------------------------------------------------------ */
-  const initTheme = () => {
-    const button = document.getElementById('theme-toggle-btn');
-    if (!button) return;
-    button.addEventListener('click', () => {
-      const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-      document.documentElement.dataset.theme = next;
-      try { localStorage.setItem(THEME_KEY, next); } catch (error) { /* storage unavailable */ }
-      document.dispatchEvent(new CustomEvent(EVENT_THEME, { detail: next }));
-    });
   };
 
   /* ------------------------------------------------------------------------
@@ -513,7 +498,6 @@
      Bootstrap (runs before app.js handles DOMContentLoaded)
      ------------------------------------------------------------------------ */
   installStorageBridge();
-  initTheme();
   initReset();
   new KpiCountUp(['kpi-balance', 'kpi-income', 'kpi-expense', 'kpi-savings-rate']);
   new ListAnimator('transaction-list');

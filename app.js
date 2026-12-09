@@ -215,6 +215,9 @@ class VaultFlowApp {
       list: document.getElementById('transaction-list'),
       count: document.getElementById('result-count'),
       exportBtn: document.getElementById('export-csv-btn'),
+      themeToggle: document.getElementById('theme-toggle'),
+      themeToggleIcon: document.getElementById('theme-toggle-icon'),
+      themeToggleLabel: document.getElementById('theme-toggle-label'),
       toasts: document.getElementById('toast-stack'),
       welcomeGreeting: document.getElementById('welcome-greeting'),
       welcomeSummary: document.getElementById('welcome-summary'),
@@ -267,6 +270,7 @@ class VaultFlowApp {
   }
 
   init() {
+    this.initTheme();
     this.populateCategories();
     this.populateRecurringCategories();
     if (this.dom.date) this.dom.date.value = toISODate(new Date());
@@ -294,6 +298,44 @@ class VaultFlowApp {
       }
     });
     this.render();
+  }
+
+  initTheme() {
+    let theme = 'dark';
+    try {
+      const savedTheme = localStorage.getItem('vaultflow_theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') theme = savedTheme;
+    } catch (error) {
+      console.warn('VaultFlow: saved theme could not be read.', error);
+    }
+
+    this.applyTheme(theme);
+    this.dom.themeToggle?.addEventListener('click', () => {
+      const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      this.applyTheme(nextTheme, true);
+    });
+  }
+
+  applyTheme(theme, persist = false) {
+    const selectedTheme = theme === 'light' ? 'light' : 'dark';
+    const isDark = selectedTheme === 'dark';
+    document.documentElement.dataset.theme = selectedTheme;
+    if (this.dom.themeToggleIcon) {
+      this.dom.themeToggleIcon.setAttribute('icon', isDark ? 'lucide:sun' : 'lucide:moon');
+    }
+    if (this.dom.themeToggleLabel) {
+      this.dom.themeToggleLabel.textContent = isDark ? 'Aydınlık Mod' : 'Karanlık Mod';
+    }
+    this.dom.themeToggle?.setAttribute('aria-label', `${isDark ? 'Aydınlık' : 'Karanlık'} temaya geç`);
+
+    if (persist) {
+      try {
+        localStorage.setItem('vaultflow_theme', selectedTheme);
+      } catch (error) {
+        console.warn('VaultFlow: theme preference could not be saved.', error);
+      }
+    }
+    document.dispatchEvent(new CustomEvent('vaultflow:theme-changed', { detail: selectedTheme }));
   }
 
   populateCategories() {
