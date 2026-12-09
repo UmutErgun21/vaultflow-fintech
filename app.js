@@ -301,7 +301,7 @@ class VaultFlowApp {
   }
 
   initTheme() {
-    let theme = 'dark';
+    let theme = 'light';
     try {
       const savedTheme = localStorage.getItem('vaultflow_theme');
       if (savedTheme === 'light' || savedTheme === 'dark') theme = savedTheme;
@@ -321,7 +321,9 @@ class VaultFlowApp {
     const isDark = selectedTheme === 'dark';
     document.documentElement.dataset.theme = selectedTheme;
     if (this.dom.themeToggleIcon) {
-      this.dom.themeToggleIcon.setAttribute('icon', isDark ? 'lucide:sun' : 'lucide:moon');
+      this.dom.themeToggleIcon.innerHTML = isDark
+        ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>'
+        : '<path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/>';
     }
     if (this.dom.themeToggleLabel) {
       this.dom.themeToggleLabel.textContent = isDark ? 'Aydınlık Mod' : 'Karanlık Mod';
@@ -663,8 +665,8 @@ class VaultFlowApp {
       this.dom.bentoSummary.textContent = `${periodName} net tasarruf ${moneyFormatter.format(income - expense)} · Nakit dengesi ${moneyFormatter.format(balance)}`;
     }
     if (this.dom.tickbar) {
-      const filled = Math.max(0, Math.min(30, Math.round((rate / 100) * 30)));
-      this.dom.tickbar.innerHTML = Array.from({ length: 30 }, (_, index) =>
+      const filled = Math.max(0, Math.min(28, Math.round((rate / 100) * 28)));
+      this.dom.tickbar.innerHTML = Array.from({ length: 28 }, (_, index) =>
         `<i class="${index < filled ? 'is-filled' : ''}" style="--i:${index}" aria-hidden="true"></i>`).join('');
       this.dom.tickbar.setAttribute('aria-label', `Tasarruf oranı yüzde ${percentFormatter.format(rate)}`);
     }
@@ -698,11 +700,11 @@ class VaultFlowApp {
           monthlyExpenses.set(t.category, (monthlyExpenses.get(t.category) || 0) + (Number(t.amount) || 0));
         }
       });
-      const top = [...monthlyExpenses.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const top = [...monthlyExpenses.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
       const maximum = Math.max(...top.map(([, value]) => value), 0);
       const bars = top.length
         ? top.map(([name, value]) => ({ name, value }))
-        : Array.from({ length: 5 }, (_, index) => ({ name: ['Kira', 'Market', 'Fatura', 'Ulaşım', 'Diğer'][index], value: 0 }));
+        : Array.from({ length: 3 }, (_, index) => ({ name: ['Kira', 'Market', 'Fatura'][index], value: 0 }));
       this.dom.spendingBars.innerHTML = bars.map(({ name, value }) => `
         <div class="vertical-bar-item" tabindex="0" aria-label="${escapeHTML(name)}: ${moneyFormatter.format(value)}">
           <div class="vertical-bar-track"><span class="vertical-bar-value">${moneyFormatter.format(value)}</span>
@@ -756,8 +758,11 @@ class VaultFlowApp {
     this.dom.activityList.innerHTML = rows.map((t) => {
       const meta = CATEGORIES[t.category] || CATEGORIES[DEFAULT_CATEGORY];
       const income = t.type === 'income';
+      const activityIcon = income
+        ? '<path d="M7 17 17 7M7 7h10v10"/>'
+        : '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8"/>';
       return `<li class="activity-row">
-        <span class="activity-icon" style="--c:${meta.color}"><iconify-icon icon="${meta.icon}"></iconify-icon></span>
+        <span class="activity-icon" style="--c:${meta.color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${activityIcon}</svg></span>
         <div class="activity-main"><strong>${escapeHTML(t.description)}</strong><small>${escapeHTML(t.category)} · ${formatDate(t.date)}</small></div>
         <div class="activity-end"><span class="activity-amount ${income ? 'income' : 'expense'}">${income ? '+' : '−'}${moneyFormatter.format(t.amount)}</span><span class="activity-status">Live</span></div>
       </li>`;
