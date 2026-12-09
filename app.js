@@ -13,15 +13,15 @@ const DEFAULT_CATEGORY = 'Diğer';
 /** Category registry: display name -> icon + accent color */
 const CATEGORIES = {
   'Maaş': { icon: 'lucide:briefcase', color: '#10B981' },
-  'Freelance/Ek Gelir': { icon: 'lucide:laptop', color: '#22D3EE' },
-  'Kira & Aidat': { icon: 'lucide:home', color: '#F43F5E' },
-  'Kira & Sabit': { icon: 'lucide:house', color: '#FB7185' },
-  'Market & Gıda': { icon: 'lucide:shopping-cart', color: '#F59E0B' },
-  'Eğlence & Sosyal': { icon: 'lucide:party-popper', color: '#C084FC' },
-  'Faturalar': { icon: 'lucide:zap', color: '#FACC15' },
-  'Ulaşım': { icon: 'lucide:bus', color: '#38BDF8' },
-  'Teknoloji & Abonelik': { icon: 'lucide:cpu', color: '#A78BFA' },
-  'Yatırım': { icon: 'lucide:trending-up', color: '#6366F1' },
+  'Freelance/Ek Gelir': { icon: 'lucide:laptop', color: '#0F766E' },
+  'Kira & Aidat': { icon: 'lucide:home', color: '#F97316' },
+  'Kira & Sabit': { icon: 'lucide:house', color: '#EA580C' },
+  'Market & Gıda': { icon: 'lucide:shopping-cart', color: '#10B981' },
+  'Eğlence & Sosyal': { icon: 'lucide:party-popper', color: '#F97316' },
+  'Faturalar': { icon: 'lucide:zap', color: '#0F3D36' },
+  'Ulaşım': { icon: 'lucide:bus', color: '#34D399' },
+  'Teknoloji & Abonelik': { icon: 'lucide:cpu', color: '#059669' },
+  'Yatırım': { icon: 'lucide:trending-up', color: '#0F766E' },
   'Diğer': { icon: 'lucide:ellipsis', color: '#94A3B8' }
 };
 
@@ -60,10 +60,10 @@ const writeStoredJSON = (key, value) => {
   }
 };
 const DEFAULT_ACCOUNTS = [
-  { id: 'account-main', name: 'Ana Vadesiz', icon: 'lucide:wallet', color: '#3B82F6' },
+  { id: 'account-main', name: 'Ana Vadesiz', icon: 'lucide:wallet', color: '#0F3D36' },
   { id: 'account-savings', name: 'Birikim Kasası', icon: 'lucide:piggy-bank', color: '#10B981' },
-  { id: 'account-investment', name: 'Yatırım Portföyü', icon: 'lucide:chart-no-axes-combined', color: '#8B5CF6' },
-  { id: 'account-card', name: 'Kredi Kartı', icon: 'lucide:credit-card', color: '#F59E0B' }
+  { id: 'account-investment', name: 'Yatırım Portföyü', icon: 'lucide:chart-no-axes-combined', color: '#0F766E' },
+  { id: 'account-card', name: 'Kredi Kartı', icon: 'lucide:credit-card', color: '#F97316' }
 ];
 
 class AccountStore {
@@ -74,7 +74,7 @@ class AccountStore {
         id: String(account.id || generateId()),
         name: String(account.name || 'Hesap').trim().slice(0, 32),
         icon: String(account.icon || 'lucide:wallet'),
-        color: String(account.color || '#3B82F6')
+        color: String(account.color || '#0F3D36')
       }))
       : DEFAULT_ACCOUNTS.map((account) => ({ ...account }));
     if (saved === null) writeStoredJSON(ACCOUNTS_KEY, this.items);
@@ -85,7 +85,7 @@ class AccountStore {
       id: generateId(),
       name: name.trim().slice(0, 32),
       icon: 'lucide:wallet-cards',
-      color: '#38BDF8'
+      color: '#10B981'
     };
     const next = [...this.items, account];
     if (!writeStoredJSON(ACCOUNTS_KEY, next)) return false;
@@ -223,6 +223,9 @@ class VaultFlowApp {
       heroExport: document.getElementById('hero-export'),
       bentoRate: document.getElementById('bento-savings-rate'),
       bentoSummary: document.getElementById('bento-savings-summary'),
+      dashboardActiveRate: document.getElementById('dashboard-active-rate'),
+      dashboardIncome: document.getElementById('dashboard-income'),
+      dashboardSavings: document.getElementById('dashboard-savings'),
       tickbar: document.getElementById('savings-tickbar'),
       completedGoals: document.getElementById('bento-goals-completed'),
       activeBudget: document.getElementById('bento-active-budget'),
@@ -512,6 +515,11 @@ class VaultFlowApp {
     if (this.dom.income) this.dom.income.textContent = moneyFormatter.format(income);
     if (this.dom.expense) this.dom.expense.textContent = moneyFormatter.format(expense);
     if (this.dom.rate) this.dom.rate.textContent = `%${percentFormatter.format(rate)}`;
+    if (this.dom.dashboardIncome) this.dom.dashboardIncome.textContent = moneyFormatter.format(income);
+    if (this.dom.dashboardSavings) {
+      const savings = income - expense;
+      this.dom.dashboardSavings.textContent = `${savings < 0 ? '−' : ''}${moneyFormatter.format(Math.abs(savings))}`;
+    }
 
     let level = 'good';
     let label = 'Sağlıklı bütçe: hedefin üzerindesiniz';
@@ -607,13 +615,14 @@ class VaultFlowApp {
     const rate = income > 0 ? ((income - expense) / income) * 100 : expense > 0 ? -100 : 0;
     const { balance } = this.computeSummary();
     if (this.dom.bentoRate) this.dom.bentoRate.textContent = `%${percentFormatter.format(rate)}`;
+    if (this.dom.dashboardActiveRate) this.dom.dashboardActiveRate.textContent = `%${percentFormatter.format(rate)}`;
     if (this.dom.bentoSummary) {
       const periodName = this.savingsPeriod === 'weekly' ? 'Bu haftaki' : 'Bu ayki';
       this.dom.bentoSummary.textContent = `${periodName} net tasarruf ${moneyFormatter.format(income - expense)} · Nakit dengesi ${moneyFormatter.format(balance)}`;
     }
     if (this.dom.tickbar) {
-      const filled = Math.max(0, Math.min(32, Math.round((rate / 100) * 32)));
-      this.dom.tickbar.innerHTML = Array.from({ length: 32 }, (_, index) =>
+      const filled = Math.max(0, Math.min(30, Math.round((rate / 100) * 30)));
+      this.dom.tickbar.innerHTML = Array.from({ length: 30 }, (_, index) =>
         `<i class="${index < filled ? 'is-filled' : ''}" style="--i:${index}" aria-hidden="true"></i>`).join('');
       this.dom.tickbar.setAttribute('aria-label', `Tasarruf oranı yüzde ${percentFormatter.format(rate)}`);
     }
@@ -708,7 +717,7 @@ class VaultFlowApp {
       return `<li class="activity-row">
         <span class="activity-icon" style="--c:${meta.color}"><iconify-icon icon="${meta.icon}"></iconify-icon></span>
         <div class="activity-main"><strong>${escapeHTML(t.description)}</strong><small>${escapeHTML(t.category)} · ${formatDate(t.date)}</small></div>
-        <div class="activity-end"><span class="activity-amount ${income ? 'income' : 'expense'}">${income ? '+' : '−'}${moneyFormatter.format(t.amount)}</span><span class="activity-status">Kaydedildi</span></div>
+        <div class="activity-end"><span class="activity-amount ${income ? 'income' : 'expense'}">${income ? '+' : '−'}${moneyFormatter.format(t.amount)}</span><span class="activity-status">Live</span></div>
       </li>`;
     }).join('');
   }

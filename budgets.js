@@ -17,14 +17,14 @@
 
   /** Expense categories (names must match the ones used by app.js) */
   const CATEGORIES = {
-    'Kira & Aidat': { icon: 'lucide:home', color: '#F43F5E' },
-    'Market & Gıda': { icon: 'lucide:shopping-cart', color: '#60A5FA' },
-    'Faturalar': { icon: 'lucide:zap', color: '#3B82F6' },
-    'Ulaşım': { icon: 'lucide:bus', color: '#38BDF8' },
-    'Teknoloji & Abonelik': { icon: 'lucide:cpu', color: '#38BDF8' },
-    'Yatırım': { icon: 'lucide:trending-up', color: '#3B82F6' },
-    'Kira & Sabit': { icon: 'lucide:house', color: '#FB7185' },
-    'Eğlence & Sosyal': { icon: 'lucide:party-popper', color: '#C084FC' },
+    'Kira & Aidat': { icon: 'lucide:home', color: '#F97316' },
+    'Market & Gıda': { icon: 'lucide:shopping-cart', color: '#10B981' },
+    'Faturalar': { icon: 'lucide:zap', color: '#0F3D36' },
+    'Ulaşım': { icon: 'lucide:bus', color: '#34D399' },
+    'Teknoloji & Abonelik': { icon: 'lucide:cpu', color: '#059669' },
+    'Yatırım': { icon: 'lucide:trending-up', color: '#0F766E' },
+    'Kira & Sabit': { icon: 'lucide:house', color: '#EA580C' },
+    'Eğlence & Sosyal': { icon: 'lucide:party-popper', color: '#F97316' },
     'Diğer': { icon: 'lucide:ellipsis', color: '#94A3B8' }
   };
 
@@ -196,7 +196,7 @@
   .bud-alert.over{color:var(--expense);background:color-mix(in srgb,var(--expense) 11%,transparent);border-color:color-mix(in srgb,var(--expense) 32%,transparent)}
   .bud-list{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
   .bud-row{min-width:0;padding:16px;border-radius:18px;background:var(--card);border:1px solid var(--border);transition:transform .25s,border-color .25s,box-shadow .25s}
-  .bud-row:hover{transform:translateY(-3px);border-color:var(--border-strong);box-shadow:0 12px 28px rgba(37,99,235,.11)}
+  .bud-row:hover{transform:translateY(-3px);border-color:var(--border-strong);box-shadow:0 12px 28px rgba(15,61,54,.08)}
   .bud-row.warn{border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
   .bud-row.over{border-color:color-mix(in srgb,var(--expense) 50%,transparent);box-shadow:0 0 22px color-mix(in srgb,var(--expense) 14%,transparent)}
   .bud-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin-bottom:14px}
@@ -214,19 +214,19 @@
   .bud-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px;font-size:12px;color:var(--muted)}
   .bud-meta .neg{color:var(--expense);font-weight:700}
   #budgets-module .meter-fill{transition:width .8s cubic-bezier(.22,1,.36,1),background-color .3s ease,background-image .3s ease}
-  #budgets-module .meter-fill.safe{background:linear-gradient(90deg,#2563EB,#60A5FA)}
-  #budgets-module .meter-fill.warn{background:linear-gradient(90deg,#F59E0B,#FBBF24)}
-  #budgets-module .meter-fill.over{background:linear-gradient(90deg,#F43F5E,#FB7185)}
-  #budgets-module .meter-fill.pace{background:linear-gradient(90deg,#3B82F6,#38BDF8)}
+  #budgets-module .meter-fill.safe{background:linear-gradient(90deg,#0F3D36,#10B981)}
+  #budgets-module .meter-fill.warn{background:linear-gradient(90deg,#F97316,#FDBA74)}
+  #budgets-module .meter-fill.over{background:linear-gradient(90deg,#EA580C,#F97316)}
+  #budgets-module .meter-fill.pace{background:linear-gradient(90deg,#0F766E,#34D399)}
   .bud-health-card{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(180px,.6fr);align-items:center;gap:18px;margin:0 0 16px;padding:18px 20px;border-radius:19px;border:1px solid var(--border)}
   .bud-health-copy strong{display:block;font:600 19px var(--mono);font-variant-numeric:tabular-nums}
   .bud-health-copy span{display:block;margin-top:5px;color:var(--muted);font-size:11px}
   .bud-ticks{display:grid;grid-template-columns:repeat(32,minmax(2px,1fr));gap:3px;height:42px;align-items:end}
   .bud-tick{height:60%;border-radius:999px;background:var(--border);transition:background .35s ease,transform .35s ease}
   .bud-tick:nth-child(3n){height:82%}.bud-tick:nth-child(5n){height:100%}
-  .bud-tick.filled.safe{background:linear-gradient(180deg,#60A5FA,#2563EB)}
-  .bud-tick.filled.warn{background:linear-gradient(180deg,#FBBF24,#F59E0B)}
-  .bud-tick.filled.over{background:linear-gradient(180deg,#FB7185,#F43F5E)}
+  .bud-tick.filled.safe{background:linear-gradient(180deg,#10B981,#0F3D36)}
+  .bud-tick.filled.warn{background:linear-gradient(180deg,#FDBA74,#F97316)}
+  .bud-tick.filled.over{background:linear-gradient(180deg,#F97316,#C2410C)}
   .bud-empty{text-align:center;padding:36px 10px;color:var(--muted);font-size:13px}
   @media(max-width:960px){.bud-grid{grid-template-columns:1fr}}
   @media(max-width:640px){
@@ -298,12 +298,12 @@
         <p>Bu ayki harcamalarınız kategori limitlerinizle otomatik karşılaştırılır.</p>
       </div>
       <div class="kpi-grid bud-kpis">
-        <article class="card kpi" style="--c:#3B82F6">
+        <article class="card kpi" style="--c:#0F3D36">
           <div class="kpi-head"><span>Toplam Bütçe</span><span class="kpi-chip"><iconify-icon icon="lucide:wallet"></iconify-icon></span></div>
           <div class="kpi-value" id="bud-kpi-total">₺0,00</div>
           <div class="kpi-sub">Tüm kategori limitlerinin toplamı</div>
         </article>
-        <article class="card kpi" style="--c:#F43F5E">
+        <article class="card kpi" style="--c:#F97316">
           <div class="kpi-head"><span>Harcanan Tutar</span><span class="kpi-chip"><iconify-icon icon="lucide:trending-down"></iconify-icon></span></div>
           <div class="kpi-value" id="bud-kpi-used">₺0,00</div>
           <div class="kpi-sub" id="bud-kpi-used-sub"></div>

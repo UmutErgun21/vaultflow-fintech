@@ -197,11 +197,11 @@
   .sim-num{width:138px;height:36px;border-radius:10px;text-align:right;font-family:var(--mono);font-size:13px;font-weight:600;-moz-appearance:textfield}
   .sim-num.pad-left{padding-left:26px}.sim-num.pad-right{padding-right:26px}
   .sim-num::-webkit-inner-spin-button,.sim-num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-  .sim-range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:7px;border-radius:99px;outline:0;cursor:pointer;border:1px solid rgba(59,130,246,.2);background:linear-gradient(90deg,#2563EB 0%,#60A5FA var(--p,0%),color-mix(in srgb,var(--muted) 26%,transparent) var(--p,0%))}
-  .sim-range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#60A5FA,#3B82F6);border:2px solid var(--card-solid);box-shadow:0 2px 10px var(--glow);transition:transform .15s}
-  .sim-range::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,#60A5FA,#3B82F6);border:2px solid var(--card-solid);box-shadow:0 2px 10px var(--glow)}
+  .sim-range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:7px;border-radius:99px;outline:0;cursor:pointer;border:1px solid rgba(15,61,54,.2);background:linear-gradient(90deg,#0F3D36 0%,#10B981 var(--p,0%),color-mix(in srgb,var(--muted) 26%,transparent) var(--p,0%))}
+  .sim-range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#10B981,#0F3D36);border:2px solid var(--card-solid);box-shadow:0 2px 10px var(--glow);transition:transform .15s}
+  .sim-range::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,#10B981,#0F3D36);border:2px solid var(--card-solid);box-shadow:0 2px 10px var(--glow)}
   .sim-range::-moz-range-track{height:6px;border-radius:99px;background:color-mix(in srgb,var(--muted) 26%,transparent)}
-  .sim-range::-moz-range-progress{height:6px;border-radius:99px;background:linear-gradient(90deg,#2563EB,#60A5FA)}
+  .sim-range::-moz-range-progress{height:6px;border-radius:99px;background:linear-gradient(90deg,#0F3D36,#10B981)}
   .sim-range:hover::-webkit-slider-thumb{transform:scale(1.2)}
   .sim-range:focus-visible{box-shadow:0 0 0 3px var(--glow)}
   .sim-fill-btn{margin-top:10px;width:100%;height:36px;font-size:12px;border-style:dashed}
@@ -210,7 +210,7 @@
   .sim-switch input{position:absolute;opacity:0;pointer-events:none}
   .sim-track{position:relative;flex:none;width:44px;height:24px;border-radius:99px;background:color-mix(in srgb,var(--muted) 30%,transparent);border:1px solid var(--border);transition:background .25s}
   .sim-track::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .25s}
-  .sim-switch input:checked + .sim-track{background:linear-gradient(135deg,#60A5FA,#3B82F6)}
+  .sim-switch input:checked + .sim-track{background:linear-gradient(135deg,#10B981,#0F3D36)}
   .sim-switch input:checked + .sim-track::after{transform:translateX(20px)}
   .sim-switch input:focus-visible + .sim-track{box-shadow:0 0 0 3px var(--glow)}
   .sim-result{display:grid;gap:14px}
@@ -386,7 +386,7 @@
               <div class="kpi-value" id="sim-kpi-final">₺0,00</div>
               <div class="kpi-sub" id="sim-kpi-final-sub"></div>
             </article>
-            <article class="card kpi" style="--c:#3B82F6">
+            <article class="card kpi" style="--c:#0F3D36">
               <div class="kpi-head"><span>Reel Alım Gücü</span><span class="kpi-chip"><iconify-icon icon="lucide:coins"></iconify-icon></span></div>
               <div class="kpi-value" id="sim-kpi-principal">₺0,00</div>
               <div class="kpi-sub" id="sim-kpi-principal-sub"></div>
@@ -710,9 +710,9 @@
               backgroundColor: (ctx) => gradient(ctx.chart, '16, 185, 129', 0.34, 0.02)
             },
             {
-              label: 'Sadece Birikim (Faizsiz)', data: [], borderColor: '#60A5FA', borderWidth: 2.5, tension: 0.2,
+              label: 'Sadece Birikim (Faizsiz)', data: [], borderColor: '#F97316', borderWidth: 2.5, tension: 0.2,
               pointRadius: 0, pointHoverRadius: 5, fill: true, order: 2,
-              backgroundColor: (ctx) => gradient(ctx.chart, '96, 165, 250', 0.2, 0.01)
+              backgroundColor: (ctx) => gradient(ctx.chart, '249, 115, 22', 0.2, 0.01)
             },
             {
               label: 'Hedef Tutar', data: [], borderColor: '#94A3B8', borderDash: [6, 6], borderWidth: 1.5,

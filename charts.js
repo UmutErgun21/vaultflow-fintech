@@ -14,13 +14,13 @@
 
   const CATEGORY_COLORS = {
     'Maaş': '#10B981',
-    'Freelance/Ek Gelir': '#38BDF8',
-    'Kira & Aidat': '#F43F5E',
-    'Market & Gıda': '#60A5FA',
-    'Faturalar': '#3B82F6',
-    'Ulaşım': '#38BDF8',
-    'Teknoloji & Abonelik': '#60A5FA',
-    'Yatırım': '#3B82F6',
+    'Freelance/Ek Gelir': '#0F766E',
+    'Kira & Aidat': '#F97316',
+    'Market & Gıda': '#34D399',
+    'Faturalar': '#0F3D36',
+    'Ulaşım': '#A7F3D0',
+    'Teknoloji & Abonelik': '#059669',
+    'Yatırım': '#064E3B',
     'Diğer': '#94A3B8'
   };
 
@@ -352,7 +352,7 @@
         swatch.className = 'chartjs-tooltip-swatch';
         const color = point.dataset.backgroundColor;
         const fallback = point.dataset.label === 'Gelir' ? '#10B981'
-          : point.dataset.label === 'Gider' ? '#F43F5E' : '#60A5FA';
+          : point.dataset.label === 'Gider' ? '#F97316' : '#0F3D36';
         const swatchColor = Array.isArray(color) ? color[point.dataIndex] : color;
         swatch.style.background = point.chart.$categoryHex?.[point.dataIndex]
           || (typeof swatchColor === 'string' ? swatchColor : point.dataset.borderColor || fallback);
@@ -378,7 +378,7 @@
             data: [],
             backgroundColor: (ctx) => {
               const rgb = ctx.chart.$categoryRgb?.[ctx.dataIndex];
-              return rgb ? gradientFill(ctx.chart, rgb, 0.98, 0.58) : '#3B82F6';
+              return rgb ? gradientFill(ctx.chart, rgb, 0.98, 0.58) : '#0F3D36';
             },
             borderWidth: 3,
             hoverOffset: 10
@@ -419,11 +419,11 @@
             },
             {
               type: 'bar', label: 'Gider', data: [], order: 2, borderRadius: 8, borderSkipped: false, maxBarThickness: 32,
-              backgroundColor: (ctx) => gradientFill(ctx.chart, '244, 63, 94', 0.95, 0.15)
+              backgroundColor: (ctx) => gradientFill(ctx.chart, '249, 115, 22', 0.95, 0.15)
             },
             {
               type: 'line', label: 'Net Nakit Akışı', data: [], order: 1, tension: 0.4, borderWidth: 3, fill: true,
-              borderColor: '#60A5FA', backgroundColor: (ctx) => gradientFill(ctx.chart, '96, 165, 250', 0.24, 0.015),
+              borderColor: '#0F3D36', backgroundColor: (ctx) => gradientFill(ctx.chart, '15, 61, 54', 0.24, 0.015),
               pointRadius: 4, pointHoverRadius: 7, pointBorderWidth: 2
             }
           ]
