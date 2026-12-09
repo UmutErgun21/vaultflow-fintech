@@ -72,18 +72,19 @@
       this.subtitle = root.querySelector('#funnel-subtitle');
       this.stages = [...root.querySelectorAll('.funnel-stage')];
       this.drops = [...root.querySelectorAll('.funnel-drop')];
+      if (!this.compare || !this.subtitle || !this.stages.length) return;
       this.bindEvents();
       this.render();
     }
 
     bindEvents() {
-      this.root.querySelector('#funnel-filters').addEventListener('click', (event) => {
-        const button = event.target.closest('[data-funnel-filter]');
+      this.root.querySelector('#funnel-filters')?.addEventListener('click', (event) => {
+        const button = event.target?.closest?.('[data-funnel-filter]');
         if (!button) return;
         this.filter = button.dataset.funnelFilter;
         this.render();
       });
-      this.compare.addEventListener('change', () => this.render());
+      this.compare?.addEventListener('change', () => this.render());
       document.addEventListener(EVENT_DATA, () => this.render());
       window.addEventListener('storage', (event) => {
         if (event.key === DATA_KEY) this.render();
@@ -98,17 +99,22 @@
       const savingsRate = income > 0 ? (current[4] / income) * 100 : 0;
       this.subtitle.innerHTML = `Bu ayki gelirin <strong>%${percent.format(savingsRate)}</strong> kadarı net birikime dönüştü`;
 
-      const comparison = this.compare.checked;
+      const comparison = Boolean(this.compare?.checked);
       const scale = Math.max(income, 0);
       this.stages.forEach((stage, index) => {
         const value = current[index];
         const share = income > 0 ? (value / income) * 100 : 0;
         const fill = stage.querySelector('.funnel-stage-fill');
-        stage.querySelector('.funnel-stage-value').textContent = `${value < 0 ? '−' : ''}${money.format(Math.abs(value))}`;
-        stage.querySelector('.funnel-stage-percent').textContent = `%${percent.format(share)}`;
-        fill.style.height = `${scale > 0 ? clamp((value / scale) * 100, 0, 100) : 0}%`;
-        fill.style.opacity = scale > 0 && value > 0 ? '1' : '.35';
-        stage.querySelector('.funnel-stage-previous').textContent = comparison
+        const valueElement = stage.querySelector('.funnel-stage-value');
+        const percentElement = stage.querySelector('.funnel-stage-percent');
+        const previousElement = stage.querySelector('.funnel-stage-previous');
+        if (valueElement) valueElement.textContent = `${value < 0 ? '−' : ''}${money.format(Math.abs(value))}`;
+        if (percentElement) percentElement.textContent = `%${percent.format(share)}`;
+        if (fill) {
+          fill.style.height = `${scale > 0 ? clamp((value / scale) * 100, 0, 100) : 0}%`;
+          fill.style.opacity = scale > 0 && value > 0 ? '1' : '.35';
+        }
+        if (previousElement) previousElement.textContent = comparison
           ? `Önceki dönem ${money.format(previous[index])}`
           : '';
       });
@@ -120,8 +126,10 @@
         const priorFrom = previous[index];
         const priorTo = previous[index + 1];
         const priorRetention = priorFrom > 0 ? (priorTo / priorFrom) * 100 : 0;
-        drop.querySelector('span').textContent = `%${percent.format(retention)}`;
-        drop.querySelector('small').textContent = comparison
+        const retentionElement = drop.querySelector('span');
+        const lossElement = drop.querySelector('small');
+        if (retentionElement) retentionElement.textContent = `%${percent.format(retention)}`;
+        if (lossElement) lossElement.textContent = comparison
           ? `önceki %${percent.format(priorRetention)}`
           : `−%${percent.format(100 - retention)}`;
       });

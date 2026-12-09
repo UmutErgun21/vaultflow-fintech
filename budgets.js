@@ -9,7 +9,8 @@
   const BUDGET_KEY = 'vaultflow_budgets';
   const DATA_KEY = 'vaultflow_data_v1';
   const EVENT_DATA = 'vaultflow:data-changed'; // fired by charts.js storage bridge
-  const WARN_AT = 75;
+  const EVENT_MODULES = 'vaultflow:modules-changed';
+  const WARN_AT = 80;
   const RANK = { safe: 0, warn: 1, over: 2 };
   const STATUS_TEXT = { safe: 'Güvenli', warn: 'Limite Yaklaşıyor', over: 'Limit Aşıldı' };
 
@@ -109,6 +110,7 @@
     write(limits) {
       try {
         localStorage.setItem(BUDGET_KEY, JSON.stringify(limits));
+        document.dispatchEvent(new CustomEvent(EVENT_MODULES));
         return true;
       } catch (error) {
         return false;
@@ -190,9 +192,10 @@
   .bud-row .meter{margin:0}
   .bud-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px;font-size:12px;color:var(--muted)}
   .bud-meta .neg{color:var(--expense);font-weight:700}
-  #budgets-module .meter-fill.safe{background:linear-gradient(90deg,#10B981,#2DD4BF)}
-  #budgets-module .meter-fill.warn{background:linear-gradient(90deg,#60A5FA,var(--warn))}
-  #budgets-module .meter-fill.over{background:var(--expense)}
+  #budgets-module .meter-fill{transition:width .8s cubic-bezier(.22,1,.36,1),background-color .3s ease,background-image .3s ease}
+  #budgets-module .meter-fill.safe{background:linear-gradient(90deg,#2563EB,#60A5FA)}
+  #budgets-module .meter-fill.warn{background:linear-gradient(90deg,#F59E0B,#FBBF24)}
+  #budgets-module .meter-fill.over{background:linear-gradient(90deg,#F43F5E,#FB7185)}
   #budgets-module .meter-fill.pace{background:linear-gradient(90deg,#3B82F6,#38BDF8)}
   .bud-empty{text-align:center;padding:36px 10px;color:var(--muted);font-size:13px}
   @media(max-width:960px){.bud-grid{grid-template-columns:1fr}}
@@ -243,6 +246,10 @@
         'score-label', 'daily-value', 'daily-sub', 'month-label', 'month-bar', 'use-label', 'use-bar', 'form', 'category',
         'limit', 'form-note', 'alerts', 'list'];
       ids.forEach((id) => { this.el[id] = host.querySelector(`#bud-${id}`); });
+      if (!Object.values(this.el).every(Boolean)) {
+        console.warn('VaultFlow: budget markup is incomplete; module initialization was skipped.');
+        return;
+      }
 
       this.bindEvents();
       this.render(false);
@@ -318,7 +325,7 @@
     }
 
     bindEvents() {
-      this.el.form.addEventListener('submit', (event) => {
+      this.el.form?.addEventListener('submit', (event) => {
         event.preventDefault();
         const name = this.el.category.value;
         const value = parseFloat(this.el.limit.value);
@@ -327,13 +334,13 @@
           showToast('Lütfen geçerli bir limit tutarı girin.', '#F43F5E', 'lucide:alert-circle');
           return;
         }
-        this.setLimit(name, value);
+        if (!this.setLimit(name, value)) return;
         this.el.limit.value = '';
         showToast(`${name} için bütçe eklendi.`, '#10B981', 'lucide:check-circle-2');
       });
 
-      this.el.list.addEventListener('change', (event) => {
-        const input = event.target.closest('[data-limit]');
+      this.el.list?.addEventListener('change', (event) => {
+        const input = event.target?.closest?.('[data-limit]');
         if (!input) return;
         const value = parseFloat(input.value);
         if (!Number.isFinite(value) || value <= 0) {
@@ -341,28 +348,44 @@
           this.render(false);
           return;
         }
-        this.setLimit(input.dataset.limit, value);
+        if (!this.setLimit(input.dataset.limit, value)) return;
         showToast(`${input.dataset.limit} limiti güncellendi.`, '#10B981', 'lucide:check-circle-2');
       });
 
-      this.el.list.addEventListener('click', (event) => {
-        const button = event.target.closest('[data-remove]');
+      this.el.list?.addEventListener('click', (event) => {
+        const button = event.target?.closest?.('[data-remove]');
         if (!button) return;
-        delete this.limits[button.dataset.remove];
-        this.store.write(this.limits);
+        const name = button.dataset.remove;
+        const previous = this.limits[name];
+        delete this.limits[name];
+        if (!this.store.write(this.limits)) {
+          this.limits[name] = previous;
+          showToast('Bütçe limiti kaldırılamadı.', '#F43F5E', 'lucide:alert-circle');
+          this.render(false);
+          return;
+        }
         this.render(false);
-        showToast(`${button.dataset.remove} bütçesi kaldırıldı.`, '#F43F5E', 'lucide:trash-2');
+        showToast(`${name} bütçesi kaldırıldı.`, '#F43F5E', 'lucide:trash-2');
       });
     }
 
     setLimit(name, value) {
-      if (!(name in CATEGORIES)) return;
+      if (!(name in CATEGORIES)) return false;
+      const previous = this.limits[name];
       this.limits[name] = Math.round(value * 100) / 100;
-      this.store.write(this.limits);
+      if (!this.store.write(this.limits)) {
+        if (previous === undefined) delete this.limits[name];
+        else this.limits[name] = previous;
+        showToast('Bütçe limiti kaydedilemedi.', '#F43F5E', 'lucide:alert-circle');
+        this.render(false);
+        return false;
+      }
       this.render(false);
+      return true;
     }
 
     setFill(el, pct, status) {
+      if (!el) return;
       el.style.width = `${clamp(pct, 0, 100)}%`;
       el.className = `meter-fill ${status}`;
     }
@@ -442,6 +465,7 @@
     }
 
     renderList(data) {
+      if (!this.el.list) return;
       if (!data.rows.length) {
         this.el.list.innerHTML = '<li class="bud-empty">Henüz bütçe limiti tanımlamadınız. Soldaki formdan ilk limitinizi ekleyin.</li>';
         return;
@@ -449,7 +473,7 @@
       this.el.list.innerHTML = data.rows.map((r) => this.rowTemplate(r)).join('');
       // Two frames so the width transition runs from 0 on freshly created bars
       requestAnimationFrame(() => requestAnimationFrame(() => {
-        this.el.list.querySelectorAll('.meter-fill[data-w]').forEach((bar) => { bar.style.width = `${bar.dataset.w}%`; });
+        this.el.list?.querySelectorAll('.meter-fill[data-w]').forEach((bar) => { bar.style.width = `${bar.dataset.w}%`; });
       }));
     }
 

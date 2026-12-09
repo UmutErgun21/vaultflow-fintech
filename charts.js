@@ -29,6 +29,7 @@
   const compactFmt = new Intl.NumberFormat('tr-TR', { notation: 'compact', maximumFractionDigits: 1 });
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const rgbFromHex = (hex) => hex.match(/[a-f\d]{2}/gi).map((part) => parseInt(part, 16)).join(', ');
 
   /** Reads transactions straight from localStorage (single source of truth) */
   const readTransactions = () => {
@@ -293,13 +294,14 @@
         category: { canvas: document.getElementById('category-chart'), empty: document.getElementById('category-empty') },
         cashflow: { canvas: document.getElementById('cashflow-chart'), empty: document.getElementById('cashflow-empty') }
       };
-      if (!this.refs.category.canvas || !this.refs.cashflow.canvas) return;
+      if (!this.refs.category.canvas || !this.refs.category.empty
+        || !this.refs.cashflow.canvas || !this.refs.cashflow.empty) return;
 
       if (typeof Chart === 'undefined') {
         Object.values(this.refs).forEach(({ canvas, empty }) => {
           canvas.style.opacity = '0';
-          empty.querySelector('span').textContent = 'Grafik kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.';
-          empty.hidden = false;
+          empty?.querySelector('span') && (empty.querySelector('span').textContent = 'Grafik kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.');
+          if (empty) empty.hidden = false;
         });
         return;
       }
@@ -316,13 +318,72 @@
     }
 
     tooltipBase() {
-      return { padding: 12, cornerRadius: 10, boxPadding: 5, borderWidth: 1, usePointStyle: true };
+      return {
+        enabled: false,
+        external: (context) => this.renderExternalTooltip(context),
+        padding: 12, cornerRadius: 10, boxPadding: 5, borderWidth: 1, usePointStyle: true
+      };
+    }
+
+    renderExternalTooltip({ chart, tooltip }) {
+      const parent = chart.canvas?.parentElement;
+      if (!parent || !tooltip) return;
+      let element = parent.querySelector('.chartjs-tooltip');
+      if (!element) {
+        element = document.createElement('div');
+        element.className = 'chartjs-tooltip';
+        element.setAttribute('role', 'status');
+        parent.appendChild(element);
+      }
+      if (!tooltip.opacity) {
+        element.classList.remove('visible');
+        return;
+      }
+
+      element.replaceChildren();
+      const title = document.createElement('div');
+      title.className = 'chartjs-tooltip-title';
+      title.textContent = (tooltip.title || []).join(' ');
+      element.appendChild(title);
+      (tooltip.dataPoints || []).forEach((point, index) => {
+        const row = document.createElement('div');
+        row.className = 'chartjs-tooltip-line';
+        const swatch = document.createElement('span');
+        swatch.className = 'chartjs-tooltip-swatch';
+        const color = point.dataset.backgroundColor;
+        const fallback = point.dataset.label === 'Gelir' ? '#10B981'
+          : point.dataset.label === 'Gider' ? '#F43F5E' : '#60A5FA';
+        const swatchColor = Array.isArray(color) ? color[point.dataIndex] : color;
+        swatch.style.background = point.chart.$categoryHex?.[point.dataIndex]
+          || (typeof swatchColor === 'string' ? swatchColor : point.dataset.borderColor || fallback);
+        const text = document.createElement('span');
+        const line = tooltip.body?.[index]?.lines?.[0];
+        text.textContent = line || `${point.dataset.label || point.label}: ${point.formattedValue}`;
+        row.append(swatch, text);
+        element.appendChild(row);
+      });
+
+      const { offsetLeft: left, offsetTop: top } = chart.canvas;
+      element.style.left = `${left + tooltip.caretX}px`;
+      element.style.top = `${top + tooltip.caretY + 12}px`;
+      element.classList.add('visible');
     }
 
     buildCategoryChart() {
       return new Chart(this.refs.category.canvas, {
         type: 'doughnut',
-        data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderWidth: 3, hoverOffset: 10 }] },
+        data: {
+          labels: [],
+          datasets: [{
+            data: [],
+            backgroundColor: (ctx) => {
+              const rgb = ctx.chart.$categoryRgb?.[ctx.dataIndex];
+              return rgb ? gradientFill(ctx.chart, rgb, 0.98, 0.58) : '#3B82F6';
+            },
+            borderWidth: 3,
+            hoverOffset: 10
+          }]
+        },
         options: {
           responsive: true,
           maintainAspectRatio: false,
@@ -361,8 +422,9 @@
               backgroundColor: (ctx) => gradientFill(ctx.chart, '244, 63, 94', 0.95, 0.15)
             },
             {
-              type: 'line', label: 'Net Nakit Akışı', data: [], order: 1, tension: 0.4, borderWidth: 3,
-              borderColor: '#60A5FA', backgroundColor: '#60A5FA', pointRadius: 4, pointHoverRadius: 7, pointBorderWidth: 2
+              type: 'line', label: 'Net Nakit Akışı', data: [], order: 1, tension: 0.4, borderWidth: 3, fill: true,
+              borderColor: '#60A5FA', backgroundColor: (ctx) => gradientFill(ctx.chart, '96, 165, 250', 0.24, 0.015),
+              pointRadius: 4, pointHoverRadius: 7, pointBorderWidth: 2
             }
           ]
         },
@@ -373,7 +435,7 @@
           animation: { duration: 900, easing: 'easeOutQuart' },
           scales: {
             x: { grid: { color: cssVar('--grid') }, border: { display: false } },
-            y: { border: { display: false }, ticks: { callback: (value) => `₺${compactFmt.format(value)}` } }
+            y: { grid: { color: cssVar('--grid') }, border: { display: false }, ticks: { callback: (value) => `₺${compactFmt.format(value)}` } }
           },
           plugins: {
             legend: { labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 16 } },
@@ -431,7 +493,8 @@
       const cat = this.categoryChart;
       cat.data.labels = categories.map(([name]) => name);
       cat.data.datasets[0].data = categories.map(([, value]) => value);
-      cat.data.datasets[0].backgroundColor = categories.map(([name]) => CATEGORY_COLORS[name] || CATEGORY_COLORS['Diğer']);
+      cat.$categoryHex = categories.map(([name]) => CATEGORY_COLORS[name] || CATEGORY_COLORS['Diğer']);
+      cat.$categoryRgb = cat.$categoryHex.map(rgbFromHex);
       cat.$total = totalExpense;
       this.setVisible('category', categories.length > 0);
       cat.update();

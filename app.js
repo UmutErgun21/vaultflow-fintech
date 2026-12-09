@@ -109,7 +109,10 @@ class TransactionStore {
 class VaultFlowApp {
   constructor() {
     this.store = new TransactionStore(STORAGE_KEY);
-    this.state = { type: 'expense', filter: 'all', category: 'all', query: '' };
+    this.state = { type: 'expense', filter: 'all', category: 'all', query: '', activityFilter: 'all' };
+    this.selectedDate = toISODate(new Date());
+    this.calendarDateFilter = false;
+    this.savingsPeriod = 'monthly';
     this.dom = {
       balance: document.getElementById('kpi-balance'),
       income: document.getElementById('kpi-income'),
@@ -130,21 +133,55 @@ class VaultFlowApp {
       list: document.getElementById('transaction-list'),
       count: document.getElementById('result-count'),
       exportBtn: document.getElementById('export-csv-btn'),
-      toasts: document.getElementById('toast-stack')
+      toasts: document.getElementById('toast-stack'),
+      welcomeGreeting: document.getElementById('welcome-greeting'),
+      welcomeSummary: document.getElementById('welcome-summary'),
+      heroQuickAdd: document.getElementById('hero-quick-add'),
+      heroExport: document.getElementById('hero-export'),
+      bentoRate: document.getElementById('bento-savings-rate'),
+      bentoSummary: document.getElementById('bento-savings-summary'),
+      tickbar: document.getElementById('savings-tickbar'),
+      completedGoals: document.getElementById('bento-goals-completed'),
+      activeBudget: document.getElementById('bento-active-budget'),
+      spendingBars: document.getElementById('vertical-spending-bars'),
+      activityList: document.getElementById('activity-list'),
+      activityTabs: document.querySelectorAll('[data-activity-filter]'),
+      calendarMonth: document.getElementById('calendar-month-label'),
+      calendarDays: document.getElementById('calendar-days'),
+      calendarPrev: document.getElementById('calendar-prev'),
+      calendarNext: document.getElementById('calendar-next'),
+      savingsPeriodButtons: document.querySelectorAll('[data-savings-period]')
     };
   }
 
   init() {
     this.populateCategories();
-    this.dom.date.value = toISODate(new Date());
+    if (this.dom.date) this.dom.date.value = toISODate(new Date());
     this.bindEvents();
+    const refreshFromStorage = () => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (Array.isArray(parsed)) this.store.items = parsed;
+        this.render();
+      } catch (error) {
+        console.warn('VaultFlow: live transaction data could not be refreshed.', error);
+      }
+    };
+    document.addEventListener('vaultflow:data-changed', refreshFromStorage);
+    document.addEventListener('vaultflow:modules-changed', () => this.renderBento());
+    window.addEventListener('storage', (event) => {
+      if (event.key === STORAGE_KEY) refreshFromStorage();
+      if (event.key === 'vaultflow_goals' || event.key === 'vaultflow_budgets') this.renderBento();
+    });
     this.render();
   }
 
   populateCategories() {
     const names = Object.keys(CATEGORIES);
-    this.dom.category.innerHTML = names.map((n) => `<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`).join('');
-    this.dom.categoryFilter.innerHTML = '<option value="all">Tüm Kategoriler</option>'
+    if (this.dom.category) {
+      this.dom.category.innerHTML = names.map((n) => `<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`).join('');
+    }
+    if (this.dom.categoryFilter) this.dom.categoryFilter.innerHTML = '<option value="all">Tüm Kategoriler</option>'
       + names.map((n) => `<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`).join('');
   }
 
@@ -152,10 +189,10 @@ class VaultFlowApp {
     this.dom.typeButtons.forEach((btn) => btn.addEventListener('click', () => {
       this.state.type = btn.dataset.type;
       this.dom.typeButtons.forEach((b) => b.classList.toggle('active', b === btn));
-      this.dom.category.value = this.state.type === 'income' ? 'Maaş' : 'Market & Gıda';
+      if (this.dom.category) this.dom.category.value = this.state.type === 'income' ? 'Maaş' : 'Market & Gıda';
     }));
 
-    this.dom.form.addEventListener('submit', (event) => {
+    this.dom.form?.addEventListener('submit', (event) => {
       event.preventDefault();
       this.handleSubmit();
     });
@@ -166,7 +203,7 @@ class VaultFlowApp {
       this.renderList();
     }));
 
-    this.dom.categoryFilter.addEventListener('change', () => {
+    this.dom.categoryFilter?.addEventListener('change', () => {
       this.state.category = this.dom.categoryFilter.value;
       this.renderList();
     });
@@ -177,16 +214,39 @@ class VaultFlowApp {
       this.renderList();
     }));
 
-    this.dom.list.addEventListener('click', (event) => {
-      const button = event.target.closest('[data-delete]');
+    this.dom.list?.addEventListener('click', (event) => {
+      const button = event.target?.closest?.('[data-delete]');
       if (button) this.handleDelete(button.dataset.delete);
     });
 
-    this.dom.exportBtn.addEventListener('click', () => this.exportCSV());
+    this.dom.exportBtn?.addEventListener('click', () => this.exportCSV());
+    this.dom.heroQuickAdd?.addEventListener('click', () => document.getElementById('topbar-new-tx')?.click());
+    this.dom.heroExport?.addEventListener('click', () => this.dom.exportBtn?.click());
+    this.dom.activityTabs.forEach((button) => button.addEventListener('click', () => {
+      this.state.activityFilter = button.dataset.activityFilter || 'all';
+      this.dom.activityTabs.forEach((tab) => tab.setAttribute('aria-pressed', String(tab === button)));
+      this.renderActivity();
+    }));
+    this.dom.calendarDays?.addEventListener('click', (event) => {
+      const button = event.target?.closest?.('[data-calendar-date]');
+      if (!button) return;
+      this.selectedDate = button.dataset.calendarDate;
+      this.calendarDateFilter = true;
+      this.renderCalendar();
+      this.renderActivity();
+    });
+    this.dom.calendarPrev?.addEventListener('click', () => this.shiftCalendarWeek(-7));
+    this.dom.calendarNext?.addEventListener('click', () => this.shiftCalendarWeek(7));
+    this.dom.savingsPeriodButtons.forEach((button) => button.addEventListener('click', () => {
+      this.savingsPeriod = button.dataset.savingsPeriod === 'weekly' ? 'weekly' : 'monthly';
+      this.dom.savingsPeriodButtons.forEach((tab) => tab.setAttribute('aria-pressed', String(tab === button)));
+      this.renderBento();
+    }));
   }
 
   /* ---------- Actions ---------- */
   handleSubmit() {
+    if (!this.dom.amount || !this.dom.description || !this.dom.date || !this.dom.category) return;
     const amount = Math.round(parseFloat(this.dom.amount.value) * 100) / 100;
     const description = this.dom.description.value.trim();
     const date = this.dom.date.value;
@@ -275,14 +335,18 @@ class VaultFlowApp {
   render() {
     this.renderKPIs();
     this.renderList();
+    this.renderHero();
+    this.renderBento();
+    this.renderCalendar();
+    this.renderActivity();
   }
 
   renderKPIs() {
     const { balance, income, expense, rate } = this.computeSummary();
-    this.dom.balance.textContent = (balance < 0 ? '−' : '') + moneyFormatter.format(Math.abs(balance));
-    this.dom.income.textContent = moneyFormatter.format(income);
-    this.dom.expense.textContent = moneyFormatter.format(expense);
-    this.dom.rate.textContent = `%${percentFormatter.format(rate)}`;
+    if (this.dom.balance) this.dom.balance.textContent = (balance < 0 ? '−' : '') + moneyFormatter.format(Math.abs(balance));
+    if (this.dom.income) this.dom.income.textContent = moneyFormatter.format(income);
+    if (this.dom.expense) this.dom.expense.textContent = moneyFormatter.format(expense);
+    if (this.dom.rate) this.dom.rate.textContent = `%${percentFormatter.format(rate)}`;
 
     let level = 'good';
     let label = 'Sağlıklı bütçe: hedefin üzerindesiniz';
@@ -290,14 +354,19 @@ class VaultFlowApp {
     else if (rate < 20) { level = 'warn'; label = 'Dikkat: tasarruf oranı düşük'; }
 
     const width = rate < 0 ? 6 : Math.max(6, Math.min(rate, 100));
-    this.dom.bar.style.width = `${width}%`;
-    this.dom.bar.className = `meter-fill ${level === 'good' ? '' : level}`.trim();
-    this.dom.health.className = `health-label ${level === 'good' ? '' : level}`.trim();
-    this.dom.health.textContent = label;
-    this.dom.meter.setAttribute('aria-valuenow', String(Math.round(Math.max(0, Math.min(rate, 100)))));
+    if (this.dom.bar) {
+      this.dom.bar.style.width = `${width}%`;
+      this.dom.bar.className = `meter-fill ${level === 'good' ? '' : level}`.trim();
+    }
+    if (this.dom.health) {
+      this.dom.health.className = `health-label ${level === 'good' ? '' : level}`.trim();
+      this.dom.health.textContent = label;
+    }
+    this.dom.meter?.setAttribute('aria-valuenow', String(Math.round(Math.max(0, Math.min(rate, 100)))));
   }
 
   renderList() {
+    if (!this.dom.count || !this.dom.list) return;
     const rows = this.getVisibleTransactions();
     this.dom.count.textContent = `${rows.length} işlem listeleniyor`;
     if (!rows.length) {
@@ -321,7 +390,155 @@ class VaultFlowApp {
     </li>`;
   }
 
+  renderHero() {
+    const now = new Date();
+    const hour = now.getHours();
+    const greeting = hour < 12 ? 'Günaydın' : hour < 18 ? 'İyi günler' : 'İyi akşamlar';
+    const { balance, income, expense } = this.computeSummary();
+    const savings = income - expense;
+    if (this.dom.welcomeGreeting) this.dom.welcomeGreeting.textContent = `${greeting}, finansal kokpitin hazır`;
+    if (this.dom.welcomeSummary) {
+      this.dom.welcomeSummary.textContent = `Bu ayki net tasarrufun ${moneyFormatter.format(savings)}; toplam nakit bakiyen ${moneyFormatter.format(balance)}.`;
+    }
+  }
+
+  renderBento() {
+    const now = new Date();
+    let income = 0;
+    let expense = 0;
+    if (this.savingsPeriod === 'weekly') {
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const mondayOffset = (today.getDay() + 6) % 7;
+      const start = new Date(today);
+      start.setDate(today.getDate() - mondayOffset);
+      const end = new Date(start);
+      end.setDate(start.getDate() + 7);
+      const startKey = toISODate(start);
+      const endKey = toISODate(end);
+      this.store.items.forEach((t) => {
+        if (t.date < startKey || t.date >= endKey) return;
+        if (t.type === 'income') income += Number(t.amount) || 0;
+        else if (t.type === 'expense') expense += Number(t.amount) || 0;
+      });
+    } else {
+      const month = toISODate(now).slice(0, 7);
+      this.store.items.forEach((t) => {
+        if (!String(t.date).startsWith(month)) return;
+        if (t.type === 'income') income += Number(t.amount) || 0;
+        else if (t.type === 'expense') expense += Number(t.amount) || 0;
+      });
+    }
+    const rate = income > 0 ? ((income - expense) / income) * 100 : expense > 0 ? -100 : 0;
+    const { balance } = this.computeSummary();
+    if (this.dom.bentoRate) this.dom.bentoRate.textContent = `%${percentFormatter.format(rate)}`;
+    if (this.dom.bentoSummary) {
+      const periodName = this.savingsPeriod === 'weekly' ? 'Bu haftaki' : 'Bu ayki';
+      this.dom.bentoSummary.textContent = `${periodName} net tasarruf ${moneyFormatter.format(income - expense)} · Nakit dengesi ${moneyFormatter.format(balance)}`;
+    }
+    if (this.dom.tickbar) {
+      const filled = Math.max(0, Math.min(32, Math.round((rate / 100) * 32)));
+      this.dom.tickbar.innerHTML = Array.from({ length: 32 }, (_, index) =>
+        `<i class="${index < filled ? 'is-filled' : ''}" style="--i:${index}" aria-hidden="true"></i>`).join('');
+      this.dom.tickbar.setAttribute('aria-label', `Tasarruf oranı yüzde ${percentFormatter.format(rate)}`);
+    }
+
+    try {
+      const goals = JSON.parse(localStorage.getItem('vaultflow_goals')) || [];
+      const goalList = Array.isArray(goals) ? goals : [];
+      const completed = goalList.filter((goal) => Number(goal.initial) >= Number(goal.target) && Number(goal.target) > 0).length;
+      if (this.dom.completedGoals) this.dom.completedGoals.textContent = `${completed} / ${goalList.length}`;
+    } catch (error) {
+      console.warn('VaultFlow: savings goal summary could not be read.', error);
+      if (this.dom.completedGoals) this.dom.completedGoals.textContent = '—';
+    }
+    try {
+      const budgets = JSON.parse(localStorage.getItem('vaultflow_budgets')) || {};
+      const total = Object.values(budgets).reduce((sum, limit) => {
+        const value = Number(limit);
+        return Number.isFinite(value) && value > 0 ? sum + value : sum;
+      }, 0);
+      if (this.dom.activeBudget) this.dom.activeBudget.textContent = moneyFormatter.format(total);
+    } catch (error) {
+      console.warn('VaultFlow: budget summary could not be read.', error);
+      if (this.dom.activeBudget) this.dom.activeBudget.textContent = '—';
+    }
+
+    if (this.dom.spendingBars) {
+      const monthlyExpenses = new Map();
+      const month = toISODate(now).slice(0, 7);
+      this.store.items.forEach((t) => {
+        if (t.type === 'expense' && String(t.date).startsWith(month)) {
+          monthlyExpenses.set(t.category, (monthlyExpenses.get(t.category) || 0) + (Number(t.amount) || 0));
+        }
+      });
+      const top = [...monthlyExpenses.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const maximum = Math.max(...top.map(([, value]) => value), 0);
+      const bars = top.length
+        ? top.map(([name, value]) => ({ name, value }))
+        : Array.from({ length: 5 }, (_, index) => ({ name: ['Kira', 'Market', 'Fatura', 'Ulaşım', 'Diğer'][index], value: 0 }));
+      this.dom.spendingBars.innerHTML = bars.map(({ name, value }) => `
+        <div class="vertical-bar-item" tabindex="0" aria-label="${escapeHTML(name)}: ${moneyFormatter.format(value)}">
+          <div class="vertical-bar-track"><span class="vertical-bar-value">${moneyFormatter.format(value)}</span>
+            <span class="vertical-bar-fill" style="height:${maximum ? Math.max(4, (value / maximum) * 100) : 4}%"></span>
+          </div><span class="vertical-bar-label" title="${escapeHTML(name)}">${escapeHTML(name)}</span>
+        </div>`).join('');
+    }
+  }
+
+  shiftCalendarWeek(days) {
+    const date = new Date(`${this.selectedDate}T00:00:00`);
+    date.setDate(date.getDate() + days);
+    this.selectedDate = toISODate(date);
+    this.renderCalendar();
+    this.renderActivity();
+  }
+
+  renderCalendar() {
+    if (!this.dom.calendarDays) return;
+    const selected = new Date(`${this.selectedDate}T00:00:00`);
+    if (Number.isNaN(selected.getTime())) return;
+    if (this.dom.calendarMonth) {
+      this.dom.calendarMonth.textContent = selected.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' });
+    }
+    const monday = new Date(selected);
+    monday.setDate(selected.getDate() - ((selected.getDay() + 6) % 7));
+    const days = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
+    const transactionDates = new Set(this.store.items.map((t) => t.date));
+    this.dom.calendarDays.innerHTML = days.map((label, index) => {
+      const date = new Date(monday);
+      date.setDate(monday.getDate() + index);
+      const iso = toISODate(date);
+      const isToday = iso === toISODate(new Date());
+      return `<button type="button" class="calendar-day ${transactionDates.has(iso) ? 'has-transactions' : ''}" data-calendar-date="${iso}" aria-pressed="${iso === this.selectedDate}" aria-label="${date.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long' })}${isToday ? ', bugün' : ''}">
+        <span>${label}</span><strong>${date.getDate()}</strong>
+      </button>`;
+    }).join('');
+  }
+
+  renderActivity() {
+    if (!this.dom.activityList) return;
+    const rows = this.store.items
+      .filter((t) => (!this.calendarDateFilter || t.date === this.selectedDate)
+        && (this.state.activityFilter === 'all' || t.type === this.state.activityFilter))
+      .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt)
+      .slice(0, 8);
+    if (!rows.length) {
+      this.dom.activityList.innerHTML = '<li class="activity-empty">Seçilen günde bu filtreye uygun hareket yok.</li>';
+      return;
+    }
+    this.dom.activityList.innerHTML = rows.map((t) => {
+      const meta = CATEGORIES[t.category] || CATEGORIES[DEFAULT_CATEGORY];
+      const income = t.type === 'income';
+      return `<li class="activity-row">
+        <span class="activity-icon" style="--c:${meta.color}"><iconify-icon icon="${meta.icon}"></iconify-icon></span>
+        <div class="activity-main"><strong>${escapeHTML(t.description)}</strong><small>${escapeHTML(t.category)} · ${formatDate(t.date)}</small></div>
+        <div class="activity-end"><span class="activity-amount ${income ? 'income' : 'expense'}">${income ? '+' : '−'}${moneyFormatter.format(t.amount)}</span><span class="activity-status">Kaydedildi</span></div>
+      </li>`;
+    }).join('');
+  }
+
   toast(message, type = 'success') {
+    if (!this.dom.toasts) return;
     const styles = {
       success: { color: '#10B981', icon: 'lucide:check-circle-2' },
       error: { color: '#F43F5E', icon: 'lucide:alert-circle' },

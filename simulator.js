@@ -10,6 +10,7 @@
   const DATA_KEY = 'vaultflow_data_v1';
   const EVENT_DATA = 'vaultflow:data-changed';
   const EVENT_THEME = 'vaultflow:theme-changed';
+  const EVENT_MODULES = 'vaultflow:modules-changed';
   const MAX_GOALS = 3;
   const MAX_MONTHS = 1200;
   const DEFAULT_HORIZON = 120;
@@ -190,9 +191,11 @@
   .sim-num{width:138px;height:36px;border-radius:10px;text-align:right;font-family:var(--mono);font-size:13px;font-weight:600;-moz-appearance:textfield}
   .sim-num.pad-left{padding-left:26px}.sim-num.pad-right{padding-right:26px}
   .sim-num::-webkit-inner-spin-button,.sim-num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
-  .sim-range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:6px;border-radius:99px;outline:0;cursor:pointer;border:1px solid var(--border);background:linear-gradient(90deg,var(--gold) var(--p,0%),color-mix(in srgb,var(--muted) 26%,transparent) var(--p,0%))}
+  .sim-range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:7px;border-radius:99px;outline:0;cursor:pointer;border:1px solid rgba(59,130,246,.2);background:linear-gradient(90deg,#2563EB 0%,#60A5FA var(--p,0%),color-mix(in srgb,var(--muted) 26%,transparent) var(--p,0%))}
   .sim-range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#60A5FA,#3B82F6);border:2px solid var(--card-solid);box-shadow:0 2px 10px var(--glow);transition:transform .15s}
   .sim-range::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,#60A5FA,#3B82F6);border:2px solid var(--card-solid);box-shadow:0 2px 10px var(--glow)}
+  .sim-range::-moz-range-track{height:6px;border-radius:99px;background:color-mix(in srgb,var(--muted) 26%,transparent)}
+  .sim-range::-moz-range-progress{height:6px;border-radius:99px;background:linear-gradient(90deg,#2563EB,#60A5FA)}
   .sim-range:hover::-webkit-slider-thumb{transform:scale(1.2)}
   .sim-range:focus-visible{box-shadow:0 0 0 3px var(--glow)}
   .sim-fill-btn{margin-top:10px;width:100%;height:36px;font-size:12px;border-style:dashed}
@@ -255,7 +258,10 @@
         document.head.appendChild(style);
       }
 
-      this.cacheElements(host);
+      if (!this.cacheElements(host)) {
+        console.warn('VaultFlow: simulator markup is incomplete; module initialization was skipped.');
+        return;
+      }
       this.bindEvents();
       this.chart = this.buildChart();
       this.applyTheme(false);
@@ -362,6 +368,7 @@
     }
 
     cacheElements(host) {
+      if (!host) return false;
       const $ = (id) => host.querySelector(`#${id}`);
       [...FIELDS, INFLATION_FIELD].forEach((f) => {
         this.el.fields[f.key] = { num: $(`sim-${f.key}-num`), range: $(`sim-${f.key}-range`) };
@@ -371,12 +378,15 @@
         'compare', 'kpi-principal', 'kpi-principal-sub', 'kpi-interest', 'kpi-interest-sub', 'kpi-final', 'kpi-final-sub',
         'chart-sub', 'canvas'
       ].forEach((id) => { this.el[id] = $(`sim-${id}`); });
+      return Object.values(this.el).every(Boolean)
+        && Object.values(this.el.fields).every(({ num, range }) => Boolean(num && range));
     }
 
     /* ---------- Events ---------- */
     bindEvents() {
       [...FIELDS, INFLATION_FIELD].forEach(({ key }) => {
         const { num, range } = this.el.fields[key];
+        if (!num || !range) return;
         range.addEventListener('input', () => this.setValue(key, parseFloat(range.value), 'range'));
         num.addEventListener('input', () => {
           const value = parseFloat(num.value);
@@ -385,29 +395,30 @@
         num.addEventListener('change', () => this.syncControl(key));
       });
 
-      this.el.name.addEventListener('input', () => {
+      this.el.name?.addEventListener('input', () => {
         this.state.name = this.el.name.value;
         this.schedule();
       });
 
-      this.el['inflation-toggle'].addEventListener('change', () => {
+      this.el['inflation-toggle']?.addEventListener('change', () => {
         this.state.inflationOn = this.el['inflation-toggle'].checked;
         this.el['inflation-wrap'].hidden = !this.state.inflationOn;
         this.schedule();
       });
 
-      this.el['fill-balance'].addEventListener('click', () => this.fillFromBalance());
-      this.el['new-btn'].addEventListener('click', () => this.startNewGoal());
-      this.el['save-btn'].addEventListener('click', () => this.saveGoal());
-      this.el.presets.addEventListener('click', (event) => {
-        const remove = event.target.closest('[data-remove]');
-        const load = event.target.closest('[data-load]');
+      this.el['fill-balance']?.addEventListener('click', () => this.fillFromBalance());
+      this.el['new-btn']?.addEventListener('click', () => this.startNewGoal());
+      this.el['save-btn']?.addEventListener('click', () => this.saveGoal());
+      this.el.presets?.addEventListener('click', (event) => {
+        const remove = event.target?.closest?.('[data-remove]');
+        const load = event.target?.closest?.('[data-load]');
         if (remove) this.removeGoal(remove.dataset.remove);
         else if (load) this.loadGoal(load.dataset.load);
       });
     }
 
     fillRange(range) {
+      if (!range) return;
       const span = Number(range.max) - Number(range.min);
       const ratio = span ? ((Number(range.value) - Number(range.min)) / span) * 100 : 0;
       range.style.setProperty('--p', `${clamp(ratio, 0, 100)}%`);
@@ -418,6 +429,7 @@
       const value = clamp(raw, min, max);
       const { num, range } = this.el.fields[key];
       this.state[key] = value;
+      if (!num || !range) return;
       if (source === 'range') num.value = value;
       else range.value = value;
       this.fillRange(range);
@@ -427,6 +439,7 @@
     /** Pushes the stored state value into both the number box and the slider */
     syncControl(key) {
       const { num, range } = this.el.fields[key];
+      if (!num || !range) return;
       num.value = this.state[key];
       range.value = this.state[key];
       this.fillRange(range);
@@ -463,6 +476,8 @@
 
     saveGoal() {
       const goal = this.snapshot();
+      const previousGoals = [...this.goals];
+      const previousActiveId = this.activeId;
       const index = this.goals.findIndex((g) => g.id === this.activeId);
       if (index >= 0) {
         this.goals[index] = goal;
@@ -474,9 +489,12 @@
         this.activeId = goal.id;
       }
       if (!this.store.write(this.goals)) {
+        this.goals = previousGoals;
+        this.activeId = previousActiveId;
         showToast('Hedef kaydedilemedi.', '#F43F5E', 'lucide:alert-circle');
         return;
       }
+      document.dispatchEvent(new CustomEvent(EVENT_MODULES));
       this.renderPresets();
       showToast(index >= 0 ? 'Hedef güncellendi.' : 'Hedef kaydedildi.', '#10B981', 'lucide:check-circle-2');
     }
@@ -492,9 +510,17 @@
     }
 
     removeGoal(id) {
+      const previous = this.goals;
+      const previousActiveId = this.activeId;
       this.goals = this.goals.filter((g) => g.id !== id);
       if (this.activeId === id) this.activeId = null;
-      this.store.write(this.goals);
+      if (!this.store.write(this.goals)) {
+        this.goals = previous;
+        this.activeId = previousActiveId;
+        showToast('Kayıtlı hedef silinemedi.', '#F43F5E', 'lucide:alert-circle');
+        return;
+      }
+      document.dispatchEvent(new CustomEvent(EVENT_MODULES));
       this.renderPresets();
       showToast('Kayıtlı hedef silindi.', '#F43F5E', 'lucide:trash-2');
     }
@@ -593,8 +619,9 @@
     /* ---------- Chart ---------- */
     buildChart() {
       const canvas = this.el.canvas;
+      if (!canvas) return null;
       if (typeof Chart === 'undefined') {
-        canvas.parentElement.innerHTML = '<div class="sim-empty">Grafik kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.</div>';
+        if (canvas.parentElement) canvas.parentElement.innerHTML = '<div class="sim-empty">Grafik kütüphanesi yüklenemedi. İnternet bağlantınızı kontrol edin.</div>';
         return null;
       }
       const gradient = (chart, rgb, top, bottom) => {
@@ -638,12 +665,52 @@
           plugins: {
             legend: { labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 8, padding: 16 } },
             tooltip: {
+              enabled: false,
+              external: (context) => this.renderExternalTooltip(context),
               padding: 12, cornerRadius: 10, boxPadding: 5, borderWidth: 1, usePointStyle: true,
               callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${money.format(ctx.parsed.y)}` }
             }
           }
         }
       });
+    }
+
+    renderExternalTooltip({ chart, tooltip }) {
+      const parent = chart.canvas?.parentElement;
+      if (!parent || !tooltip) return;
+      let element = parent.querySelector('.chartjs-tooltip');
+      if (!element) {
+        element = document.createElement('div');
+        element.className = 'chartjs-tooltip';
+        element.setAttribute('role', 'status');
+        parent.appendChild(element);
+      }
+      if (!tooltip.opacity) {
+        element.classList.remove('visible');
+        return;
+      }
+
+      element.replaceChildren();
+      const title = document.createElement('div');
+      title.className = 'chartjs-tooltip-title';
+      title.textContent = (tooltip.title || []).join(' ');
+      element.appendChild(title);
+      (tooltip.dataPoints || []).forEach((point, index) => {
+        const row = document.createElement('div');
+        row.className = 'chartjs-tooltip-line';
+        const swatch = document.createElement('span');
+        swatch.className = 'chartjs-tooltip-swatch';
+        swatch.style.background = point.dataset.borderColor;
+        const text = document.createElement('span');
+        text.textContent = tooltip.body?.[index]?.lines?.[0] || `${point.dataset.label}: ${point.formattedValue}`;
+        row.append(swatch, text);
+        element.appendChild(row);
+      });
+
+      const { offsetLeft: left, offsetTop: top } = chart.canvas;
+      element.style.left = `${left + tooltip.caretX}px`;
+      element.style.top = `${top + tooltip.caretY + 12}px`;
+      element.classList.add('visible');
     }
 
     /** Re-reads the CSS variables so the chart follows Light/Dark mode */
