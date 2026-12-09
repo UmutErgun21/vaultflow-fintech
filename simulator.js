@@ -13,14 +13,13 @@
   const EVENT_MODULES = 'vaultflow:modules-changed';
   const MAX_GOALS = 3;
   const MAX_MONTHS = 1200;
-  const DEFAULT_HORIZON = 120;
-
   const LIMITS = {
     target: { min: 5000, max: 1000000, step: 500 },
     initial: { min: 0, max: 1000000, step: 500 },
     monthly: { min: 0, max: 100000, step: 250 },
     rate: { min: 0, max: 60, step: 0.5 },
-    inflation: { min: 0, max: 100, step: 1 }
+    inflation: { min: 0, max: 100, step: 1 },
+    horizon: { min: 1, max: 10, step: 1 }
   };
 
   const DEFAULTS = {
@@ -30,16 +29,23 @@
     monthly: 5000,
     rate: 30,
     inflationOn: false,
-    inflation: 30
+    inflation: 30,
+    horizon: 5
   };
 
   const FIELDS = [
     { key: 'target', label: 'Hedef Tutar', unit: '₺', side: 'left' },
     { key: 'initial', label: 'Mevcut Başlangıç Birikimi', unit: '₺', side: 'left', quickFill: true },
-    { key: 'monthly', label: 'Aylık Düzenli Tasarruf', unit: '₺', side: 'left' },
-    { key: 'rate', label: 'Yıllık Beklenen Getiri / Faiz Oranı', unit: '%', side: 'right' }
+    { key: 'monthly', label: 'Aylık Ek Birikim', unit: '₺', side: 'left' },
+    { key: 'rate', label: 'Yıllık Getiri Beklentisi', unit: '%', side: 'right' },
+    { key: 'horizon', label: 'Vade Süresi', unit: 'yıl', side: 'right' }
   ];
   const INFLATION_FIELD = { key: 'inflation', label: 'Tahmini Yıllık Enflasyon', unit: '%', side: 'right' };
+  const SCENARIOS = {
+    conservative: { monthly: 5000, rate: 15, inflation: 30, horizon: 3 },
+    balanced: { monthly: 7500, rate: 25, inflation: 25, horizon: 5 },
+    growth: { monthly: 10000, rate: 35, inflation: 20, horizon: 10 }
+  };
 
   /* ---------- Utilities ---------- */
   const money = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY', minimumFractionDigits: 2 });
@@ -100,7 +106,8 @@
     monthly: clamp(Number(raw.monthly) || 0, LIMITS.monthly.min, LIMITS.monthly.max),
     rate: clamp(Number(raw.rate) || 0, LIMITS.rate.min, LIMITS.rate.max),
     inflationOn: Boolean(raw.inflationOn),
-    inflation: clamp(Number(raw.inflation) || 0, LIMITS.inflation.min, LIMITS.inflation.max)
+    inflation: clamp(Number(raw.inflation) || 0, LIMITS.inflation.min, LIMITS.inflation.max),
+    horizon: clamp(Math.trunc(Number(raw.horizon) || DEFAULTS.horizon), LIMITS.horizon.min, LIMITS.horizon.max)
   });
 
   /* ==========================================================================
@@ -134,7 +141,6 @@
 
       if (reach === null && growthReal >= p.target) reach = month;
       if (plainReach === null && plainReal >= p.target) plainReach = month;
-      if (reach !== null && plainReach !== null && month >= Math.max(reach, 6)) break;
     }
     return { rows, reach, plainReach };
   };
@@ -218,6 +224,23 @@
   .sim-compare.bad{background:color-mix(in srgb,var(--warn) 11%,transparent);border-color:color-mix(in srgb,var(--warn) 34%,transparent)}
   .sim-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
   .sim-kpis .kpi-value{font-size:20px;margin:12px 0 6px;overflow-wrap:anywhere}
+  .sim-grid{grid-template-columns:minmax(290px,.85fr) minmax(0,1.55fr);gap:16px}
+  .sim-controls,.sim-result,.sim-output>.card{border-radius:20px;border:1px solid var(--border);box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+  .sim-controls{padding:18px}
+  .sim-control-section{padding:14px;border:1px solid var(--border);border-radius:16px;background:var(--field);margin-bottom:13px}
+  .sim-num{height:39px;width:148px;padding-right:13px;border-radius:999px;border-color:var(--border-strong);background:color-mix(in srgb,var(--primary) 8%,var(--card-solid));color:var(--text);font-size:13px}
+  .sim-num.pad-left{padding-left:29px}.sim-num.pad-right{padding-right:30px}
+  .sim-unit{z-index:1}
+  .sim-control-section h3{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+  .sim-scenario-buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+  .sim-scenario-button{padding:8px 5px;border:1px solid var(--border);border-radius:10px;background:var(--field);color:var(--muted);font-size:10px;font-weight:700;cursor:pointer;transition:all .2s}
+  .sim-scenario-button:hover,.sim-scenario-button.active{border-color:var(--border-strong);background:var(--hover);color:var(--text);box-shadow:0 6px 16px var(--glow)}
+  .sim-output{gap:14px}
+  .sim-kpis .card{padding:15px;border-radius:17px}
+  .sim-milestones{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .sim-milestone{padding:11px 12px;border:1px solid var(--border);border-radius:13px;background:var(--field)}
+  .sim-milestone span{display:block;color:var(--muted);font-size:10px}
+  .sim-milestone strong{display:block;margin-top:6px;color:var(--accent-text);font:600 12px var(--mono);overflow-wrap:anywhere}
   .sim-empty{display:grid;place-items:center;height:100%;color:var(--muted);font-size:13px;text-align:center}
   @media(max-width:1100px){.sim-kpis{grid-template-columns:1fr}}
   @media(max-width:960px){.sim-grid{grid-template-columns:1fr}}
@@ -267,6 +290,7 @@
       this.applyTheme(false);
       this.syncAll();
       this.renderPresets();
+      this.renderScenarioButtons();
       this.updateBalanceHint();
       this.render();
 
@@ -286,7 +310,7 @@
           <label for="sim-${f.key}-num">${f.label}</label>
           <div class="sim-input-wrap">
             <span class="sim-unit ${f.side}">${f.unit}</span>
-            <input class="input sim-num pad-${f.side}" id="sim-${f.key}-num" type="number" inputmode="decimal" min="${min}" max="${max}" step="any">
+            <input class="input sim-num pad-${f.side}" id="sim-${f.key}-num" type="number" inputmode="decimal" min="${min}" max="${max}" step="${f.key === 'horizon' ? step : 'any'}">
           </div>
         </div>
         <input class="sim-range" id="sim-${f.key}-range" type="range" min="${min}" max="${max}" step="${step}" aria-label="${f.label}">
@@ -297,29 +321,39 @@
     template() {
       return `
       <div class="section-head">
-        <h2><iconify-icon icon="lucide:target"></iconify-icon>Hedef &amp; Tasarruf Simülatörü</h2>
-        <p>Bileşik getiriyle hedefinize ne zaman ulaşacağınızı anında görün.</p>
+        <h2><iconify-icon icon="lucide:chart-no-axes-column-increasing"></iconify-icon>Gelecek Projeksiyonu &amp; Simülasyon</h2>
+        <p>Aylık birikim, getiri ve enflasyon varsayımlarını değiştirerek farklı vadeleri karşılaştırın.</p>
       </div>
       <div class="sim-grid">
         <div class="card sim-controls">
+          <div class="sim-control-section">
+            <h3>Senaryo Seçimi <span class="sub-badge">CANLI</span></h3>
+            <div class="sim-scenario-buttons" id="sim-scenario-presets" role="group" aria-label="Projeksiyon senaryosu">
+              <button type="button" class="sim-scenario-button" data-scenario="conservative">Muhafazakâr</button>
+              <button type="button" class="sim-scenario-button" data-scenario="balanced">Dengeli</button>
+              <button type="button" class="sim-scenario-button" data-scenario="growth">Agresif Büyüme</button>
+            </div>
+          </div>
+          <div class="sim-control-section">
           <h3>Kayıtlı Hedefler <span id="sim-preset-count"></span></h3>
           <div class="sim-presets" id="sim-presets"></div>
           <div class="sim-preset-actions">
             <button class="btn" id="sim-new-btn" type="button"><iconify-icon icon="lucide:plus"></iconify-icon>Yeni Hedef</button>
             <button class="btn" id="sim-save-btn" type="button"><iconify-icon icon="lucide:save"></iconify-icon><span id="sim-save-label">Hedefi Kaydet</span></button>
           </div>
+          </div>
           <hr class="sim-divider">
+          <label class="sim-switch">
+            <input type="checkbox" id="sim-inflation-toggle">
+            <span class="sim-track"></span>
+            <span>Enflasyonu hesaba kat (reel alım gücü)</span>
+          </label>
+          <div id="sim-inflation-wrap">${this.fieldTemplate(INFLATION_FIELD)}</div>
           <div class="sim-field">
             <div class="sim-label-row"><label for="sim-name">Hedef Adı</label></div>
             <input class="input" id="sim-name" type="text" maxlength="40" placeholder="Örn. Acil Durum Fonu, Yeni Ekipman" autocomplete="off">
           </div>
           ${FIELDS.map((f) => this.fieldTemplate(f)).join('')}
-          <label class="sim-switch">
-            <input type="checkbox" id="sim-inflation-toggle">
-            <span class="sim-track"></span>
-            <span>Tahmini Enflasyon Etkisi (Reel Alım Gücü)</span>
-          </label>
-          <div id="sim-inflation-wrap" hidden>${this.fieldTemplate(INFLATION_FIELD)}</div>
         </div>
 
         <div class="sim-output">
@@ -342,26 +376,27 @@
           </div>
 
           <div class="sim-kpis">
-            <article class="card kpi" style="--c:#3B82F6">
-              <div class="kpi-head"><span>Toplam Ana Para</span><span class="kpi-chip"><iconify-icon icon="lucide:coins"></iconify-icon></span></div>
-              <div class="kpi-value" id="sim-kpi-principal">₺0,00</div>
-              <div class="kpi-sub" id="sim-kpi-principal-sub"></div>
-            </article>
             <article class="card kpi" style="--c:#10B981">
-              <div class="kpi-head"><span>Kazanılan Bileşik Getiri</span><span class="kpi-chip"><iconify-icon icon="lucide:sparkles"></iconify-icon></span></div>
+              <div class="kpi-head"><span>Pasif Getiri Kazancı</span><span class="kpi-chip"><iconify-icon icon="lucide:sparkles"></iconify-icon></span></div>
               <div class="kpi-value" id="sim-kpi-interest">₺0,00</div>
               <div class="kpi-sub" id="sim-kpi-interest-sub"></div>
             </article>
             <article class="card kpi" style="--c:#2DD4BF">
-              <div class="kpi-head"><span>Final Bakiye</span><span class="kpi-chip"><iconify-icon icon="lucide:landmark"></iconify-icon></span></div>
+              <div class="kpi-head"><span>Tahmini Toplam Birikim</span><span class="kpi-chip"><iconify-icon icon="lucide:landmark"></iconify-icon></span></div>
               <div class="kpi-value" id="sim-kpi-final">₺0,00</div>
               <div class="kpi-sub" id="sim-kpi-final-sub"></div>
+            </article>
+            <article class="card kpi" style="--c:#3B82F6">
+              <div class="kpi-head"><span>Reel Alım Gücü</span><span class="kpi-chip"><iconify-icon icon="lucide:coins"></iconify-icon></span></div>
+              <div class="kpi-value" id="sim-kpi-principal">₺0,00</div>
+              <div class="kpi-sub" id="sim-kpi-principal-sub"></div>
             </article>
           </div>
 
           <div class="card">
-            <div class="chart-head"><h3>Büyüme Projeksiyonu</h3><span id="sim-chart-sub"></span></div>
+            <div class="chart-head"><h3>Canlı Projeksiyon Sahnesi</h3><span id="sim-chart-sub"></span></div>
             <div class="chart-box"><canvas id="sim-canvas" role="img" aria-label="Faizsiz birikim ve bileşik getiri projeksiyon grafiği"></canvas></div>
+            <div class="sim-milestones" id="sim-milestones" aria-label="Yıllık kilometre taşları"></div>
           </div>
         </div>
       </div>`;
@@ -376,7 +411,7 @@
       ['name', 'inflation-toggle', 'inflation-wrap', 'presets', 'preset-count', 'new-btn', 'save-btn', 'save-label',
         'fill-balance', 'balance-hint', 'result-title', 'duration', 'date', 'progress', 'progress-bar', 'progress-label',
         'compare', 'kpi-principal', 'kpi-principal-sub', 'kpi-interest', 'kpi-interest-sub', 'kpi-final', 'kpi-final-sub',
-        'chart-sub', 'canvas'
+        'chart-sub', 'canvas', 'scenario-presets', 'milestones'
       ].forEach((id) => { this.el[id] = $(`sim-${id}`); });
       return Object.values(this.el).every(Boolean)
         && Object.values(this.el.fields).every(({ num, range }) => Boolean(num && range));
@@ -402,7 +437,6 @@
 
       this.el['inflation-toggle']?.addEventListener('change', () => {
         this.state.inflationOn = this.el['inflation-toggle'].checked;
-        this.el['inflation-wrap'].hidden = !this.state.inflationOn;
         this.schedule();
       });
 
@@ -415,6 +449,15 @@
         if (remove) this.removeGoal(remove.dataset.remove);
         else if (load) this.loadGoal(load.dataset.load);
       });
+      this.el['scenario-presets']?.addEventListener('click', (event) => {
+        const button = event.target?.closest?.('[data-scenario]');
+        const scenario = SCENARIOS[button?.dataset?.scenario];
+        if (!scenario) return;
+        Object.assign(this.state, scenario, { inflationOn: true });
+        this.syncAll();
+        this.renderScenarioButtons();
+        this.schedule();
+      });
     }
 
     fillRange(range) {
@@ -426,7 +469,7 @@
 
     setValue(key, raw, source) {
       const { min, max } = LIMITS[key];
-      const value = clamp(raw, min, max);
+      const value = clamp(key === 'horizon' ? Math.round(raw) : raw, min, max);
       const { num, range } = this.el.fields[key];
       this.state[key] = value;
       if (!num || !range) return;
@@ -449,7 +492,6 @@
       [...FIELDS, INFLATION_FIELD].forEach(({ key }) => this.syncControl(key));
       this.el.name.value = this.state.name;
       this.el['inflation-toggle'].checked = this.state.inflationOn;
-      this.el['inflation-wrap'].hidden = !this.state.inflationOn;
     }
 
     updateBalanceHint() {
@@ -543,6 +585,19 @@
       this.el.presets.innerHTML = chips.concat(slots).join('');
       this.el['preset-count'].textContent = `(${this.goals.length}/${MAX_GOALS})`;
       this.el['save-label'].textContent = this.activeId ? 'Hedefi Güncelle' : 'Hedefi Kaydet';
+      this.renderScenarioButtons();
+    }
+
+    renderScenarioButtons() {
+      const activeScenario = this.state.inflationOn
+        ? Object.entries(SCENARIOS).find(([, values]) =>
+          Object.entries(values).every(([key, value]) => Number(this.state[key]) === value)
+        )?.[0]
+        : undefined;
+      this.el['scenario-presets']?.querySelectorAll('[data-scenario]').forEach((button) => {
+        button.classList.toggle('active', button.dataset.scenario === activeScenario);
+        button.setAttribute('aria-pressed', String(button.dataset.scenario === activeScenario));
+      });
     }
 
     /* ---------- Rendering ---------- */
@@ -557,10 +612,10 @@
     render() {
       const p = this.state;
       const sim = simulate(p);
+      this.renderScenarioButtons();
       const reached = sim.reach !== null;
-      const horizon = reached ? Math.max(sim.reach, 6) : DEFAULT_HORIZON;
-      const endMonth = reached ? sim.reach : horizon;
-      const row = sim.rows[Math.min(endMonth, sim.rows.length - 1)];
+      const horizonMonths = p.horizon * 12;
+      const row = sim.rows[Math.min(horizonMonths, sim.rows.length - 1)];
       const now = new Date();
       const goalName = (p.name || '').trim() || 'Hedefiniz';
 
@@ -597,23 +652,35 @@
         compare.textContent = 'Bu parametrelerde getirinin hedefe ulaşma süresine etkisi bulunmuyor.';
       }
 
-      // Breakdown KPIs (nominal values at the goal date, or after 10 years if unreachable)
+      // Projection KPIs at the selected horizon; goal timing remains available above.
       const principal = row.principal;
       const interest = Math.max(0, row.growth - principal);
-      this.el['kpi-principal'].textContent = money.format(principal);
-      this.el['kpi-principal-sub'].textContent = `${money0.format(p.initial)} başlangıç + ${endMonth} ay × ${money0.format(p.monthly)}`;
+      const realBalance = p.inflationOn ? row.growthReal : row.growth;
+      this.el['kpi-principal'].textContent = money.format(realBalance);
+      this.el['kpi-principal-sub'].textContent = p.inflationOn
+        ? `${p.horizon} yıl sonunda bugünkü alım gücü`
+        : 'Enflasyon hesaba katılmadı · nominal değer';
       this.el['kpi-interest'].textContent = money.format(interest);
       this.el['kpi-interest-sub'].textContent = principal > 0
-        ? `Ana paranın %${percent.format((interest / principal) * 100)}'i kadar ek kazanç`
+        ? `${p.horizon} yıl · yatırılan ana paranın %${percent.format((interest / principal) * 100)}'i`
         : 'Henüz ana para yok';
       this.el['kpi-final'].textContent = money.format(row.growth);
-      this.el['kpi-final-sub'].textContent = p.inflationOn
-        ? `Bugünkü alım gücüyle ≈ ${money.format(row.growthReal)}`
-        : `Hedef tutar: ${money.format(p.target)}`;
+      this.el['kpi-final-sub'].textContent = `${p.horizon} yıl · aylık ${money0.format(p.monthly)} ek birikim`;
 
       const modeText = p.inflationOn ? 'Bugünkü alım gücüyle' : 'Nominal değerler';
-      this.el['chart-sub'].textContent = `${modeText} · ${reached ? 'hedef tarihine kadar' : 'ilk 10 yıl (hedefe ulaşılamıyor)'}`;
-      this.updateChart(sim, horizon, now);
+      this.el['chart-sub'].textContent = `${modeText} · ${p.horizon} yıllık vade`;
+      this.renderMilestones(sim, p.horizon);
+      this.updateChart(sim, horizonMonths, now);
+    }
+
+    renderMilestones(sim, horizon) {
+      if (!this.el.milestones) return;
+      const milestoneYears = [1, 3, 5];
+      this.el.milestones.innerHTML = milestoneYears.map((year) => {
+        const row = sim.rows[Math.min(year * 12, sim.rows.length - 1)];
+        const value = this.state.inflationOn ? row.growthReal : row.growth;
+        return `<div class="sim-milestone"><span>${year}. Yıl${year > horizon ? ' · vade sonrası' : ''}</span><strong>${money0.format(value)}</strong></div>`;
+      }).join('');
     }
 
     /* ---------- Chart ---------- */

@@ -5,6 +5,9 @@
    ========================================================================== */
 
 const STORAGE_KEY = 'vaultflow_data_v1';
+const RECURRING_KEY = 'vaultflow_recurring_v1';
+const ACCOUNTS_KEY = 'vaultflow_accounts_v1';
+const NOTIFICATIONS_READ_KEY = 'vaultflow_notifications_read_v1';
 const DEFAULT_CATEGORY = 'Diğer';
 
 /** Category registry: display name -> icon + accent color */
@@ -12,7 +15,9 @@ const CATEGORIES = {
   'Maaş': { icon: 'lucide:briefcase', color: '#10B981' },
   'Freelance/Ek Gelir': { icon: 'lucide:laptop', color: '#22D3EE' },
   'Kira & Aidat': { icon: 'lucide:home', color: '#F43F5E' },
+  'Kira & Sabit': { icon: 'lucide:house', color: '#FB7185' },
   'Market & Gıda': { icon: 'lucide:shopping-cart', color: '#F59E0B' },
+  'Eğlence & Sosyal': { icon: 'lucide:party-popper', color: '#C084FC' },
   'Faturalar': { icon: 'lucide:zap', color: '#FACC15' },
   'Ulaşım': { icon: 'lucide:bus', color: '#38BDF8' },
   'Teknoloji & Abonelik': { icon: 'lucide:cpu', color: '#A78BFA' },
@@ -36,6 +41,81 @@ const generateId = () => (window.crypto && crypto.randomUUID
   ? crypto.randomUUID()
   : `tx_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`);
 const csvCell = (value) => `"${String(value).replace(/"/g, '""')}"`;
+const readStoredJSON = (key, fallback) => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw === null ? fallback : JSON.parse(raw);
+  } catch (error) {
+    console.warn(`VaultFlow: ${key} could not be read.`, error);
+    return fallback;
+  }
+};
+const writeStoredJSON = (key, value) => {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (error) {
+    console.warn(`VaultFlow: ${key} could not be saved.`, error);
+    return false;
+  }
+};
+const DEFAULT_ACCOUNTS = [
+  { id: 'account-main', name: 'Ana Vadesiz', icon: 'lucide:wallet', color: '#3B82F6' },
+  { id: 'account-savings', name: 'Birikim Kasası', icon: 'lucide:piggy-bank', color: '#10B981' },
+  { id: 'account-investment', name: 'Yatırım Portföyü', icon: 'lucide:chart-no-axes-combined', color: '#8B5CF6' },
+  { id: 'account-card', name: 'Kredi Kartı', icon: 'lucide:credit-card', color: '#F59E0B' }
+];
+
+class AccountStore {
+  constructor() {
+    const saved = readStoredJSON(ACCOUNTS_KEY, null);
+    this.items = Array.isArray(saved)
+      ? saved.filter((account) => account && typeof account === 'object').map((account) => ({
+        id: String(account.id || generateId()),
+        name: String(account.name || 'Hesap').trim().slice(0, 32),
+        icon: String(account.icon || 'lucide:wallet'),
+        color: String(account.color || '#3B82F6')
+      }))
+      : DEFAULT_ACCOUNTS.map((account) => ({ ...account }));
+    if (saved === null) writeStoredJSON(ACCOUNTS_KEY, this.items);
+  }
+
+  add(name) {
+    const account = {
+      id: generateId(),
+      name: name.trim().slice(0, 32),
+      icon: 'lucide:wallet-cards',
+      color: '#38BDF8'
+    };
+    const next = [...this.items, account];
+    if (!writeStoredJSON(ACCOUNTS_KEY, next)) return false;
+    this.items = next;
+    return true;
+  }
+}
+
+class RecurringStore {
+  constructor() {
+    const saved = readStoredJSON(RECURRING_KEY, []);
+    this.items = Array.isArray(saved) ? saved.filter((item) => item && typeof item === 'object').map((item) => ({
+      id: String(item.id || generateId()),
+      type: item.type === 'income' ? 'income' : 'expense',
+      description: String(item.description || '').trim().slice(0, 80),
+      category: String(item.category || DEFAULT_CATEGORY),
+      amount: Number(item.amount) || 0,
+      day: Math.min(31, Math.max(1, Math.trunc(Number(item.day) || 1))),
+      auto: Boolean(item.auto),
+      active: item.active !== false,
+      createdAt: Number(item.createdAt) || Date.now()
+    })).filter((item) => item.description && item.amount > 0) : [];
+  }
+
+  write(items) {
+    if (!writeStoredJSON(RECURRING_KEY, items)) return false;
+    this.items = items;
+    return true;
+  }
+}
 
 /* ==========================================================================
    TransactionStore: persistence + CRUD
@@ -109,6 +189,8 @@ class TransactionStore {
 class VaultFlowApp {
   constructor() {
     this.store = new TransactionStore(STORAGE_KEY);
+    this.accounts = new AccountStore();
+    this.recurring = new RecurringStore();
     this.state = { type: 'expense', filter: 'all', category: 'all', query: '', activityFilter: 'all' };
     this.selectedDate = toISODate(new Date());
     this.calendarDateFilter = false;
@@ -136,6 +218,7 @@ class VaultFlowApp {
       toasts: document.getElementById('toast-stack'),
       welcomeGreeting: document.getElementById('welcome-greeting'),
       welcomeSummary: document.getElementById('welcome-summary'),
+      accountAvatars: document.getElementById('account-avatars'),
       heroQuickAdd: document.getElementById('hero-quick-add'),
       heroExport: document.getElementById('hero-export'),
       bentoRate: document.getElementById('bento-savings-rate'),
@@ -150,12 +233,39 @@ class VaultFlowApp {
       calendarDays: document.getElementById('calendar-days'),
       calendarPrev: document.getElementById('calendar-prev'),
       calendarNext: document.getElementById('calendar-next'),
-      savingsPeriodButtons: document.querySelectorAll('[data-savings-period]')
+      savingsPeriodButtons: document.querySelectorAll('[data-savings-period]'),
+      profileNetWorth: document.getElementById('profile-net-worth'),
+      profileSavingsScore: document.getElementById('profile-savings-score'),
+      profileAutomationCount: document.getElementById('profile-automation-count'),
+      profileAccountCount: document.getElementById('profile-account-count'),
+      profileGoalStatus: document.getElementById('profile-goal-status'),
+      accountMembers: document.getElementById('account-members'),
+      accountAddToggle: document.getElementById('account-add-toggle'),
+      accountAddForm: document.getElementById('account-add-form'),
+      accountNewName: document.getElementById('account-new-name'),
+      recurringForm: document.getElementById('recurring-form'),
+      recurringName: document.getElementById('recurring-name'),
+      recurringAmount: document.getElementById('recurring-amount'),
+      recurringType: document.getElementById('recurring-type'),
+      recurringCategory: document.getElementById('recurring-category'),
+      recurringDay: document.getElementById('recurring-day'),
+      recurringAuto: document.getElementById('recurring-auto'),
+      recurringList: document.getElementById('recurring-list'),
+      recurringIncome: document.getElementById('recurring-income-total'),
+      recurringExpense: document.getElementById('recurring-expense-total'),
+      recurringNet: document.getElementById('recurring-net-total'),
+      recurringCount: document.getElementById('recurring-active-count'),
+      notificationList: document.getElementById('profile-notification-list'),
+      markNotificationsRead: document.getElementById('mark-notifications-read'),
+      notificationButtons: document.querySelectorAll('#rail-notif-btn, #topbar-notif-btn'),
+      notificationCounts: document.querySelectorAll('#rail-notif-count, #rail-profile-notif-count, #topbar-notif-count')
     };
+    this.currentNotifications = [];
   }
 
   init() {
     this.populateCategories();
+    this.populateRecurringCategories();
     if (this.dom.date) this.dom.date.value = toISODate(new Date());
     this.bindEvents();
     const refreshFromStorage = () => {
@@ -168,10 +278,17 @@ class VaultFlowApp {
       }
     };
     document.addEventListener('vaultflow:data-changed', refreshFromStorage);
-    document.addEventListener('vaultflow:modules-changed', () => this.renderBento());
+    document.addEventListener('vaultflow:modules-changed', () => {
+      this.renderBento();
+      this.renderProfile();
+      this.renderHero();
+      this.renderNotifications();
+    });
     window.addEventListener('storage', (event) => {
       if (event.key === STORAGE_KEY) refreshFromStorage();
-      if (event.key === 'vaultflow_goals' || event.key === 'vaultflow_budgets') this.renderBento();
+      if ([RECURRING_KEY, ACCOUNTS_KEY, 'vaultflow_goals', 'vaultflow_budgets', NOTIFICATIONS_READ_KEY].includes(event.key)) {
+        this.refreshModuleStorage(event.key);
+      }
     });
     this.render();
   }
@@ -183,6 +300,13 @@ class VaultFlowApp {
     }
     if (this.dom.categoryFilter) this.dom.categoryFilter.innerHTML = '<option value="all">Tüm Kategoriler</option>'
       + names.map((n) => `<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`).join('');
+  }
+
+  populateRecurringCategories() {
+    if (!this.dom.recurringCategory) return;
+    this.dom.recurringCategory.innerHTML = Object.keys(CATEGORIES)
+      .map((name) => `<option value="${escapeHTML(name)}">${escapeHTML(name)}</option>`).join('');
+    this.dom.recurringCategory.value = 'Kira & Aidat';
   }
 
   bindEvents() {
@@ -242,6 +366,44 @@ class VaultFlowApp {
       this.dom.savingsPeriodButtons.forEach((tab) => tab.setAttribute('aria-pressed', String(tab === button)));
       this.renderBento();
     }));
+    this.dom.accountAddToggle?.addEventListener('click', () => {
+      if (!this.dom.accountAddForm) return;
+      this.dom.accountAddForm.hidden = !this.dom.accountAddForm.hidden;
+      if (!this.dom.accountAddForm.hidden) this.dom.accountNewName?.focus();
+    });
+    this.dom.accountAddForm?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const name = this.dom.accountNewName?.value.trim();
+      if (!name) return;
+      if (!this.accounts.add(name)) {
+        this.toast('Yeni hesap eklenemedi.', 'error');
+        return;
+      }
+      this.dom.accountAddForm.reset();
+      this.dom.accountAddForm.hidden = true;
+      this.renderProfile();
+      this.renderHero();
+      this.toast('Hesap eklendi.', 'success');
+    });
+    this.dom.recurringForm?.addEventListener('submit', (event) => {
+      event.preventDefault();
+      this.handleRecurringSubmit();
+    });
+    this.dom.recurringType?.addEventListener('change', () => {
+      if (this.dom.recurringCategory) {
+        this.dom.recurringCategory.value = this.dom.recurringType.value === 'income' ? 'Maaş' : 'Kira & Aidat';
+      }
+    });
+    this.dom.recurringList?.addEventListener('change', (event) => {
+      const input = event.target?.closest?.('[data-recurring-toggle]');
+      if (input) this.setRecurringActive(input.dataset.recurringToggle, input.checked);
+    });
+    this.dom.recurringList?.addEventListener('click', (event) => {
+      const button = event.target?.closest?.('[data-recurring-remove]');
+      if (button) this.removeRecurring(button.dataset.recurringRemove);
+    });
+    this.dom.notificationButtons.forEach((button) => button.addEventListener('click', () => this.markNotificationsRead()));
+    this.dom.markNotificationsRead?.addEventListener('click', () => this.markNotificationsRead());
   }
 
   /* ---------- Actions ---------- */
@@ -339,6 +501,9 @@ class VaultFlowApp {
     this.renderBento();
     this.renderCalendar();
     this.renderActivity();
+    this.renderRecurring();
+    this.renderProfile();
+    this.renderNotifications();
   }
 
   renderKPIs() {
@@ -399,6 +564,17 @@ class VaultFlowApp {
     if (this.dom.welcomeGreeting) this.dom.welcomeGreeting.textContent = `${greeting}, finansal kokpitin hazır`;
     if (this.dom.welcomeSummary) {
       this.dom.welcomeSummary.textContent = `Bu ayki net tasarrufun ${moneyFormatter.format(savings)}; toplam nakit bakiyen ${moneyFormatter.format(balance)}.`;
+    }
+    if (this.dom.accountAvatars) {
+      const accounts = this.accounts.items.slice(0, 3).map((account) => `
+        <span class="account-avatar" style="--avatar:${escapeHTML(account.color)}" title="${escapeHTML(account.name)}">
+          <iconify-icon icon="${escapeHTML(account.icon)}"></iconify-icon>
+        </span>`);
+      const goals = readStoredJSON('vaultflow_goals', []);
+      if (Array.isArray(goals) && goals.length) {
+        accounts.push('<span class="account-avatar" style="--avatar:#8B5CF6" title="Tasarruf hedefleri"><iconify-icon icon="lucide:target"></iconify-icon></span>');
+      }
+      this.dom.accountAvatars.innerHTML = accounts.join('');
     }
   }
 
@@ -535,6 +711,243 @@ class VaultFlowApp {
         <div class="activity-end"><span class="activity-amount ${income ? 'income' : 'expense'}">${income ? '+' : '−'}${moneyFormatter.format(t.amount)}</span><span class="activity-status">Kaydedildi</span></div>
       </li>`;
     }).join('');
+  }
+
+  handleRecurringSubmit() {
+    if (!this.dom.recurringName || !this.dom.recurringAmount || !this.dom.recurringCategory
+      || !this.dom.recurringDay || !this.dom.recurringType) return;
+    const description = this.dom.recurringName.value.trim();
+    const amount = Math.round(Number(this.dom.recurringAmount.value) * 100) / 100;
+    const category = this.dom.recurringCategory.value;
+    const day = Number(this.dom.recurringDay.value);
+    if (!description || !Number.isFinite(amount) || amount <= 0) {
+      this.toast('Açıklama ve geçerli bir tutar girin.', 'error');
+      return;
+    }
+    if (!Number.isInteger(day) || day < 1 || day > 31) {
+      this.toast('Ödeme günü 1 ile 31 arasında olmalıdır.', 'error');
+      return;
+    }
+
+    const item = {
+      id: generateId(),
+      type: this.dom.recurringType.value === 'income' ? 'income' : 'expense',
+      description,
+      amount,
+      category: CATEGORIES[category] ? category : DEFAULT_CATEGORY,
+      day,
+      auto: Boolean(this.dom.recurringAuto?.checked),
+      active: true,
+      createdAt: Date.now()
+    };
+    if (!this.recurring.write([...this.recurring.items, item])) {
+      this.toast('Düzenli kalem kaydedilemedi.', 'error');
+      return;
+    }
+    this.dom.recurringForm?.reset();
+    if (this.dom.recurringDay) this.dom.recurringDay.value = '1';
+    this.renderRecurring();
+    this.renderProfile();
+    this.renderNotifications();
+    this.toast('Düzenli kalem eklendi.', 'success');
+  }
+
+  setRecurringActive(id, active) {
+    const next = this.recurring.items.map((item) => item.id === id ? { ...item, active } : item);
+    if (!next.some((item) => item.id === id)) return;
+    if (!this.recurring.write(next)) {
+      this.toast('Düzenli kalemin durumu kaydedilemedi.', 'error');
+      this.renderRecurring();
+      return;
+    }
+    this.renderRecurring();
+    this.renderProfile();
+    this.renderNotifications();
+  }
+
+  removeRecurring(id) {
+    const next = this.recurring.items.filter((item) => item.id !== id);
+    if (next.length === this.recurring.items.length) return;
+    if (!this.recurring.write(next)) {
+      this.toast('Düzenli kalem silinemedi.', 'error');
+      return;
+    }
+    this.renderRecurring();
+    this.renderProfile();
+    this.renderNotifications();
+    this.toast('Düzenli kalem silindi.', 'success');
+  }
+
+  getNextRecurringDate(day) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const makeDueDate = (year, month) => {
+      const lastDay = new Date(year, month + 1, 0).getDate();
+      return new Date(year, month, Math.min(day, lastDay));
+    };
+    let due = makeDueDate(today.getFullYear(), today.getMonth());
+    if (due < today) due = makeDueDate(today.getFullYear(), today.getMonth() + 1);
+    return due;
+  }
+
+  renderRecurring() {
+    const active = this.recurring.items.filter((item) => item.active);
+    const income = active.filter((item) => item.type === 'income').reduce((sum, item) => sum + item.amount, 0);
+    const expense = active.filter((item) => item.type === 'expense').reduce((sum, item) => sum + item.amount, 0);
+    const automatic = active.filter((item) => item.auto);
+    const autoNet = automatic.reduce((sum, item) => sum + (item.type === 'income' ? item.amount : -item.amount), 0);
+    if (this.dom.recurringIncome) this.dom.recurringIncome.textContent = moneyFormatter.format(income);
+    if (this.dom.recurringExpense) this.dom.recurringExpense.textContent = moneyFormatter.format(expense);
+    if (this.dom.recurringNet) {
+      this.dom.recurringNet.textContent = `${autoNet < 0 ? '−' : ''}${moneyFormatter.format(Math.abs(autoNet))}`;
+      this.dom.recurringNet.style.color = autoNet < 0 ? 'var(--expense)' : 'var(--income)';
+    }
+    if (this.dom.recurringCount) this.dom.recurringCount.textContent = `${active.length} AKTİF`;
+    if (!this.dom.recurringList) return;
+    if (!this.recurring.items.length) {
+      this.dom.recurringList.innerHTML = '<li class="recurring-empty">Henüz düzenli kalem yok. Soldaki formdan ilk aylık gelir veya sabit giderinizi ekleyin.</li>';
+      return;
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    this.dom.recurringList.innerHTML = this.recurring.items
+      .slice()
+      .sort((a, b) => a.day - b.day || a.description.localeCompare(b.description, 'tr-TR'))
+      .map((item) => {
+        const meta = CATEGORIES[item.category] || CATEGORIES[DEFAULT_CATEGORY];
+        const due = this.getNextRecurringDate(item.day);
+        const daysLeft = Math.round((due - today) / 86400000);
+        const countdown = daysLeft === 0 ? 'Bugün'
+          : daysLeft === 1 ? '1 gün kaldı' : `${daysLeft} gün kaldı`;
+        const dueDate = toISODate(due);
+        const sign = item.type === 'income' ? '+' : '−';
+        return `<li class="recurring-item ${item.active ? '' : 'inactive'}">
+          <div class="recurring-item-head">
+            <div class="recurring-item-title">
+              <span class="recurring-item-icon" style="--c:${meta.color}"><iconify-icon icon="${meta.icon}"></iconify-icon></span>
+              <div><strong>${escapeHTML(item.description)}</strong><small>${escapeHTML(item.category)} · ${item.type === 'income' ? 'Düzenli gelir' : 'Sabit gider'}</small></div>
+            </div>
+            <span class="recurring-status ${item.auto ? '' : 'manual'}">${item.auto ? 'Otomatik' : 'Manuel'}</span>
+          </div>
+          <div class="recurring-amount ${item.type}">${sign}${moneyFormatter.format(item.amount)}</div>
+          <div class="recurring-item-foot">
+            <span class="recurring-due">Her ayın ${item.day}'i · ${formatDate(dueDate)} · ${countdown}</span>
+            <label class="recurring-active-toggle"><input type="checkbox" data-recurring-toggle="${escapeHTML(item.id)}" ${item.active ? 'checked' : ''}>Aktif</label>
+            <button type="button" class="icon-btn" data-recurring-remove="${escapeHTML(item.id)}" aria-label="Düzenli kalemi sil"><iconify-icon icon="lucide:trash-2"></iconify-icon></button>
+          </div>
+        </li>`;
+      }).join('');
+  }
+
+  renderProfile() {
+    const { balance, rate } = this.computeSummary();
+    if (this.dom.profileNetWorth) {
+      this.dom.profileNetWorth.textContent = `${balance < 0 ? '−' : ''}${moneyFormatter.format(Math.abs(balance))}`;
+    }
+    if (this.dom.profileSavingsScore) this.dom.profileSavingsScore.textContent = `%${percentFormatter.format(rate)}`;
+    const automated = this.recurring.items.filter((item) => item.active && item.auto).length;
+    if (this.dom.profileAutomationCount) this.dom.profileAutomationCount.textContent = `${automated} aktif`;
+    if (this.dom.profileAccountCount) this.dom.profileAccountCount.textContent = `${this.accounts.items.length} aktif hesap`;
+    const goals = readStoredJSON('vaultflow_goals', []);
+    if (this.dom.profileGoalStatus) {
+      this.dom.profileGoalStatus.textContent = Array.isArray(goals) && goals.length
+        ? `Açık · ${goals.length} hedef` : 'Hazır · ilk hedefini oluştur';
+    }
+    if (!this.dom.accountMembers) return;
+    this.dom.accountMembers.innerHTML = this.accounts.items.map((account) => `
+      <div class="member-card">
+        <span class="member-avatar" style="--member:${escapeHTML(account.color || '#3B82F6')}"><iconify-icon icon="${escapeHTML(account.icon || 'lucide:wallet')}"></iconify-icon></span>
+        <div><strong>${escapeHTML(account.name)}</strong><small>Aktif hesap</small></div>
+      </div>`).join('')
+      + '<button type="button" class="member-card member-add" id="account-add-toggle"><iconify-icon icon="lucide:plus"></iconify-icon>Yeni Hesap Ekle</button>';
+    this.dom.accountAddToggle = this.dom.accountMembers.querySelector('#account-add-toggle');
+    this.dom.accountAddToggle?.addEventListener('click', () => {
+      if (!this.dom.accountAddForm) return;
+      this.dom.accountAddForm.hidden = !this.dom.accountAddForm.hidden;
+      if (!this.dom.accountAddForm.hidden) this.dom.accountNewName?.focus();
+    });
+  }
+
+  getNotifications() {
+    const notices = [];
+    const now = new Date();
+    const month = toISODate(now).slice(0, 7);
+    const limits = readStoredJSON('vaultflow_budgets', {});
+    const spending = new Map();
+    this.store.items.forEach((item) => {
+      if (item.type === 'expense' && String(item.date).startsWith(month)) {
+        spending.set(item.category, (spending.get(item.category) || 0) + (Number(item.amount) || 0));
+      }
+    });
+    if (limits && typeof limits === 'object' && !Array.isArray(limits)) {
+      Object.entries(limits).forEach(([category, rawLimit]) => {
+        const limit = Number(rawLimit);
+        const used = spending.get(category) || 0;
+        if (!Number.isFinite(limit) || limit <= 0 || used / limit < 0.8) return;
+        const over = used >= limit;
+        notices.push({
+          id: `budget:${category}:${over ? 'over' : 'warn'}`,
+          icon: over ? 'lucide:circle-alert' : 'lucide:triangle-alert',
+          text: over
+            ? `${category} bütçe limiti aşıldı.`
+            : `${category} bütçesinin %${Math.round((used / limit) * 100)}'ine ulaşıldı.`
+        });
+      });
+    }
+    this.recurring.items.filter((item) => item.active).forEach((item) => {
+      const due = this.getNextRecurringDate(item.day);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const daysLeft = Math.round((due - today) / 86400000);
+      if (daysLeft > 3) return;
+      notices.push({
+        id: `recurring:${item.id}:${toISODate(due)}`,
+        icon: item.type === 'income' ? 'lucide:arrow-down-left' : 'lucide:calendar-clock',
+        text: `${item.description}: ${daysLeft === 0 ? 'bugün' : `${daysLeft} gün içinde`} ${item.type === 'income' ? 'tahsilat' : 'ödeme'}.`
+      });
+    });
+    return notices;
+  }
+
+  renderNotifications() {
+    this.currentNotifications = this.getNotifications();
+    const readIds = readStoredJSON(NOTIFICATIONS_READ_KEY, []);
+    const read = new Set(Array.isArray(readIds) ? readIds : []);
+    const unreadCount = this.currentNotifications.filter((item) => !read.has(item.id)).length;
+    this.dom.notificationCounts.forEach((badge) => {
+      badge.textContent = unreadCount > 99 ? '99+' : String(unreadCount);
+      badge.hidden = unreadCount === 0;
+    });
+    if (!this.dom.notificationList) return;
+    if (!this.currentNotifications.length) {
+      this.dom.notificationList.innerHTML = '<li class="profile-notification-empty">Şu anda bütçe veya ödeme uyarısı bulunmuyor.</li>';
+      return;
+    }
+    this.dom.notificationList.innerHTML = this.currentNotifications.map((notice) => `
+      <li class="profile-notification"><iconify-icon icon="${escapeHTML(notice.icon)}"></iconify-icon><span>${escapeHTML(notice.text)}</span>
+      ${read.has(notice.id) ? '' : '<span class="profile-pro">YENİ</span>'}</li>`).join('');
+  }
+
+  markNotificationsRead() {
+    const readIds = readStoredJSON(NOTIFICATIONS_READ_KEY, []);
+    const next = new Set(Array.isArray(readIds) ? readIds : []);
+    this.currentNotifications.forEach((notice) => next.add(notice.id));
+    if (!writeStoredJSON(NOTIFICATIONS_READ_KEY, [...next])) {
+      this.toast('Bildirimler okundu olarak işaretlenemedi.', 'error');
+      return;
+    }
+    this.renderNotifications();
+  }
+
+  refreshModuleStorage(key) {
+    if (key === RECURRING_KEY) this.recurring = new RecurringStore();
+    if (key === ACCOUNTS_KEY) this.accounts = new AccountStore();
+    this.renderRecurring();
+    this.renderProfile();
+    this.renderHero();
+    this.renderNotifications();
+    this.renderBento();
   }
 
   toast(message, type = 'success') {

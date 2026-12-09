@@ -244,7 +244,26 @@ iconify-icon { display: inline-block; vertical-align: middle; }
   border: 1px solid rgba(147, 197, 253, 0.4);
   box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
   cursor: pointer;
+  padding: 0;
+  position: relative;
 }
+.rail-avatar:focus-visible { outline: 2px solid #60A5FA; outline-offset: 3px; }
+.notif-count {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--rail);
+  border-radius: 999px;
+  background: #F43F5E;
+  color: #fff;
+  font: 700 9px var(--mono);
+}
+.notif-count[hidden] { display: none; }
 
 .icon-sun { display: none; }
 [data-theme="dark"] .icon-sun { display: inline-block; }
@@ -1246,6 +1265,97 @@ select.input option {
 .chartjs-tooltip-line { display: flex; align-items: center; gap: 7px; margin-top: 3px; font-size: 11px; }
 .chartjs-tooltip-swatch { width: 7px; height: 7px; border-radius: 50%; }
 
+/* PROFILE, ACCOUNTS & RECURRING FLOWS */
+.topbar-account-actions { display: inline-flex; align-items: center; gap: 7px; }
+.profile-shortcut {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 38px;
+  padding: 4px 11px 4px 5px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--field);
+  cursor: pointer;
+  transition: border-color .2s, background .2s, transform .2s;
+}
+.profile-shortcut:hover { border-color: var(--border-strong); background: var(--hover); transform: translateY(-1px); }
+.profile-shortcut-avatar { width: 29px; height: 29px; display: grid; place-items: center; border: 1px solid rgba(147,197,253,.5); border-radius: 50%; background: linear-gradient(135deg,#1E3A8A,#3B82F6); color: #fff; font: 700 10px var(--mono); }
+.profile-shortcut-copy { display: grid; gap: 1px; text-align: left; }
+.profile-shortcut-copy strong { font-size: 11px; }
+.profile-shortcut-copy small { color: var(--muted); font-size: 9px; }
+.profile-pro { padding: 3px 6px; border: 1px solid rgba(96,165,250,.32); border-radius: 999px; background: rgba(59,130,246,.13); color: #93C5FD; font: 700 8px var(--mono); letter-spacing: .05em; }
+.notif-action { position: relative; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--field); color: var(--muted); cursor: pointer; }
+.notif-action:hover { color: var(--text); border-color: var(--border-strong); }
+.notif-action .notif-count { top: -3px; right: -4px; border-color: var(--bg); }
+.profile-grid { display: grid; grid-template-columns: minmax(240px,.85fr) minmax(0,1.35fr); gap: 16px; }
+.profile-summary-card, .profile-plan-card, .accounts-card, .profile-notifications { border-radius: 20px; border: 1px solid var(--border); }
+.profile-summary-head { display: flex; align-items: center; gap: 14px; }
+.profile-large-avatar { width: 62px; height: 62px; display: grid; place-items: center; border: 2px solid rgba(147,197,253,.55); border-radius: 20px; background: linear-gradient(145deg,#1E3A8A,#3B82F6); color: #fff; font: 700 17px var(--mono); box-shadow: 0 8px 26px rgba(37,99,235,.26); }
+.profile-name { font-size: 19px; font-weight: 800; letter-spacing: -.4px; }
+.profile-role { margin-top: 4px; color: var(--muted); font-size: 11px; }
+.profile-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 19px; }
+.profile-stat { padding: 12px; border: 1px solid var(--border); border-radius: 13px; background: var(--field); }
+.profile-stat span { display: block; color: var(--muted); font-size: 10px; }
+.profile-stat strong { display: block; margin-top: 7px; font: 600 14px var(--mono); font-variant-numeric: tabular-nums; }
+.profile-plan-card { position: relative; overflow: hidden; background: linear-gradient(135deg,#0D152C,#172554 62%,#1E3A8A); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.13); }
+.profile-plan-card::after { content: ''; position: absolute; width: 240px; height: 240px; right: -70px; top: -145px; border-radius: 50%; background: rgba(96,165,250,.17); pointer-events: none; }
+.profile-plan-content { position: relative; z-index: 1; }
+.profile-plan-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.profile-plan-card h3 { font-size: 18px; }
+.profile-plan-card p { max-width: 620px; margin-top: 8px; color: #CBD5E1; font-size: 11.5px; line-height: 1.6; }
+.profile-plan-stats { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 17px; }
+.profile-plan-stat { padding: 8px 10px; border: 1px solid rgba(255,255,255,.13); border-radius: 10px; background: rgba(255,255,255,.06); }
+.profile-plan-stat span { display: block; color: #BFDBFE; font-size: 9px; }
+.profile-plan-stat strong { display: block; margin-top: 4px; font: 600 12px var(--mono); }
+.profile-plan-card .btn { margin-top: 15px; color: #fff; border-color: rgba(255,255,255,.2); background: rgba(255,255,255,.08); }
+.accounts-card, .profile-notifications { grid-column: 1 / -1; }
+.members-strip { display: grid; grid-template-columns: repeat(auto-fit,minmax(150px,1fr)); gap: 10px; margin-top: 15px; }
+.member-card { min-width: 0; display: flex; align-items: center; gap: 10px; padding: 11px; border: 1px solid var(--border); border-radius: 14px; background: var(--field); }
+.member-avatar { flex: 0 0 38px; width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid color-mix(in srgb,var(--member) 42%,transparent); border-radius: 50%; background: color-mix(in srgb,var(--member) 17%,transparent); color: var(--member); font-size: 16px; }
+.member-card strong { display: block; overflow: hidden; font-size: 10.5px; text-overflow: ellipsis; white-space: nowrap; }
+.member-card small { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+.member-add { justify-content: center; min-height: 60px; border-style: dashed; color: var(--accent-text); cursor: pointer; font-size: 11px; font-weight: 700; }
+.member-add:hover { border-color: var(--primary); background: var(--hover); }
+.account-add-form { display: flex; gap: 8px; margin-top: 12px; }
+.account-add-form[hidden] { display: none; }
+.account-add-form .input { max-width: 320px; }
+.profile-notification-list { display: grid; gap: 8px; list-style: none; margin-top: 13px; }
+.profile-notification { display: flex; align-items: center; gap: 9px; padding: 10px; border: 1px solid var(--border); border-radius: 11px; background: var(--field); font-size: 10.5px; }
+.profile-notification iconify-icon { color: var(--primary); font-size: 16px; }
+.profile-notification-empty { color: var(--muted); font-size: 11px; }
+.profile-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.profile-actions h2 { font-size: 17px; }
+.recurring-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.recurring-summary-card { min-width: 0; border-radius: 18px; border: 1px solid var(--border); }
+.recurring-summary-card strong { display: block; margin-top: 10px; font: 600 clamp(17px,2vw,24px) var(--mono); overflow-wrap: anywhere; }
+.recurring-summary-card span { color: var(--muted); font-size: 11px; }
+.recurring-layout { display: grid; grid-template-columns: minmax(260px,.78fr) minmax(0,1.6fr); gap: 16px; align-items: start; }
+.recurring-form-card, .recurring-list-card { border-radius: 20px; }
+.recurring-form { display: grid; gap: 11px; }
+.recurring-form .field { margin: 0; }
+.recurring-switch { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 11px; cursor: pointer; }
+.recurring-switch input { accent-color: var(--primary); }
+.recurring-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(270px,1fr)); gap: 12px; list-style: none; }
+.recurring-item { min-width: 0; padding: 15px; border: 1px solid var(--border); border-radius: 16px; background: var(--field); transition: transform .2s,border-color .2s,box-shadow .2s; }
+.recurring-item:hover { transform: translateY(-3px); border-color: var(--border-strong); box-shadow: 0 10px 24px rgba(37,99,235,.1); }
+.recurring-item.inactive { opacity: .63; }
+.recurring-item-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.recurring-item-title { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.recurring-item-icon { flex: 0 0 36px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 11px; color: var(--c); background: color-mix(in srgb,var(--c) 15%,transparent); }
+.recurring-item-title strong { display: block; overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.recurring-item-title small { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; }
+.recurring-status { padding: 4px 7px; border-radius: 999px; background: rgba(16,185,129,.12); color: var(--income); font-size: 9px; font-weight: 700; white-space: nowrap; }
+.recurring-status.manual { background: rgba(148,163,184,.12); color: var(--muted); }
+.recurring-amount { margin-top: 15px; font: 600 16px var(--mono); }
+.recurring-amount.income { color: var(--income); }
+.recurring-amount.expense { color: var(--expense); }
+.recurring-item-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 13px; padding-top: 11px; border-top: 1px solid var(--border); }
+.recurring-due { display: inline-flex; align-items: center; padding: 5px 8px; border: 1px solid var(--border); border-radius: 999px; background: var(--field); color: var(--muted); font-size: 9px; line-height: 1.4; }
+.recurring-active-toggle { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 9px; cursor: pointer; }
+.recurring-active-toggle input { accent-color: var(--primary); }
+.recurring-empty { grid-column: 1 / -1; padding: 34px 14px; border: 1px dashed var(--border-strong); border-radius: 15px; color: var(--muted); font-size: 12px; text-align: center; }
+
 /* COMMAND PALETTE (CTRL+K) */
 .cmd-backdrop {
   position: fixed;
@@ -1355,6 +1465,7 @@ select.input option {
 @media (max-width: 960px) {
   .workspace, .charts-grid { grid-template-columns: 1fr; }
   .analytics-bento { grid-template-columns: 1fr 1fr; }
+  .profile-grid, .recurring-layout { grid-template-columns: 1fr; }
 }
 @media (max-width: 720px) {
   .app-shell { grid-template-columns: minmax(0, 1fr); }
@@ -1370,6 +1481,10 @@ select.input option {
   .welcome-status { justify-items: start; }
   .analytics-bento { grid-template-columns: 1fr; }
   .analytics-bento > #revenue-funnel { grid-column: auto; }
+  .recurring-summary { grid-template-columns: 1fr; }
+  .topbar-account-actions { order: 4; margin-left: auto; }
+  .profile-shortcut-copy, .profile-shortcut > .profile-pro { display: none; }
+  .account-add-form { flex-wrap: wrap; }
   .tickbar { gap: 2px; }
   .activity-head { align-items: flex-start; flex-direction: column; }
   .calendar-days { gap: 3px; }
@@ -1417,6 +1532,9 @@ select.input option {
       <button type="button" class="rail-btn" data-view-target="recurring" data-tip="Sabit Ödemeler">
         <iconify-icon icon="lucide:repeat"></iconify-icon>
       </button>
+      <button type="button" class="rail-btn" data-view-target="profile" data-tip="Profil & Hesap Merkezi">
+        <iconify-icon icon="lucide:user-round"></iconify-icon>
+      </button>
     </nav>
 
     <div class="rail-divider"></div>
@@ -1431,11 +1549,14 @@ select.input option {
 
     <div class="rail-spacer"></div>
 
-    <button type="button" class="rail-btn" id="rail-notif-btn" data-tip="Akıllı Uyarılar">
+    <button type="button" class="rail-btn" id="rail-notif-btn" data-tip="Akıllı Uyarılar" data-switch-view="profile" aria-label="Akıllı Uyarılar ve Profil">
       <iconify-icon icon="lucide:bell"></iconify-icon>
       <span class="notif-dot"></span>
+      <span class="notif-count" id="rail-notif-count" hidden>0</span>
     </button>
-    <div class="rail-avatar" data-switch-view="cockpit" title="VaultFlow Pro Hesabı">UE</div>
+    <button type="button" class="rail-avatar" data-switch-view="profile" title="Umut · Pro Üye" aria-label="Umut profilini aç">
+      UE<span class="notif-count" id="rail-profile-notif-count" hidden>0</span>
+    </button>
   </aside>
 
   <!-- 2. İKİNCİL ANALİZ PANELİ (SAVED FLOWS & LIVE RATIO) -->
@@ -1528,6 +1649,7 @@ select.input option {
           <span class="brand-name">VaultFlow</span>
           <span class="crumb">
             <iconify-icon icon="lucide:chevron-right"></iconify-icon>
+            <iconify-icon id="active-view-icon" icon="lucide:layout-grid" aria-hidden="true"></iconify-icon>
             <strong id="active-crumb">Kokpit Genel Bakış</strong>
           </span>
           <span class="badge-live"><span class="pulse-dot"></span>Canlı</span>
@@ -1552,6 +1674,17 @@ select.input option {
           <iconify-icon icon="lucide:plus"></iconify-icon>
           <span>Yeni İşlem</span>
         </button>
+        <div class="topbar-account-actions">
+          <button type="button" class="notif-action" id="topbar-notif-btn" data-switch-view="profile" aria-label="Bildirimler">
+            <iconify-icon icon="lucide:bell"></iconify-icon>
+            <span class="notif-count" id="topbar-notif-count" hidden>0</span>
+          </button>
+          <button type="button" class="profile-shortcut" id="topbar-profile" data-switch-view="profile" aria-label="Umut profil ve hesap merkezi">
+            <span class="profile-shortcut-avatar">UE</span>
+            <span class="profile-shortcut-copy"><strong>Umut</strong><small>Pro Üye · <span id="profile-account-count">4 aktif hesap</span></small></span>
+            <span class="profile-pro">PRO</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -1565,9 +1698,13 @@ select.input option {
         <div class="view-tabs" id="view-tabs">
           <div class="view-tab-slider" id="view-tab-slider"></div>
           <button type="button" class="view-tab active" data-view-target="cockpit">Kokpit</button>
+          <button type="button" class="view-tab" data-view-target="overview">Genel Bakış</button>
           <button type="button" class="view-tab" data-view-target="transactions">İşlemler</button>
           <button type="button" class="view-tab" data-view-target="analytics">Analitik</button>
           <button type="button" class="view-tab" data-view-target="simulator">Simülatör</button>
+          <button type="button" class="view-tab" data-view-target="budgets">Bütçeler</button>
+          <button type="button" class="view-tab" data-view-target="recurring">Düzenli</button>
+          <button type="button" class="view-tab" data-view-target="profile">Profil</button>
         </div>
       </div>
 
@@ -1582,12 +1719,54 @@ select.input option {
           </div>
         </div>
         <div class="welcome-status">
-          <div class="account-avatars" aria-label="Aktif finans alanları">
+          <div class="account-avatars" id="account-avatars" aria-label="Aktif finans alanları">
             <span class="account-avatar" style="--avatar:#2563EB" title="Ana hesap"><iconify-icon icon="lucide:wallet"></iconify-icon></span>
             <span class="account-avatar" style="--avatar:#059669" title="Tasarruf hedefleri"><iconify-icon icon="lucide:target"></iconify-icon></span>
             <span class="account-avatar" style="--avatar:#7C3AED" title="Bütçe planı"><iconify-icon icon="lucide:chart-pie"></iconify-icon></span>
           </div>
           <span class="live-sync-pill"><span class="pulse-dot"></span>Canlı Senkronizasyon Aktif</span>
+        </div>
+      </section>
+
+      <section id="profile-module" class="spa-section" data-views="profile" aria-label="Profil ve hesap merkezi">
+        <div class="profile-actions">
+          <div><h2>Profil &amp; Hesap Merkezi</h2><p class="bento-caption">Hesaplarınız, planınız ve finansal durumunuz.</p></div>
+          <span class="profile-pro">PRO ÜYE</span>
+        </div>
+        <div class="profile-grid">
+          <article class="card profile-summary-card">
+            <div class="profile-summary-head">
+              <span class="profile-large-avatar">UE</span>
+              <div><h3 class="profile-name" id="profile-name">Umut</h3><p class="profile-role">VaultFlow Pro Üyesi · Finans Kokpiti</p></div>
+            </div>
+            <div class="profile-stats">
+              <div class="profile-stat"><span>Toplam Net Varlık</span><strong id="profile-net-worth">₺0,00</strong></div>
+              <div class="profile-stat"><span>Aylık Tasarruf Skoru</span><strong id="profile-savings-score">%0,0</strong></div>
+            </div>
+          </article>
+          <article class="card profile-plan-card">
+            <div class="profile-plan-content">
+              <div class="profile-plan-top"><h3>Pro Plan · Finansal Yetenekler</h3><span class="profile-pro">AKTİF</span></div>
+              <p>Hedef projeksiyonları, canlı bütçe takibi ve düzenli akışlar tek bir finansal çalışma alanında.</p>
+              <div class="profile-plan-stats">
+                <div class="profile-plan-stat"><span>Aktif Otomasyonlar</span><strong id="profile-automation-count">0</strong></div>
+                <div class="profile-plan-stat"><span>Hedef Kilidi</span><strong id="profile-goal-status">Kilitli</strong></div>
+              </div>
+              <button type="button" class="btn" data-switch-view="simulator"><iconify-icon icon="lucide:sparkles"></iconify-icon>Projeksiyonları Gör</button>
+            </div>
+          </article>
+          <article class="card accounts-card">
+            <div class="bento-top"><div><h3 class="bento-title">Hesaplar &amp; Cüzdanlar</h3><p class="bento-caption">Aktif finans alanlarınız</p></div><span class="badge-live"><span class="pulse-dot"></span>Aktif</span></div>
+            <div class="members-strip" id="account-members" aria-live="polite"></div>
+            <form class="account-add-form" id="account-add-form" hidden>
+              <input class="input" id="account-new-name" type="text" maxlength="32" placeholder="Yeni hesap adı" aria-label="Yeni hesap adı">
+              <button type="submit" class="btn btn-accent"><iconify-icon icon="lucide:plus"></iconify-icon>Hesap Ekle</button>
+            </form>
+          </article>
+          <article class="card profile-notifications">
+            <div class="bento-top"><div><h3 class="bento-title">Bildirim Merkezi</h3><p class="bento-caption">Bütçe eşikleri ve yaklaşan düzenli ödemeler</p></div><button type="button" class="btn" id="mark-notifications-read"><iconify-icon icon="lucide:check-check"></iconify-icon>Okundu işaretle</button></div>
+            <ul class="profile-notification-list" id="profile-notification-list" aria-live="polite"></ul>
+          </article>
         </div>
       </section>
 
@@ -1786,8 +1965,40 @@ select.input option {
         </div>
       </section>
 
-      <!-- SECTION 4: SIMULATOR & BUDGETS MODULE SLOT -->
-      <section id="simulator-module" class="module-slot spa-section" data-views="cockpit simulator budgets recurring">
+      <section id="budgets-module" class="spa-section" data-views="cockpit budgets" aria-label="Kategori bütçe limitleri"></section>
+
+      <section id="recurring-module" class="spa-section" data-views="cockpit recurring" aria-label="Düzenli gelir ve sabit giderler">
+        <div class="section-head">
+          <h2><iconify-icon icon="lucide:repeat"></iconify-icon>Düzenli Gelir ve Sabit Giderler</h2>
+          <p>Tekrarlayan kalemlerinizi ve yaklaşan ödeme günlerini yönetin.</p>
+        </div>
+        <div class="recurring-summary">
+          <article class="card recurring-summary-card"><span>Toplam Sabit Gelir</span><strong id="recurring-income-total">₺0,00</strong></article>
+          <article class="card recurring-summary-card"><span>Toplam Sabit Gider</span><strong id="recurring-expense-total">₺0,00</strong></article>
+          <article class="card recurring-summary-card"><span>Net Otomatik Nakit Akışı</span><strong id="recurring-net-total">₺0,00</strong></article>
+        </div>
+        <div class="recurring-layout">
+          <article class="card recurring-form-card">
+            <h3 class="card-title"><iconify-icon icon="lucide:plus-circle"></iconify-icon>Düzenli Kalem Ekle</h3>
+            <form class="recurring-form" id="recurring-form">
+              <div class="field"><label for="recurring-name">Açıklama</label><input class="input" id="recurring-name" type="text" maxlength="80" placeholder="Örn. Kira ödemesi" required></div>
+              <div class="field"><label for="recurring-type">Tür</label><select class="input" id="recurring-type"><option value="expense">Sabit Gider</option><option value="income">Düzenli Gelir</option></select></div>
+              <div class="field"><label for="recurring-category">Kategori</label><select class="input" id="recurring-category"></select></div>
+              <div class="field"><label for="recurring-amount">Aylık Tutar</label><div class="amount-wrap"><span>₺</span><input class="input" id="recurring-amount" type="number" min="0.01" step="0.01" placeholder="0,00" required></div></div>
+              <div class="field"><label for="recurring-day">Ödeme günü</label><input class="input" id="recurring-day" type="number" min="1" max="31" step="1" value="1" required></div>
+              <label class="recurring-switch"><input id="recurring-auto" type="checkbox"><span>Otomatik ödeme / tahsilat</span></label>
+              <button class="btn btn-primary" type="submit"><iconify-icon icon="lucide:plus"></iconify-icon>Düzenli Kalem Oluştur</button>
+            </form>
+          </article>
+          <article class="card recurring-list-card">
+            <div class="bento-top"><div><h3 class="bento-title">Akış &amp; Tekrarlayan Ödeme Merkezi</h3><p class="bento-caption">Aylık takviminiz ve aktif kalemleriniz</p></div><span class="sub-badge" id="recurring-active-count">0 AKTİF</span></div>
+            <ul class="recurring-list" id="recurring-list" aria-live="polite"></ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- SECTION 4: FUTURE PROJECTION MODULE -->
+      <section id="simulator-module" class="module-slot spa-section" data-views="cockpit simulator" aria-label="Gelecek projeksiyonu ve simülasyon">
         <iconify-icon icon="lucide:sliders-horizontal"></iconify-icon>
         <h3>Senaryo Simülatörü & Bütçe Planlayıcı</h3>
         <p>Bütçe limitleri, sabit ödemeler ve tasarruf hedefi simülasyonları bu alanda çalışır.</p>
@@ -1908,37 +2119,50 @@ select.input option {
     cockpit: {
       crumb: 'Kokpit Genel Bakış',
       title: 'Nakit Akışı & Bütçe Analitiği',
-      sub: 'Gelir, gider ve tasarruf dönüşüm oranlarınızın gerçek zamanlı görünümü.'
+      sub: 'Gelir, gider ve tasarruf dönüşüm oranlarınızın gerçek zamanlı görünümü.',
+      icon: 'lucide:layout-grid'
     },
     overview: {
       crumb: 'Finansal Özet',
       title: 'Temel Finansal Göstergeler',
-      sub: 'Net bakiye, aylık gelir-gider dengesi ve tasarruf sağlığı metrikleri.'
+      sub: 'Net bakiye, aylık gelir-gider dengesi ve tasarruf sağlığı metrikleri.',
+      icon: 'lucide:gauge'
     },
     transactions: {
       crumb: 'İşlemler & Kayıt',
       title: 'Gelir ve Gider Yönetimi',
-      sub: 'Yeni işlem kaydedin, geçmiş hareketleri anlık filtreleyin ve dışa aktarın.'
+      sub: 'Yeni işlem kaydedin, geçmiş hareketleri anlık filtreleyin ve dışa aktarın.',
+      icon: 'lucide:arrow-left-right'
     },
     analytics: {
       crumb: 'Canlı Analitik',
       title: 'Harcama & Nakit Akışı Grafikleri',
-      sub: 'Kategori kırılımı ve son 6 aylık nakit akışı karşılaştırması.'
+      sub: 'Kategori kırılımı ve son 6 aylık nakit akışı karşılaştırması.',
+      icon: 'lucide:chart-no-axes-combined'
     },
     simulator: {
       crumb: 'Senaryo Simülatörü',
       title: 'Gelecek Projeksiyonu & Simülasyon',
-      sub: 'Tasarruf hedeflerinizi ve bütçe senaryolarınızı test edin.'
+      sub: 'Tasarruf hedeflerinizi ve getiri senaryolarınızı anlık olarak test edin.',
+      icon: 'lucide:chart-no-axes-column-increasing'
     },
     budgets: {
-      crumb: 'Bütçe & Hedefler',
+      crumb: 'Bütçe Limitleri',
       title: 'Kategori Bütçe Limitleri',
-      sub: 'Aylık harcama sınırlarınızı ve hedef gerçekleşme oranlarını izleyin.'
+      sub: 'Aylık limitlerinizi ve kategori bazlı harcama sağlığını izleyin.',
+      icon: 'lucide:chart-pie'
     },
     recurring: {
-      crumb: 'Sabit Ödemeler',
+      crumb: 'Düzenli Ödemeler',
       title: 'Düzenli Gelir ve Sabit Giderler',
-      sub: 'Tekrarlayan ödemelerinizi ve aylık sabit yükünüzü takip edin.'
+      sub: 'Tekrarlayan gelirlerinizi, sabit giderlerinizi ve ödeme günlerini yönetin.',
+      icon: 'lucide:repeat'
+    },
+    profile: {
+      crumb: 'Profil & Hesap Merkezi',
+      title: 'Profil & Hesap Merkezi',
+      sub: 'Hesaplarınız, Pro planınız ve akıllı bildirimleriniz.',
+      icon: 'lucide:user-round'
     }
   };
 
@@ -1947,6 +2171,7 @@ select.input option {
     const crumbEl = document.getElementById('active-crumb');
     const titleEl = document.getElementById('page-title');
     const subEl = document.getElementById('page-subtitle');
+    const iconEl = document.getElementById('active-view-icon');
 
     const railGroup = bindPillGroup('#rail-nav', '#rail-pill', '.rail-btn', 10, (el) => {
       switchView(el.dataset.viewTarget || 'cockpit', 'rail');
@@ -1975,6 +2200,8 @@ select.input option {
       if (crumbEl) crumbEl.textContent = meta.crumb;
       if (titleEl) titleEl.textContent = meta.title;
       if (subEl) subEl.textContent = meta.sub;
+      if (iconEl) iconEl.setAttribute('icon', meta.icon);
+      document.documentElement.dataset.activeView = viewName;
 
       sections.forEach((sec) => {
         const allowed = (sec.dataset.views || '').split(/\s+/);
