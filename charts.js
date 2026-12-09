@@ -14,13 +14,13 @@
 
   const CATEGORY_COLORS = {
     'Maaş': '#10B981',
-    'Freelance/Ek Gelir': '#22D3EE',
+    'Freelance/Ek Gelir': '#38BDF8',
     'Kira & Aidat': '#F43F5E',
-    'Market & Gıda': '#F59E0B',
-    'Faturalar': '#FACC15',
+    'Market & Gıda': '#60A5FA',
+    'Faturalar': '#3B82F6',
     'Ulaşım': '#38BDF8',
-    'Teknoloji & Abonelik': '#A78BFA',
-    'Yatırım': '#D4AF37',
+    'Teknoloji & Abonelik': '#60A5FA',
+    'Yatırım': '#3B82F6',
     'Diğer': '#94A3B8'
   };
 
@@ -362,7 +362,7 @@
             },
             {
               type: 'line', label: 'Net Nakit Akışı', data: [], order: 1, tension: 0.4, borderWidth: 3,
-              borderColor: '#D4AF37', backgroundColor: '#D4AF37', pointRadius: 4, pointHoverRadius: 7, pointBorderWidth: 2
+              borderColor: '#60A5FA', backgroundColor: '#60A5FA', pointRadius: 4, pointHoverRadius: 7, pointBorderWidth: 2
             }
           ]
         },
@@ -372,7 +372,7 @@
           interaction: { mode: 'index', intersect: false },
           animation: { duration: 900, easing: 'easeOutQuart' },
           scales: {
-            x: { grid: { display: false }, border: { display: false } },
+            x: { grid: { color: cssVar('--grid') }, border: { display: false } },
             y: { border: { display: false }, ticks: { callback: (value) => `₺${compactFmt.format(value)}` } }
           },
           plugins: {
@@ -410,6 +410,7 @@
       flow.options.plugins.legend.labels.color = tokens.text;
       paintTooltip(flow.options.plugins.tooltip);
       flow.options.scales.x.ticks.color = tokens.text;
+      flow.options.scales.x.grid.color = tokens.grid;
       flow.options.scales.y.ticks.color = tokens.text;
       flow.options.scales.y.grid.color = tokens.grid;
       flow.data.datasets[2].pointBorderColor = tokens.surface;

@@ -191,8 +191,8 @@
   .sim-num.pad-left{padding-left:26px}.sim-num.pad-right{padding-right:26px}
   .sim-num::-webkit-inner-spin-button,.sim-num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
   .sim-range{-webkit-appearance:none;appearance:none;display:block;width:100%;height:6px;border-radius:99px;outline:0;cursor:pointer;border:1px solid var(--border);background:linear-gradient(90deg,var(--gold) var(--p,0%),color-mix(in srgb,var(--muted) 26%,transparent) var(--p,0%))}
-  .sim-range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#F0D77A,#B8922B);border:2px solid var(--card-solid);box-shadow:0 2px 10px var(--glow);transition:transform .15s}
-  .sim-range::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,#F0D77A,#B8922B);border:2px solid var(--card-solid);box-shadow:0 2px 10px var(--glow)}
+  .sim-range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#60A5FA,#3B82F6);border:2px solid var(--card-solid);box-shadow:0 2px 10px var(--glow);transition:transform .15s}
+  .sim-range::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,#60A5FA,#3B82F6);border:2px solid var(--card-solid);box-shadow:0 2px 10px var(--glow)}
   .sim-range:hover::-webkit-slider-thumb{transform:scale(1.2)}
   .sim-range:focus-visible{box-shadow:0 0 0 3px var(--glow)}
   .sim-fill-btn{margin-top:10px;width:100%;height:36px;font-size:12px;border-style:dashed}
@@ -201,14 +201,13 @@
   .sim-switch input{position:absolute;opacity:0;pointer-events:none}
   .sim-track{position:relative;flex:none;width:44px;height:24px;border-radius:99px;background:color-mix(in srgb,var(--muted) 30%,transparent);border:1px solid var(--border);transition:background .25s}
   .sim-track::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:transform .25s}
-  .sim-switch input:checked + .sim-track{background:linear-gradient(135deg,#F0D77A,#B8922B)}
+  .sim-switch input:checked + .sim-track{background:linear-gradient(135deg,#60A5FA,#3B82F6)}
   .sim-switch input:checked + .sim-track::after{transform:translateX(20px)}
   .sim-switch input:focus-visible + .sim-track{box-shadow:0 0 0 3px var(--glow)}
   .sim-result{display:grid;gap:14px}
   .sim-result-top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
   .sim-eyebrow{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px;overflow-wrap:anywhere}
-  .sim-duration{font-family:'Fraunces',Georgia,serif;font-size:34px;font-weight:700;line-height:1.1;background:linear-gradient(135deg,#F0D77A,#D4AF37 60%,#B8922B);-webkit-background-clip:text;background-clip:text;color:transparent}
-  [data-theme="light"] .sim-duration{background:linear-gradient(135deg,#B8860B,#8F6A08);-webkit-background-clip:text;background-clip:text}
+  .sim-duration{font-family:var(--mono);font-size:30px;font-weight:700;line-height:1.25;color:var(--accent-text);font-variant-numeric:tabular-nums}
   .sim-date-box{text-align:right}
   .sim-date-box strong{font-family:var(--mono);font-size:18px;font-weight:600}
   .sim-progress-label{font-size:12px;color:var(--muted)}
@@ -337,7 +336,7 @@
           </div>
 
           <div class="sim-kpis">
-            <article class="card kpi" style="--c:#D4AF37">
+            <article class="card kpi" style="--c:#3B82F6">
               <div class="kpi-head"><span>Toplam Ana Para</span><span class="kpi-chip"><iconify-icon icon="lucide:coins"></iconify-icon></span></div>
               <div class="kpi-value" id="sim-kpi-principal">₺0,00</div>
               <div class="kpi-sub" id="sim-kpi-principal-sub"></div>
@@ -617,9 +616,9 @@
               backgroundColor: (ctx) => gradient(ctx.chart, '16, 185, 129', 0.34, 0.02)
             },
             {
-              label: 'Sadece Birikim (Faizsiz)', data: [], borderColor: '#D4AF37', borderWidth: 2.5, tension: 0.2,
+              label: 'Sadece Birikim (Faizsiz)', data: [], borderColor: '#60A5FA', borderWidth: 2.5, tension: 0.2,
               pointRadius: 0, pointHoverRadius: 5, fill: true, order: 2,
-              backgroundColor: (ctx) => gradient(ctx.chart, '212, 175, 55', 0.2, 0.01)
+              backgroundColor: (ctx) => gradient(ctx.chart, '96, 165, 250', 0.2, 0.01)
             },
             {
               label: 'Hedef Tutar', data: [], borderColor: '#94A3B8', borderDash: [6, 6], borderWidth: 1.5,
@@ -633,7 +632,7 @@
           interaction: { mode: 'index', intersect: false },
           animation: { duration: 350, easing: 'easeOutQuart' },
           scales: {
-            x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } },
+            x: { grid: { color: cssVar('--grid') }, border: { display: false }, ticks: { maxTicksLimit: 8, maxRotation: 0 } },
             y: { beginAtZero: true, border: { display: false }, ticks: { callback: (value) => `₺${compact.format(value)}` } }
           },
           plugins: {
@@ -658,6 +657,7 @@
       opts.scales.x.ticks.color = text;
       opts.scales.y.ticks.color = text;
       opts.scales.y.grid.color = grid;
+      opts.scales.x.grid.color = grid;
       opts.plugins.legend.labels.color = text;
       Object.assign(opts.plugins.tooltip, {
         backgroundColor: surface, titleColor: ink, bodyColor: text, borderColor: cssVar('--border-strong')

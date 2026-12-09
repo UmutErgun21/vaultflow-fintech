@@ -2,7 +2,7 @@
 <html lang="tr" data-theme="dark">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VaultFlow | Pro Finans Analitik Paneli</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('vaultflow_theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -10,373 +10,1396 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
 <style>
-:root,[data-theme="dark"]{
-  --bg:#050914;
-  --rail:#070C1B;
-  --sidebar:#091024;
-  --card:rgba(13,21,44,.72);
-  --card-solid:#0D152C;
-  --border:rgba(255,255,255,.07);
-  --border-strong:rgba(59,130,246,.35);
-  --text:#F8FAFC;
-  --muted:#8B9BB4;
-  --primary:#3B82F6;
-  --primary-glow:rgba(59,130,246,.22);
-  --income:#10B981;
-  --expense:#F43F5E;
-  --gold:#D4AF37;
-  --accent-text:#93C5FD;
-  --warn:#FB923C;
-  --field:rgba(255,255,255,.035);
-  --hover:rgba(59,130,246,.08);
-  --shadow:0 20px 50px rgba(2,6,23,.65);
-  --glow:rgba(59,130,246,.18);
-  --scroll:#1E293B;
-  --grid:rgba(255,255,255,.05);
-  --chart-text:#8B9BB4;
-  --mono:'JetBrains Mono',ui-monospace,monospace;
-  --radius:14px;
-  color-scheme:dark;
+/* ==========================================================================
+   1. DESIGN TOKENS & THEME SYSTEM (COBALT / OBSIDIAN SAAS ANALYTICS)
+   ========================================================================== */
+:root, [data-theme="dark"] {
+  --bg: #050914;
+  --rail: #070C1B;
+  --sidebar: #091024;
+  --card: rgba(13, 21, 44, 0.76);
+  --card-solid: #0D152C;
+  --card-elevated: #111C3A;
+  --border: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(59, 130, 246, 0.36);
+  --text: #F8FAFC;
+  --muted: #8B9BB4;
+  --primary: #3B82F6;
+  --primary-hover: #60A5FA;
+  --primary-glow: rgba(59, 130, 246, 0.24);
+  --income: #10B981;
+  --expense: #F43F5E;
+  --gold: #3B82F6;
+  --accent-text: #93C5FD;
+  --warn: #FB923C;
+  --field: rgba(255, 255, 255, 0.035);
+  --hover: rgba(59, 130, 246, 0.09);
+  --shadow: 0 22px 54px rgba(2, 6, 23, 0.68);
+  --glow: rgba(59, 130, 246, 0.2);
+  --scroll: #1E293B;
+  --grid: rgba(255, 255, 255, 0.06);
+  --chart-text: #8B9BB4;
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --radius: 14px;
+  color-scheme: dark;
 }
-[data-theme="light"]{
-  --bg:#F1F5F9;
-  --rail:#FFFFFF;
-  --sidebar:#F8FAFC;
-  --card:rgba(255,255,255,.94);
-  --card-solid:#FFFFFF;
-  --border:rgba(15,23,42,.08);
-  --border-strong:rgba(37,99,235,.3);
-  --text:#0F172A;
-  --muted:#64748B;
-  --primary:#2563EB;
-  --primary-glow:rgba(37,99,235,.15);
-  --income:#059669;
-  --expense:#E11D48;
-  --gold:#B8860B;
-  --accent-text:#1D4ED8;
-  --warn:#EA580C;
-  --field:rgba(15,23,42,.035);
-  --hover:rgba(37,99,235,.06);
-  --shadow:0 14px 36px rgba(15,23,42,.08);
-  --glow:rgba(37,99,235,.14);
-  --scroll:#CBD5E1;
-  --grid:rgba(15,23,42,.06);
-  --chart-text:#64748B;
-  color-scheme:light;
+
+[data-theme="light"] {
+  --bg: #F1F5F9;
+  --rail: #FFFFFF;
+  --sidebar: #F8FAFC;
+  --card: rgba(255, 255, 255, 0.94);
+  --card-solid: #FFFFFF;
+  --card-elevated: #F8FAFC;
+  --border: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(37, 99, 235, 0.32);
+  --text: #0F172A;
+  --muted: #64748B;
+  --primary: #2563EB;
+  --primary-hover: #1D4ED8;
+  --primary-glow: rgba(37, 99, 235, 0.16);
+  --income: #059669;
+  --expense: #E11D48;
+  --gold: #2563EB;
+  --accent-text: #1D4ED8;
+  --warn: #EA580C;
+  --field: rgba(15, 23, 42, 0.035);
+  --hover: rgba(37, 99, 235, 0.065);
+  --shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+  --glow: rgba(37, 99, 235, 0.14);
+  --scroll: #CBD5E1;
+  --grid: rgba(15, 23, 42, 0.06);
+  --chart-text: #64748B;
+  color-scheme: light;
 }
-*{box-sizing:border-box;margin:0;padding:0;scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}
-*::-webkit-scrollbar{width:5px;height:5px}
-*::-webkit-scrollbar-track{background:transparent}
-*::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:99px}
-html{scroll-behavior:smooth}
-body{
-  font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif;
-  background:var(--bg);
-  color:var(--text);
-  min-height:100vh;
+
+/* ==========================================================================
+   2. RESET & BASE ATMOSPHERE
+   ========================================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scroll) transparent;
+}
+*::-webkit-scrollbar { width: 5px; height: 5px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb { background: var(--scroll); border-radius: 99px; }
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background-color 0.35s ease, color 0.35s ease;
   background-image:
-    radial-gradient(950px 520px at 22% -8%, rgba(37,99,235,.19), transparent 65%),
-    radial-gradient(700px 420px at 95% 12%, rgba(14,165,233,.11), transparent 60%);
-  background-attachment:fixed;
+    radial-gradient(960px 540px at 24% -10%, rgba(37, 99, 235, 0.2), transparent 65%),
+    radial-gradient(740px 440px at 96% 10%, rgba(14, 165, 233, 0.12), transparent 60%);
+  background-attachment: fixed;
 }
-button,input,select{font:inherit;color:inherit}
-iconify-icon{display:inline-block;vertical-align:middle}
 
-/* APP SHELL (3-COLUMN SAAS LAYOUT) */
-.app-shell{display:grid;grid-template-columns:60px 250px 1fr;min-height:100vh}
+button, input, select { font: inherit; color: inherit; }
+iconify-icon { display: inline-block; vertical-align: middle; }
 
-/* 1. LEFT ICON RAIL */
-.icon-rail{
-  position:sticky;top:0;height:100vh;
-  background:var(--rail);
-  border-right:1px solid var(--border);
-  display:flex;flex-direction:column;align-items:center;
-  padding:14px 0;gap:10px;z-index:30;
+/* ==========================================================================
+   3. APP SHELL (3-COLUMN DOUBLE-SIDEBAR LAYOUT)
+   ========================================================================== */
+.app-shell {
+  display: grid;
+  grid-template-columns: 58px 268px minmax(0, 1fr);
+  min-height: 100vh;
 }
-.rail-logo{
-  width:36px;height:36px;border-radius:10px;
-  display:grid;place-items:center;font-size:19px;color:#fff;
-  background:linear-gradient(135deg,#3B82F6,#1D4ED8);
-  box-shadow:0 0 22px var(--primary-glow);
-  margin-bottom:10px;
-}
-.rail-nav{position:relative;display:flex;flex-direction:column;gap:6px;width:100%;align-items:center}
-.rail-pill{
-  position:absolute;left:10px;right:10px;top:0;height:40px;
-  border-radius:10px;
-  background:linear-gradient(135deg,rgba(59,130,246,.24),rgba(37,99,235,.12));
-  border:1px solid rgba(96,165,250,.35);
-  box-shadow:0 0 18px rgba(59,130,246,.22);
-  pointer-events:none;z-index:0;
-}
-.rail-btn{
-  position:relative;z-index:1;
-  width:40px;height:40px;border-radius:10px;border:0;background:none;
-  color:var(--muted);display:grid;place-items:center;font-size:19px;
-  cursor:pointer;transition:color .2s;text-decoration:none;
-}
-.rail-btn:hover,.rail-btn.active{color:var(--text)}
-.rail-spacer{flex:1}
 
-/* 2. SUB-SIDEBAR (SAVED FLOWS & LIVE METRICS) */
-.sub-sidebar{
-  position:sticky;top:0;height:100vh;overflow-y:auto;
-  background:var(--sidebar);
-  border-right:1px solid var(--border);
-  padding:18px 14px;display:flex;flex-direction:column;gap:16px;
+/* --- COLUMN 1: PRIMARY ICON RAIL --- */
+.icon-rail {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background: var(--rail);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 0;
+  gap: 6px;
+  z-index: 35;
+  user-select: none;
 }
-.sub-header{display:flex;align-items:center;justify-content:space-between;padding:0 4px}
-.sub-title{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.sub-badge{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:6px;background:rgba(59,130,246,.15);color:var(--accent-text);border:1px solid rgba(59,130,246,.28)}
-.flow-list{position:relative;display:grid;gap:8px}
-.flow-pill{
-  position:absolute;inset:0;border-radius:12px;
-  background:linear-gradient(135deg,rgba(59,130,246,.18),rgba(30,64,175,.1));
-  border:1px solid rgba(96,165,250,.32);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
-  pointer-events:none;z-index:0;
+
+.rail-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  color: #fff;
+  background: linear-gradient(135deg, #3B82F6, #1D4ED8);
+  box-shadow: 0 0 24px var(--primary-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
 }
-.flow-item{
-  position:relative;z-index:1;
-  padding:11px 12px;border-radius:12px;border:1px solid transparent;
-  background:rgba(255,255,255,.02);cursor:pointer;text-align:left;
-  transition:border-color .2s;
+.rail-logo:hover { transform: scale(1.05); }
+
+.rail-nav {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  align-items: center;
 }
-.flow-item:hover{border-color:var(--border)}
-.flow-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
-.flow-name{font-size:13px;font-weight:600;color:var(--text)}
-.flow-pct{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent-text)}
-.flow-sub{font-size:11px;color:var(--muted);margin-bottom:8px}
-.sparkbar{height:4px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
-.sparkbar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2563EB,#60A5FA);transition:width .7s cubic-bezier(.2,.8,.2,1)}
 
-.sidebar-box{
-  margin-top:auto;padding:12px;border-radius:12px;
-  background:linear-gradient(180deg,rgba(59,130,246,.1),rgba(15,23,42,.3));
-  border:1px solid rgba(59,130,246,.2);
+.rail-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.26), rgba(37, 99, 235, 0.14));
+  border: 1px solid rgba(96, 165, 250, 0.38);
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.24);
+  pointer-events: none;
+  z-index: 0;
 }
-.sidebar-box strong{display:block;font-size:12px;margin-bottom:4px}
-.sidebar-box p{font-size:11px;color:var(--muted);line-height:1.45}
 
-/* 3. MAIN WORKSPACE */
-.main-stage{min-width:0;display:flex;flex-direction:column}
-.topbar{
-  position:sticky;top:0;z-index:20;
-  background:color-mix(in srgb,var(--bg) 78%,transparent);
-  backdrop-filter:blur(16px);
-  border-bottom:1px solid var(--border);
+.rail-btn {
+  position: relative;
+  z-index: 1;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
-.topbar-inner{max-width:1380px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
-.brand-name{font-weight:700;font-size:18px;letter-spacing:-.3px}
-.crumb{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:6px}
-.badge-pro{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;color:var(--accent-text);background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.3)}
-.btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  height:36px;padding:0 13px;border-radius:9px;
-  border:1px solid var(--border);background:var(--field);
-  font-weight:600;font-size:12.5px;cursor:pointer;transition:all .2s;
+.rail-btn:hover { color: var(--text); }
+.rail-btn.active { color: #FFFFFF; }
+[data-theme="light"] .rail-btn.active { color: var(--primary); }
+
+/* Tooltip on hover for rail icons */
+.rail-btn::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50px;
+  top: 50%;
+  transform: translateY(-50%) translateX(-4px);
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: var(--card-solid);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: var(--shadow);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 60;
 }
-.btn:hover{background:var(--hover);border-color:var(--border-strong)}
-.btn iconify-icon{font-size:15px}
-.btn-primary{
-  width:100%;height:42px;border:0;color:#fff;font-weight:700;font-size:13.5px;
-  background:linear-gradient(135deg,#3B82F6,#2563EB);
-  box-shadow:0 8px 24px var(--primary-glow);
+.rail-btn:hover::after {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
 }
-.btn-primary:hover{filter:brightness(1.08);box-shadow:0 10px 28px var(--primary-glow)}
-.icon-sun{display:none}
-[data-theme="dark"] .icon-sun{display:inline-block}
-[data-theme="dark"] .icon-moon{display:none}
 
-.container{max-width:1380px;width:100%;margin:0 auto;padding:22px 24px 60px;display:grid;gap:20px}
-.page-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
-.page-hero h1{font-size:24px;font-weight:700;letter-spacing:-.4px}
-.page-hero p{font-size:13px;color:var(--muted);margin-top:3px}
-
-/* CARDS WITH SUBTLE TOP-EDGE SPECULAR HIGHLIGHT */
-.card{
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:var(--radius);
-  padding:20px;
-  backdrop-filter:blur(16px);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
-  transition:border-color .25s,transform .25s,box-shadow .25s;
+.rail-divider {
+  width: 24px;
+  height: 1px;
+  background: var(--border);
+  margin: 6px 0;
 }
-.card:hover{border-color:rgba(96,165,250,.32);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.08)}
-.reveal{animation:enter .65s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--d,0)*70ms)}
-.card-title{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;margin-bottom:16px;letter-spacing:-.2px}
-.card-title iconify-icon,.section-head iconify-icon{color:var(--primary);font-size:18px}
 
-/* KPI GRID */
-.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.kpi-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:600}
-.kpi-chip{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:16px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);border:1px solid color-mix(in srgb,var(--c) 25%,transparent)}
-.kpi-value{font-family:var(--mono);font-size:24px;font-weight:700;margin:12px 0 5px;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
-.kpi-sub{font-size:11.5px;color:var(--muted)}
-.meter{height:6px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;margin:6px 0 7px}
-.meter-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563EB,#38BDF8);transition:width .8s cubic-bezier(.2,.8,.2,1),background .3s}
-.meter-fill.warn{background:var(--warn)}.meter-fill.bad{background:var(--expense)}
-.health-label{font-size:11.5px;font-weight:600;color:var(--accent-text)}
-.health-label.warn{color:var(--warn)}.health-label.bad{color:var(--expense)}
+.rail-spacer { flex: 1; }
 
-/* WORKSPACE */
-.workspace{display:grid;grid-template-columns:34fr 66fr;gap:20px;align-items:start}
-.toggle{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;border-radius:10px;background:var(--field);border:1px solid var(--border);margin-bottom:16px}
-.type-btn{border:0;background:none;border-radius:7px;padding:9px;font-weight:600;font-size:13px;cursor:pointer;color:var(--muted);transition:all .2s}
-.type-btn[data-type="income"].active{background:color-mix(in srgb,var(--income) 18%,transparent);color:var(--income)}
-.type-btn[data-type="expense"].active{background:color-mix(in srgb,var(--expense) 18%,transparent);color:var(--expense)}
-.field{display:grid;gap:6px;margin-bottom:14px}
-.field label{font-size:11.5px;font-weight:600;color:var(--muted)}
-.input{width:100%;height:42px;border-radius:10px;border:1px solid var(--border);background:var(--field);padding:0 12px;outline:0;font-size:13.5px;transition:border-color .2s,box-shadow .2s}
-.input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-glow)}
-select.input option{background:var(--card-solid);color:var(--text)}
-.amount-wrap{position:relative}
-.amount-wrap span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--primary);font-family:var(--mono);font-weight:700}
-.amount-wrap .input{padding-left:30px;font-family:var(--mono);font-size:16px;font-weight:600}
-
-/* FILTER PILLS WITH SLIDEPILL */
-.history-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.pills{position:relative;display:flex;gap:4px;margin-right:auto;padding:3px;border-radius:10px;background:var(--field);border:1px solid var(--border)}
-.pills-slider{
-  position:absolute;inset:0;border-radius:7px;
-  background:linear-gradient(135deg,#3B82F6,#2563EB);
-  box-shadow:0 2px 12px var(--primary-glow);
-  pointer-events:none;z-index:0;
+.notif-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #38BDF8;
+  box-shadow: 0 0 8px #38BDF8;
 }
-.pill{position:relative;z-index:1;border:0;background:transparent;border-radius:7px;padding:6px 14px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;transition:color .2s}
-.pill:hover{color:var(--text)}
-.pill.active{color:#fff}
-.history-tools .input{height:38px;width:auto;min-width:165px}
-.search{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--border);border-radius:10px;padding:0 12px;height:38px;min-width:185px;transition:border-color .2s,box-shadow .2s}
-.search:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-glow)}
-.search input{flex:1;background:none;border:0;outline:0;font-size:13px;min-width:0}
-.search iconify-icon{color:var(--muted)}
-.count{font-size:11.5px;color:var(--muted);margin-bottom:10px}
 
-/* TRANSACTIONS */
-.tx-list{list-style:none;display:grid;gap:7px;max-height:540px;overflow-y:auto;padding-right:4px}
-.tx{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:12px;padding:11px 13px;border-radius:11px;border:1px solid transparent;background:rgba(255,255,255,.022);transition:background-color .2s,border-color .2s}
-.tx:hover{background:var(--hover);border-color:rgba(59,130,246,.22)}
-.tx-intro{animation:enter .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
-.tx-new{animation:slideNew .65s cubic-bezier(.2,.9,.2,1) backwards,flash 1.6s ease-out backwards}
-.tx-icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:18px;padding:0}
-.tx-main strong{display:block;font-size:13.5px;font-weight:600;margin-bottom:4px;overflow-wrap:anywhere}
-.tx-meta{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
-.badge{display:inline-flex;align-items:center;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:6px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
-.tx-amount{font-family:var(--mono);font-weight:600;font-size:14px;white-space:nowrap}
-.tx-amount.income{color:var(--income)}.tx-amount.expense{color:var(--expense)}
-.icon-btn{width:32px;height:32px;border-radius:8px;border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;transition:all .2s;opacity:.55}
-.tx:hover .icon-btn,.icon-btn:focus-visible{opacity:1}
-.icon-btn:hover{background:color-mix(in srgb,var(--expense) 15%,transparent);color:var(--expense)}
-.empty{text-align:center;padding:44px 10px;color:var(--muted);font-size:13.5px}
-.empty iconify-icon{font-size:36px;display:block;margin:0 auto 10px;opacity:.6}
-
-/* ANALYTICS & MODULE SLOT */
-.section-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.section-head h2{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:700;letter-spacing:-.2px}
-.section-head p{font-size:12.5px;color:var(--muted)}
-.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.chart-head h3{font-size:14px;font-weight:700}
-.chart-head span{font-size:11.5px;color:var(--muted)}
-.chart-box{position:relative;height:320px}
-.chart-empty{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;color:var(--muted);font-size:13px;padding:20px}
-.chart-empty[hidden]{display:none}
-.chart-empty iconify-icon{font-size:32px;color:var(--primary);margin:0 auto;opacity:.85}
-.module-slot{border:1px dashed var(--border-strong);border-radius:var(--radius);padding:28px;text-align:center;background:var(--card);color:var(--muted)}
-.module-slot iconify-icon{font-size:28px;color:var(--primary);margin-bottom:8px}
-.module-slot h3{color:var(--text);font-size:15px;margin-bottom:6px}
-.module-slot p{font-size:12.5px}
-
-#toast-stack{position:fixed;right:20px;bottom:20px;display:grid;gap:10px;z-index:50}
-.toast{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:11px;background:var(--card-solid);border:1px solid var(--border);border-left:3px solid var(--c,var(--primary));box-shadow:var(--shadow);font-size:12.5px;font-weight:600;animation:slide .3s ease both}
-.toast.out{animation:fade .3s ease both}
-.toast iconify-icon{color:var(--c,var(--primary));font-size:17px}
-
-@keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes slideNew{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
-@keyframes flash{from{background:rgba(59,130,246,.22)}to{background:rgba(255,255,255,.022)}}
-@keyframes slide{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
-@keyframes fade{to{opacity:0;transform:translateX(24px)}}
-
-@media(max-width:1180px){
-  .app-shell{grid-template-columns:58px 1fr}
-  .sub-sidebar{display:none}
-  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+.rail-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  margin-top: 4px;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fff;
+  background: linear-gradient(135deg, #1E3A8A, #3B82F6);
+  border: 1px solid rgba(147, 197, 253, 0.4);
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.3);
+  cursor: pointer;
 }
-@media(max-width:960px){.workspace,.charts-grid{grid-template-columns:1fr}}
-@media(max-width:720px){
-  .app-shell{grid-template-columns:1fr}
-  .icon-rail{display:none}
-  .btn-label{display:none}
-  .btn{padding:0 11px}
+
+.icon-sun { display: none; }
+[data-theme="dark"] .icon-sun { display: inline-block; }
+[data-theme="dark"] .icon-moon { display: none; }
+
+/* --- COLUMN 2: SECONDARY ANALYSIS SIDEBAR (SAVED FLOWS & FUNNELS) --- */
+.sub-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  padding: 16px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  z-index: 25;
 }
-@media(max-width:640px){
-  .kpi-grid{grid-template-columns:1fr}
-  .topbar-inner,.container{padding-left:14px;padding-right:14px}
-  .tx{grid-template-columns:auto 1fr auto}
-  .tx .icon-btn{grid-column:3;grid-row:1}
-  .tx-amount{grid-column:2/4}
-  .pills{width:100%}
-  .history-tools .input,.search{flex:1 1 100%}
-  .chart-box{height:280px}
+
+.sub-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px;
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.sub-title {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sub-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(59, 130, 246, 0.14);
+  color: var(--accent-text);
+  border: 1px solid rgba(59, 130, 246, 0.28);
+}
+
+.flow-list {
+  position: relative;
+  display: grid;
+  gap: 7px;
+}
+
+.flow-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 11px;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(30, 64, 175, 0.11));
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.flow-item {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 10px 11px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.018);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s ease;
+}
+.flow-item:hover { border-color: var(--border); }
+
+.flow-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 3px;
+}
+.flow-name {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+.flow-pct {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--accent-text);
+}
+.flow-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sparkbar {
+  height: 4px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+.sparkbar > i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #2563EB, #60A5FA);
+  transition: width 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sub-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 2px 0;
+}
+
+.quick-metrics {
+  display: grid;
+  gap: 7px;
+}
+.metric-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--field);
+  border: 1px solid var(--border);
+  font-size: 11.5px;
+}
+.metric-row span { color: var(--muted); }
+.metric-row strong {
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.sync-card {
+  margin-top: auto;
+  padding: 11px 12px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, rgba(59, 130, 246, 0.11), rgba(15, 23, 42, 0.35));
+  border: 1px solid rgba(59, 130, 246, 0.22);
+}
+.sync-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--income);
+  box-shadow: 0 0 8px var(--income);
+}
+.sync-card p {
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.42;
+}
+
+/* ==========================================================================
+   4. MAIN STAGE & CLEANED SAAS TOPBAR
+   ========================================================================== */
+.main-stage {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+}
+
+.topbar-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 11px 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-right: auto;
+}
+.brand-name {
+  font-weight: 700;
+  font-size: 17px;
+  letter-spacing: -0.3px;
+}
+.crumb {
+  color: var(--muted);
+  font-size: 12.5px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.crumb strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.badge-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  color: #34D399;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
+
+.cmd-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 35px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  color: var(--muted);
+  font-size: 12.5px;
+  cursor: pointer;
+  min-width: 210px;
+  justify-content: space-between;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.cmd-trigger:hover {
+  border-color: var(--border-strong);
+  background: var(--hover);
+  color: var(--text);
+}
+.cmd-trigger span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.kbd {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 35px;
+  padding: 0 13px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  font-weight: 600;
+  font-size: 12.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.btn:hover {
+  background: var(--hover);
+  border-color: var(--border-strong);
+}
+.btn iconify-icon { font-size: 15px; }
+
+.btn-accent {
+  border: 0;
+  color: #FFFFFF;
+  font-weight: 700;
+  background: linear-gradient(135deg, #3B82F6, #2563EB);
+  box-shadow: 0 6px 20px var(--primary-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.btn-accent:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 8px 26px var(--primary-glow);
+}
+
+.btn-primary {
+  width: 100%;
+  height: 42px;
+  border: 0;
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 13.5px;
+  background: linear-gradient(135deg, #3B82F6, #2563EB);
+  box-shadow: 0 8px 24px var(--primary-glow), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.btn-primary:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 10px 30px var(--primary-glow);
+}
+
+/* ==========================================================================
+   5. SPA ANIMATED VIEW CONTAINER (NO PAGE SCROLL JUMPS)
+   ========================================================================== */
+.container {
+  max-width: 1400px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 20px 24px 48px;
+  display: grid;
+  gap: 20px;
+}
+
+.page-hero {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.page-hero h1 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+}
+.page-hero p {
+  font-size: 12.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.view-tabs {
+  position: relative;
+  display: inline-flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--field);
+  border: 1px solid var(--border);
+}
+.view-tab-slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  background: rgba(59, 130, 246, 0.2);
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  pointer-events: none;
+  z-index: 0;
+}
+.view-tab {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  padding: 6px 12px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.view-tab:hover { color: var(--text); }
+.view-tab.active { color: #FFFFFF; }
+[data-theme="light"] .view-tab.active { color: var(--primary); }
+
+/* SPA View Visibility & Transition */
+.spa-section {
+  transition: opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1), transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.spa-section.is-hidden {
+  display: none !important;
+}
+.spa-section.is-entering {
+  animation: viewEnter 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes viewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==========================================================================
+   6. CARDS, KPI GRID & WORKSPACE COMPONENTS
+   ========================================================================== */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  backdrop-filter: blur(16px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.card:hover {
+  border-color: rgba(96, 165, 250, 0.32);
+  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  letter-spacing: -0.2px;
+}
+.card-title iconify-icon,
+.section-head iconify-icon {
+  color: var(--primary);
+  font-size: 18px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.kpi-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.kpi-chip {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 26%, transparent);
+}
+.kpi-value {
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 700;
+  margin: 12px 0 5px;
+  letter-spacing: -0.6px;
+  font-variant-numeric: tabular-nums;
+}
+.kpi-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.meter {
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  margin: 6px 0 7px;
+}
+.meter-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #2563EB, #38BDF8);
+  transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s;
+}
+.meter-fill.warn { background: var(--warn); }
+.meter-fill.bad { background: var(--expense); }
+
+.health-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.health-label.warn { color: var(--warn); }
+.health-label.bad { color: var(--expense); }
+
+.workspace {
+  display: grid;
+  grid-template-columns: 34fr 66fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--field);
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.type-btn {
+  border: 0;
+  background: none;
+  border-radius: 7px;
+  padding: 9px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  color: var(--muted);
+  transition: all 0.2s;
+}
+.type-btn[data-type="income"].active {
+  background: color-mix(in srgb, var(--income) 18%, transparent);
+  color: var(--income);
+}
+.type-btn[data-type="expense"].active {
+  background: color-mix(in srgb, var(--expense) 18%, transparent);
+  color: var(--expense);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.field label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.input {
+  width: 100%;
+  height: 42px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--field);
+  padding: 0 12px;
+  outline: 0;
+  font-size: 13.5px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+select.input option {
+  background: var(--card-solid);
+  color: var(--text);
+}
+
+.amount-wrap { position: relative; }
+.amount-wrap span {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--primary);
+  font-family: var(--mono);
+  font-weight: 700;
+}
+.amount-wrap .input {
+  padding-left: 30px;
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.history-tools {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.pills {
+  position: relative;
+  display: flex;
+  gap: 4px;
+  margin-right: auto;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--field);
+  border: 1px solid var(--border);
+}
+.pills-slider {
+  position: absolute;
+  inset: 0;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #3B82F6, #2563EB);
+  box-shadow: 0 2px 12px var(--primary-glow);
+  pointer-events: none;
+  z-index: 0;
+}
+.pill {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  border-radius: 7px;
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.pill:hover { color: var(--text); }
+.pill.active { color: #FFFFFF; }
+
+.history-tools .input {
+  height: 38px;
+  width: auto;
+  min-width: 165px;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--field);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0 12px;
+  height: 38px;
+  min-width: 185px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+.search input {
+  flex: 1;
+  background: none;
+  border: 0;
+  outline: 0;
+  font-size: 13px;
+  min-width: 0;
+}
+.search iconify-icon { color: var(--muted); }
+.count {
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+.tx-list {
+  list-style: none;
+  display: grid;
+  gap: 7px;
+  max-height: 540px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.tx {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: rgba(255, 255, 255, 0.022);
+  transition: background-color 0.2s, border-color 0.2s;
+}
+.tx:hover {
+  background: var(--hover);
+  border-color: rgba(59, 130, 246, 0.24);
+}
+.tx-intro {
+  animation: viewEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+.tx-new {
+  animation: slideNew 0.65s cubic-bezier(0.22, 1, 0.36, 1) backwards, flash 1.6s ease-out backwards;
+}
+.tx-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+}
+.tx-main strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+.tx-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 11.5px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+}
+.tx-amount {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.tx-amount.income { color: var(--income); }
+.tx-amount.expense { color: var(--expense); }
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 16px;
+  transition: all 0.2s;
+  opacity: 0.55;
+}
+.tx:hover .icon-btn,
+.icon-btn:focus-visible { opacity: 1; }
+.icon-btn:hover {
+  background: color-mix(in srgb, var(--expense) 15%, transparent);
+  color: var(--expense);
+}
+
+.empty {
+  text-align: center;
+  padding: 44px 10px;
+  color: var(--muted);
+  font-size: 13.5px;
+}
+.empty iconify-icon {
+  font-size: 36px;
+  display: block;
+  margin: 0 auto 10px;
+  opacity: 0.6;
+}
+
+/* ANALYTICS & MODULE SLOTS */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.section-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+}
+.section-head p {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.charts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+.chart-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.chart-head h3 { font-size: 14px; font-weight: 700; }
+.chart-head span { font-size: 11.5px; color: var(--muted); }
+.chart-box { position: relative; height: 320px; }
+.chart-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 20px;
+}
+.chart-empty[hidden] { display: none; }
+.chart-empty iconify-icon {
+  font-size: 32px;
+  color: var(--primary);
+  margin: 0 auto;
+  opacity: 0.85;
+}
+
+.module-slot {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius);
+  padding: 32px;
+  text-align: center;
+  background: var(--card);
+  color: var(--muted);
+}
+.module-slot iconify-icon {
+  font-size: 30px;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+.module-slot h3 {
+  color: var(--text);
+  font-size: 15.5px;
+  margin-bottom: 6px;
+}
+.module-slot p { font-size: 12.5px; }
+
+/* REVENUE CONVERSION FUNNEL */
+.funnel-card { margin-top: 18px; overflow: hidden; }
+.funnel-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 18px; }
+.funnel-title h2 { display: flex; align-items: center; gap: 9px; font-size: 16px; }
+.funnel-title h2 iconify-icon { color: var(--primary); }
+.funnel-title p { margin-top: 5px; color: var(--muted); font-size: 12px; }
+.funnel-title strong { color: var(--accent-text); font-family: var(--mono); }
+.funnel-controls { display: grid; justify-items: end; gap: 12px; }
+.funnel-compare { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 11.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.funnel-compare input { position: absolute; opacity: 0; pointer-events: none; }
+.funnel-switch { position: relative; width: 36px; height: 20px; border: 1px solid var(--border); border-radius: 999px; background: color-mix(in srgb,var(--muted) 28%,transparent); transition: background .2s ease; }
+.funnel-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .2s ease; }
+.funnel-compare input:checked + .funnel-switch { background: var(--primary); }
+.funnel-compare input:checked + .funnel-switch::after { transform: translateX(16px); }
+.funnel-compare input:focus-visible + .funnel-switch { box-shadow: 0 0 0 3px var(--glow); }
+.funnel-filters { position: relative; display: flex; gap: 4px; padding: 3px; border: 1px solid var(--border); border-radius: 11px; background: var(--field); }
+.funnel-slide-pill { position: absolute; inset: 0; z-index: 0; border: 1px solid rgba(96,165,250,.38); border-radius: 8px; background: rgba(59,130,246,.19); pointer-events: none; }
+.funnel-filter { position: relative; z-index: 1; border: 0; border-radius: 8px; padding: 7px 10px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.funnel-filter.active { color: var(--text); }
+.funnel-stages { display: grid; grid-template-columns: minmax(0,1fr) 68px minmax(0,1fr) 68px minmax(0,1fr) 68px minmax(0,1fr) 68px minmax(0,1fr); align-items: end; gap: 8px; margin-top: 26px; }
+.funnel-stage { min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+.funnel-stage-value { font-family: var(--mono); font-size: clamp(13px,1.35vw,18px); font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.funnel-stage-percent { margin-top: 3px; color: var(--muted); font: 10px var(--mono); }
+.funnel-stage-track { height: 150px; display: flex; align-items: flex-end; margin: 8px 0 10px; }
+.funnel-stage-fill { width: 100%; min-height: 3px; height: 0; border-radius: 9px 9px 3px 3px; background: linear-gradient(180deg,var(--stage-color),color-mix(in srgb,var(--stage-color) 38%,transparent)); box-shadow: 0 0 24px color-mix(in srgb,var(--stage-color) 20%,transparent); transition: height .75s cubic-bezier(.22,1,.36,1), opacity .35s ease; }
+.funnel-stage:nth-of-type(1) { --stage-color: #3B82F6; }
+.funnel-stage:nth-of-type(3) { --stage-color: #60A5FA; }
+.funnel-stage:nth-of-type(5) { --stage-color: #38BDF8; }
+.funnel-stage:nth-of-type(7) { --stage-color: #10B981; }
+.funnel-stage:nth-of-type(9) { --stage-color: #34D399; }
+.funnel-stage-name { min-height: 32px; color: var(--muted); font-size: 10px; line-height: 1.45; }
+.funnel-stage-name b { display: block; color: var(--text); font: 600 10px var(--mono); }
+.funnel-stage-previous { min-height: 14px; margin-top: 4px; color: var(--muted); font: 9px var(--mono); white-space: nowrap; }
+.funnel-drop { height: 150px; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.funnel-drop::before { content: ''; position: absolute; top: 36%; left: -10px; right: -10px; height: 58px; transform: skewY(-12deg); border: 1px solid rgba(96,165,250,.2); background: repeating-linear-gradient(45deg,rgba(96,165,250,.18) 0 2px,transparent 2px 8px); clip-path: polygon(0 0,100% 28%,100% 72%,0 100%); transition: opacity .3s ease; }
+.funnel-drop span { position: relative; z-index: 1; padding: 5px 7px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--card-solid); color: var(--accent-text); font: 700 10px var(--mono); box-shadow: 0 6px 18px rgba(0,0,0,.2); }
+.funnel-drop small { position: absolute; top: calc(36% + 45px); color: var(--muted); font: 9px var(--mono); }
+.funnel-empty { display: none; }
+@media(max-width:900px) {
+  .funnel-heading { flex-direction: column; }
+  .funnel-controls { width: 100%; justify-items: start; }
+  .funnel-filters { max-width: 100%; overflow-x: auto; }
+  .funnel-stages { grid-template-columns: repeat(5,minmax(120px,1fr)); gap: 12px; overflow-x: auto; padding-bottom: 5px; }
+  .funnel-drop { display: none; }
+}
+@media(max-width:640px) {
+  .funnel-card { padding: 16px; }
+  .funnel-stages { grid-template-columns: repeat(5,minmax(112px,1fr)); margin-top: 20px; }
+  .funnel-stage-track { height: 120px; }
+  .funnel-filter { padding: 7px 8px; }
+}
+
+/* COMMAND PALETTE (CTRL+K) */
+.cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: start center;
+  padding-top: 12vh;
+  z-index: 90;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.cmd-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.cmd-modal {
+  width: min(520px, 92vw);
+  border-radius: 16px;
+  background: var(--card-solid);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+  transform: translateY(-10px) scale(0.98);
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cmd-backdrop.open .cmd-modal { transform: translateY(0) scale(1); }
+.cmd-input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.cmd-input-wrap iconify-icon { color: var(--primary); font-size: 19px; }
+.cmd-input-wrap input {
+  flex: 1;
+  background: none;
+  border: 0;
+  outline: 0;
+  font-size: 14px;
+}
+.cmd-list {
+  padding: 8px;
+  display: grid;
+  gap: 4px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+.cmd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-size: 13px;
+  transition: background-color 0.15s;
+}
+.cmd-item:hover { background: var(--hover); }
+.cmd-item-left { display: flex; align-items: center; gap: 10px; }
+.cmd-item-left iconify-icon { color: var(--primary); font-size: 17px; }
+
+#toast-stack {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  display: grid;
+  gap: 10px;
+  z-index: 50;
+}
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-radius: 11px;
+  background: var(--card-solid);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--c, var(--primary));
+  box-shadow: var(--shadow);
+  font-size: 12.5px;
+  font-weight: 600;
+  animation: slide 0.3s ease both;
+}
+.toast.out { animation: fade 0.3s ease both; }
+.toast iconify-icon { color: var(--c, var(--primary)); font-size: 17px; }
+
+@keyframes slideNew { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+@keyframes flash { from { background: rgba(59, 130, 246, 0.24); } to { background: rgba(255, 255, 255, 0.022); } }
+@keyframes slide { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes fade { to { opacity: 0; transform: translateX(24px); } }
+
+/* ==========================================================================
+   7. RESPONSIVE BREAKPOINTS
+   ========================================================================== */
+@media (max-width: 1220px) {
+  .app-shell { grid-template-columns: 58px minmax(0, 1fr); }
+  .sub-sidebar { display: none; }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 960px) {
+  .workspace, .charts-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  .app-shell { grid-template-columns: minmax(0, 1fr); }
+  .icon-rail { display: none; }
+  .cmd-trigger { min-width: auto; }
+  .btn-label { display: none; }
+  .btn { padding: 0 11px; }
+}
+@media (max-width: 640px) {
+  .kpi-grid { grid-template-columns: 1fr; }
+  .topbar-inner, .container { padding-left: 14px; padding-right: 14px; }
+  .tx { grid-template-columns: auto 1fr auto; }
+  .tx .icon-btn { grid-column: 3; grid-row: 1; }
+  .tx-amount { grid-column: 2 / 4; }
+  .pills { width: 100%; }
+  .history-tools .input, .search { flex: 1 1 100%; }
+  .chart-box { height: 280px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
 </style>
 </head>
 <body>
 <div class="app-shell">
-  <!-- 1. EN SOL İKON ÇUBUĞU (ICON RAIL) -->
+  <!-- 1. EN SOL İKON ÇUBUĞU (PRIMARY ICON RAIL) -->
   <aside class="icon-rail" aria-label="Ana Navigasyon">
-    <div class="rail-logo"><iconify-icon icon="lucide:vault"></iconify-icon></div>
+    <div class="rail-logo" data-switch-view="cockpit" title="VaultFlow Kokpit">
+      <iconify-icon icon="lucide:vault"></iconify-icon>
+    </div>
+
     <nav class="rail-nav" id="rail-nav">
       <div class="rail-pill" id="rail-pill"></div>
-      <a href="#overview-section" class="rail-btn active" data-nav="overview" title="Genel Bakış"><iconify-icon icon="lucide:layout-grid"></iconify-icon></a>
-      <a href="#workspace-section" class="rail-btn" data-nav="transactions" title="İşlemler ve Kayıt"><iconify-icon icon="lucide:arrow-left-right"></iconify-icon></a>
-      <a href="#analytics-module" class="rail-btn" data-nav="analytics" title="Canlı Analitik"><iconify-icon icon="lucide:bar-chart-2"></iconify-icon></a>
-      <a href="#simulator-module" class="rail-btn" data-nav="simulator" title="Senaryo Simülatörü"><iconify-icon icon="lucide:sliders-horizontal"></iconify-icon></a>
+      <button type="button" class="rail-btn active" data-view-target="cockpit" data-tip="Kokpit (Tümü)">
+        <iconify-icon icon="lucide:layout-grid"></iconify-icon>
+      </button>
+      <button type="button" class="rail-btn" data-view-target="overview" data-tip="Finansal Özet">
+        <iconify-icon icon="lucide:gauge"></iconify-icon>
+      </button>
+      <button type="button" class="rail-btn" data-view-target="transactions" data-tip="İşlemler & Kayıt">
+        <iconify-icon icon="lucide:arrow-left-right"></iconify-icon>
+      </button>
+      <button type="button" class="rail-btn" data-view-target="analytics" data-tip="Canlı Analitik">
+        <iconify-icon icon="lucide:bar-chart-2"></iconify-icon>
+      </button>
+      <button type="button" class="rail-btn" data-view-target="simulator" data-tip="Senaryo Simülatörü">
+        <iconify-icon icon="lucide:sliders-horizontal"></iconify-icon>
+      </button>
+      <button type="button" class="rail-btn" data-view-target="budgets" data-tip="Bütçe & Hedefler">
+        <iconify-icon icon="lucide:target"></iconify-icon>
+      </button>
+      <button type="button" class="rail-btn" data-view-target="recurring" data-tip="Sabit Ödemeler">
+        <iconify-icon icon="lucide:repeat"></iconify-icon>
+      </button>
     </nav>
-    <div class="rail-spacer"></div>
-    <button class="rail-btn" type="button" onclick="document.getElementById('theme-toggle-btn').click()" title="Tema Değiştir">
-      <iconify-icon icon="lucide:contrast"></iconify-icon>
+
+    <div class="rail-divider"></div>
+
+    <button type="button" class="rail-btn" id="rail-quick-add" data-tip="Hızlı İşlem Ekle">
+      <iconify-icon icon="lucide:plus-square"></iconify-icon>
     </button>
+    <button type="button" class="rail-btn" id="theme-toggle-btn" data-tip="Tema Değiştir" aria-label="Tema Değiştir">
+      <iconify-icon class="icon-sun" icon="lucide:sun"></iconify-icon>
+      <iconify-icon class="icon-moon" icon="lucide:moon"></iconify-icon>
+    </button>
+
+    <div class="rail-spacer"></div>
+
+    <button type="button" class="rail-btn" id="rail-notif-btn" data-tip="Akıllı Uyarılar">
+      <iconify-icon icon="lucide:bell"></iconify-icon>
+      <span class="notif-dot"></span>
+    </button>
+    <div class="rail-avatar" data-switch-view="cockpit" title="VaultFlow Pro Hesabı">UE</div>
   </aside>
 
   <!-- 2. İKİNCİL ANALİZ PANELİ (SAVED FLOWS & LIVE RATIO) -->
-  <aside class="sub-sidebar" aria-label="Kayıtlı Akışlar">
+  <aside class="sub-sidebar" aria-label="Kayıtlı Akışlar ve Huniler">
     <div class="sub-header">
-      <span class="sub-title">Kayıtlı Akışlar</span>
+      <span class="sub-title">Kayıtlı Akışlar & Huniler</span>
       <span class="sub-badge">CANLI</span>
     </div>
+
     <div class="flow-list" id="flow-list">
       <div class="flow-pill" id="flow-pill"></div>
+
       <button type="button" class="flow-item active" data-flow="all">
-        <div class="flow-top"><span class="flow-name">Nakit Dönüşüm Hunisi</span><span class="flow-pct" id="side-savings-pct">%0.0</span></div>
-        <div class="flow-sub">Gelirden tasarrufa geçiş oranı</div>
+        <div class="flow-top">
+          <span class="flow-name">Gelir → Tasarruf Hunisi</span>
+          <span class="flow-pct" id="side-savings-pct">%0,0</span>
+        </div>
+        <div class="flow-sub">Net birikime dönüşüm oranı</div>
         <div class="sparkbar"><i id="side-savings-bar" style="width:45%"></i></div>
       </button>
+
       <button type="button" class="flow-item" data-flow="income">
-        <div class="flow-top"><span class="flow-name">Gelir Akış Hacmi</span><span class="flow-pct" style="color:var(--income)">+100%</span></div>
-        <div class="flow-sub">Aylık düzenli & ek gelirler</div>
-        <div class="sparkbar"><i style="width:78%;background:linear-gradient(90deg,#059669,#34D399)"></i></div>
+        <div class="flow-top">
+          <span class="flow-name">Aylık Gelir Hacmi</span>
+          <span class="flow-pct" style="color:var(--income)" id="side-income-val">₺0</span>
+        </div>
+        <div class="flow-sub">Cari ay toplam gelir akışı</div>
+        <div class="sparkbar"><i style="width:82%;background:linear-gradient(90deg,#059669,#34D399)"></i></div>
       </button>
+
       <button type="button" class="flow-item" data-flow="expense">
-        <div class="flow-top"><span class="flow-name">Gider Yoğunluğu</span><span class="flow-pct" style="color:var(--expense)" id="side-expense-pct">Aktif</span></div>
+        <div class="flow-top">
+          <span class="flow-name">Gider Yoğunluğu</span>
+          <span class="flow-pct" style="color:var(--expense)" id="side-expense-val">₺0</span>
+        </div>
         <div class="flow-sub">Kategori bazlı harcama yükü</div>
-        <div class="sparkbar"><i id="side-expense-bar" style="width:52%;background:linear-gradient(90deg,#E11D48,#FB7185)"></i></div>
+        <div class="sparkbar"><i id="side-expense-bar" style="width:54%;background:linear-gradient(90deg,#E11D48,#FB7185)"></i></div>
       </button>
-      <button type="button" class="flow-item" data-flow="sim">
-        <div class="flow-top"><span class="flow-name">Hedef Simülasyonu</span><span class="flow-pct">PRO</span></div>
-        <div class="flow-sub">12 aylık projeksiyon modeli</div>
-        <div class="sparkbar"><i style="width:64%"></i></div>
+
+      <button type="button" class="flow-item" data-flow="analytics">
+        <div class="flow-top">
+          <span class="flow-name">Nakit Akış Dağılımı</span>
+          <span class="flow-pct">6 AY</span>
+        </div>
+        <div class="flow-sub">Trend ve kategori kırılımı</div>
+        <div class="sparkbar"><i style="width:68%"></i></div>
+      </button>
+
+      <button type="button" class="flow-item" data-flow="simulator">
+        <div class="flow-top">
+          <span class="flow-name">Hedef Projeksiyonu</span>
+          <span class="flow-pct">PRO</span>
+        </div>
+        <div class="flow-sub">12 aylık tasarruf simülasyonu</div>
+        <div class="sparkbar"><i style="width:60%;background:linear-gradient(90deg,#2563EB,#38BDF8)"></i></div>
       </button>
     </div>
 
-    <div class="sidebar-box">
-      <strong>Akıllı Nakit Analizi</strong>
-      <p>Sol panelden filtre seçerek işlem geçmişini ve nakit akış oranlarını anında daraltabilirsiniz.</p>
+    <div class="sub-divider"></div>
+
+    <div class="sub-header">
+      <span class="sub-title">Hızlı Özet & Durum</span>
+    </div>
+
+    <div class="quick-metrics">
+      <div class="metric-row">
+        <span>Net Bakiye</span>
+        <strong id="side-balance-val">₺0,00</strong>
+      </div>
+      <div class="metric-row">
+        <span>Tasarruf Sağlığı</span>
+        <strong id="side-health-val">—</strong>
+      </div>
+    </div>
+
+    <div class="sync-card">
+      <div class="sync-head">
+        <span class="pulse-dot"></span>
+        <span>Yerel Arşiv Senkronize</span>
+      </div>
+      <p>Tüm işlemleriniz tarayıcı belleğinde anlık hesaplanır ve şifreli şekilde saklanır.</p>
     </div>
   </aside>
 
@@ -386,47 +1409,69 @@ select.input option{background:var(--card-solid);color:var(--text)}
       <div class="topbar-inner">
         <div class="brand">
           <span class="brand-name">VaultFlow</span>
-          <span class="crumb"><iconify-icon icon="lucide:chevron-right"></iconify-icon> Finansal Analitik</span>
-          <span class="badge-pro">v2.4 Pro</span>
+          <span class="crumb">
+            <iconify-icon icon="lucide:chevron-right"></iconify-icon>
+            <strong id="active-crumb">Kokpit Genel Bakış</strong>
+          </span>
+          <span class="badge-live"><span class="pulse-dot"></span>Canlı</span>
         </div>
-        <button class="btn" id="theme-toggle-btn" type="button" title="Tema Değiştir" aria-label="Tema Değiştir">
-          <iconify-icon class="icon-sun" icon="lucide:sun"></iconify-icon><iconify-icon class="icon-moon" icon="lucide:moon"></iconify-icon>
-          <span class="btn-label">Tema</span>
+
+        <button type="button" class="cmd-trigger" id="cmd-open-btn" title="Hızlı Komut ve Arama">
+          <span><iconify-icon icon="lucide:search"></iconify-icon>İşlem veya modül ara…</span>
+          <kbd class="kbd">Ctrl K</kbd>
         </button>
+
         <button class="btn" id="reset-data-btn" type="button" title="Örnek Verileri Sıfırla">
-          <iconify-icon icon="lucide:rotate-ccw"></iconify-icon><span class="btn-label">Sıfırla</span>
+          <iconify-icon icon="lucide:rotate-ccw"></iconify-icon>
+          <span class="btn-label">Sıfırla</span>
         </button>
+
         <button class="btn" id="export-csv-btn" type="button" title="Excel/CSV İndir">
-          <iconify-icon icon="lucide:download"></iconify-icon><span class="btn-label">CSV Dışa Aktar</span>
+          <iconify-icon icon="lucide:download"></iconify-icon>
+          <span class="btn-label">CSV İndir</span>
+        </button>
+
+        <button class="btn btn-accent" id="topbar-new-tx" type="button">
+          <iconify-icon icon="lucide:plus"></iconify-icon>
+          <span>Yeni İşlem</span>
         </button>
       </div>
     </header>
 
     <main class="container">
-      <div class="page-hero" id="overview-section">
+      <div class="page-hero">
         <div>
-          <h1>Nakit Akışı & Bütçe Analitiği</h1>
-          <p>Gelir, gider ve tasarruf dönüşüm oranlarınızın gerçek zamanlı görünümü.</p>
+          <h1 id="page-title">Nakit Akışı & Bütçe Analitiği</h1>
+          <p id="page-subtitle">Gelir, gider ve tasarruf dönüşüm oranlarınızın gerçek zamanlı görünümü.</p>
+        </div>
+
+        <div class="view-tabs" id="view-tabs">
+          <div class="view-tab-slider" id="view-tab-slider"></div>
+          <button type="button" class="view-tab active" data-view-target="cockpit">Kokpit</button>
+          <button type="button" class="view-tab" data-view-target="transactions">İşlemler</button>
+          <button type="button" class="view-tab" data-view-target="analytics">Analitik</button>
+          <button type="button" class="view-tab" data-view-target="simulator">Simülatör</button>
         </div>
       </div>
 
-      <section class="kpi-grid" aria-label="Genel Bakış">
-        <article class="card kpi reveal" style="--c:#3B82F6;--d:1">
+      <!-- SECTION 1: KPI CARDS -->
+      <section class="kpi-grid spa-section" data-views="cockpit overview analytics" aria-label="Genel Bakış">
+        <article class="card kpi" style="--c:#3B82F6">
           <div class="kpi-head"><span>Toplam Net Bakiye</span><span class="kpi-chip"><iconify-icon icon="lucide:wallet"></iconify-icon></span></div>
           <div class="kpi-value" id="kpi-balance">₺0,00</div>
           <div class="kpi-sub">Tüm zamanların net toplamı</div>
         </article>
-        <article class="card kpi reveal" style="--c:#10B981;--d:2">
+        <article class="card kpi" style="--c:#10B981">
           <div class="kpi-head"><span>Bu Ayki Gelir</span><span class="kpi-chip"><iconify-icon icon="lucide:trending-up"></iconify-icon></span></div>
           <div class="kpi-value" id="kpi-income">₺0,00</div>
           <div class="kpi-sub">Cari ay toplam gelir</div>
         </article>
-        <article class="card kpi reveal" style="--c:#F43F5E;--d:3">
+        <article class="card kpi" style="--c:#F43F5E">
           <div class="kpi-head"><span>Bu Ayki Gider</span><span class="kpi-chip"><iconify-icon icon="lucide:trending-down"></iconify-icon></span></div>
           <div class="kpi-value" id="kpi-expense">₺0,00</div>
           <div class="kpi-sub">Cari ay toplam gider</div>
         </article>
-        <article class="card kpi reveal" style="--c:#38BDF8;--d:4">
+        <article class="card kpi" style="--c:#38BDF8">
           <div class="kpi-head"><span>Aylık Tasarruf Oranı</span><span class="kpi-chip"><iconify-icon icon="lucide:piggy-bank"></iconify-icon></span></div>
           <div class="kpi-value" id="kpi-savings-rate">%0,0</div>
           <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="savings-meter"><div class="meter-fill" id="savings-bar"></div></div>
@@ -434,8 +1479,64 @@ select.input option{background:var(--card-solid);color:var(--text)}
         </article>
       </section>
 
-      <section class="workspace" id="workspace-section">
-        <aside class="card reveal" style="--d:5" id="transaction-form-card">
+      <section id="revenue-funnel" class="card funnel-card spa-section" data-views="cockpit overview analytics" aria-label="Gelirden birikime nakit akış hunisi">
+        <div class="funnel-heading">
+          <div class="funnel-title">
+            <h2><iconify-icon icon="lucide:filter"></iconify-icon>Gelirden Birikime Nakit Akış Hunisi</h2>
+            <p id="funnel-subtitle">Bu ayki gelirin <strong>%0,0</strong> kadarı net birikime dönüştü</p>
+          </div>
+          <div class="funnel-controls">
+            <label class="funnel-compare">
+              <span>Önceki dönemle kıyasla</span>
+              <input id="funnel-compare-toggle" type="checkbox" role="switch" aria-label="Önceki dönemle kıyasla">
+              <span class="funnel-switch" aria-hidden="true"></span>
+            </label>
+            <div class="funnel-filters" id="funnel-filters" role="group" aria-label="Huni kanal filtresi">
+              <div class="funnel-slide-pill" id="funnel-slide-pill"></div>
+              <button type="button" class="funnel-filter active" data-funnel-filter="all">Tüm Hesaplar</button>
+              <button type="button" class="funnel-filter" data-funnel-filter="income">Düzenli Gelir</button>
+              <button type="button" class="funnel-filter" data-funnel-filter="fixed">Sabit Giderler</button>
+              <button type="button" class="funnel-filter" data-funnel-filter="variable">Değişken Harcama</button>
+              <button type="button" class="funnel-filter" data-funnel-filter="investment">Yatırım</button>
+            </div>
+          </div>
+        </div>
+        <div class="funnel-stages" id="funnel-stages">
+          <div class="funnel-stage" data-stage="0">
+            <div class="funnel-stage-value">₺0,00</div><div class="funnel-stage-percent">%100,0</div>
+            <div class="funnel-stage-track"><div class="funnel-stage-fill"></div></div>
+            <div class="funnel-stage-name"><b>01</b>Toplam Gelir</div><div class="funnel-stage-previous"></div>
+          </div>
+          <div class="funnel-drop"><span>%100,0</span><small>−%0,0</small></div>
+          <div class="funnel-stage" data-stage="1">
+            <div class="funnel-stage-value">₺0,00</div><div class="funnel-stage-percent">%0,0</div>
+            <div class="funnel-stage-track"><div class="funnel-stage-fill"></div></div>
+            <div class="funnel-stage-name"><b>02</b>Zorunlu Giderler Sonrası</div><div class="funnel-stage-previous"></div>
+          </div>
+          <div class="funnel-drop"><span>%0,0</span><small>−%0,0</small></div>
+          <div class="funnel-stage" data-stage="2">
+            <div class="funnel-stage-value">₺0,00</div><div class="funnel-stage-percent">%0,0</div>
+            <div class="funnel-stage-track"><div class="funnel-stage-fill"></div></div>
+            <div class="funnel-stage-name"><b>03</b>Yaşam Harcamaları Sonrası</div><div class="funnel-stage-previous"></div>
+          </div>
+          <div class="funnel-drop"><span>%0,0</span><small>−%0,0</small></div>
+          <div class="funnel-stage" data-stage="3">
+            <div class="funnel-stage-value">₺0,00</div><div class="funnel-stage-percent">%0,0</div>
+            <div class="funnel-stage-track"><div class="funnel-stage-fill"></div></div>
+            <div class="funnel-stage-name"><b>04</b>Ek Ödemeler Sonrası</div><div class="funnel-stage-previous"></div>
+          </div>
+          <div class="funnel-drop"><span>%0,0</span><small>−%0,0</small></div>
+          <div class="funnel-stage" data-stage="4">
+            <div class="funnel-stage-value">₺0,00</div><div class="funnel-stage-percent">%0,0</div>
+            <div class="funnel-stage-track"><div class="funnel-stage-fill"></div></div>
+            <div class="funnel-stage-name"><b>05</b>Net Serbest Birikim</div><div class="funnel-stage-previous"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: WORKSPACE (FORM + HISTORY) -->
+      <section class="workspace spa-section" data-views="cockpit transactions">
+        <aside class="card" id="transaction-form-card">
           <h2 class="card-title"><iconify-icon icon="lucide:plus-circle"></iconify-icon>Yeni İşlem Ekle</h2>
           <form id="transaction-form" novalidate>
             <div class="toggle" role="group" aria-label="İşlem türü">
@@ -462,7 +1563,7 @@ select.input option{background:var(--card-solid);color:var(--text)}
           </form>
         </aside>
 
-        <div class="card reveal" style="--d:6" id="history-card">
+        <div class="card" id="history-card">
           <h2 class="card-title"><iconify-icon icon="lucide:history"></iconify-icon>İşlem Geçmişi</h2>
           <div class="history-tools">
             <div class="pills" id="filter-pills">
@@ -479,20 +1580,21 @@ select.input option{background:var(--card-solid);color:var(--text)}
         </div>
       </section>
 
-      <section id="analytics-module" aria-label="Canlı Analitik">
-        <div class="section-head reveal" style="--d:7">
+      <!-- SECTION 3: LIVE ANALYTICS -->
+      <section id="analytics-module" class="spa-section" data-views="cockpit analytics" aria-label="Canlı Analitik">
+        <div class="section-head">
           <h2><iconify-icon icon="lucide:chart-no-axes-combined"></iconify-icon>Canlı Analitik</h2>
           <p>Grafikler işlemlerinizle birlikte anında güncellenir.</p>
         </div>
         <div class="charts-grid">
-          <article class="card reveal" style="--d:8">
+          <article class="card">
             <div class="chart-head"><h3>Kategori Bazlı Harcama Dağılımı</h3><span>Tüm kayıtlı giderler</span></div>
             <div class="chart-box">
               <canvas id="category-chart" role="img" aria-label="Kategori bazlı harcama dağılımı halka grafiği"></canvas>
               <div class="chart-empty" id="category-empty" hidden><iconify-icon icon="lucide:pie-chart"></iconify-icon><span>Henüz gider kaydı yok. İlk giderinizi ekleyin.</span></div>
             </div>
           </article>
-          <article class="card reveal" style="--d:9">
+          <article class="card">
             <div class="chart-head"><h3>Gelir vs. Gider Nakit Akışı</h3><span>Son 6 ay</span></div>
             <div class="chart-box">
               <canvas id="cashflow-chart" role="img" aria-label="Aylık gelir ve gider nakit akışı grafiği"></canvas>
@@ -502,95 +1604,325 @@ select.input option{background:var(--card-solid);color:var(--text)}
         </div>
       </section>
 
-      <section id="simulator-module" class="module-slot reveal" style="--d:10">
+      <!-- SECTION 4: SIMULATOR & BUDGETS MODULE SLOT -->
+      <section id="simulator-module" class="module-slot spa-section" data-views="cockpit simulator budgets recurring">
         <iconify-icon icon="lucide:sliders-horizontal"></iconify-icon>
-        <h3>Senaryo Simülatörü</h3>
-        <p>Aşama 3: Bütçe ve tasarruf hedefi simülasyonları çok yakında burada olacak.</p>
+        <h3>Senaryo Simülatörü & Bütçe Planlayıcı</h3>
+        <p>Bütçe limitleri, sabit ödemeler ve tasarruf hedefi simülasyonları bu alanda çalışır.</p>
       </section>
     </main>
   </div>
 </div>
 
+<!-- COMMAND PALETTE MODAL (CTRL+K) -->
+<div class="cmd-backdrop" id="cmd-backdrop" aria-hidden="true">
+  <div class="cmd-modal" role="dialog" aria-label="Hızlı Komut Menüsü">
+    <div class="cmd-input-wrap">
+      <iconify-icon icon="lucide:terminal"></iconify-icon>
+      <input type="text" id="cmd-input" placeholder="Görünüm değiştir veya işlemlerde ara… (ESC ile kapat)" autocomplete="off">
+    </div>
+    <div class="cmd-list" id="cmd-list">
+      <button type="button" class="cmd-item" data-cmd-view="cockpit">
+        <span class="cmd-item-left"><iconify-icon icon="lucide:layout-grid"></iconify-icon>Kokpit Görünümüne Geç</span>
+        <kbd class="kbd">Görünüm</kbd>
+      </button>
+      <button type="button" class="cmd-item" data-cmd-view="transactions">
+        <span class="cmd-item-left"><iconify-icon icon="lucide:plus-circle"></iconify-icon>Yeni İşlem Ekle & Geçmiş</span>
+        <kbd class="kbd">İşlemler</kbd>
+      </button>
+      <button type="button" class="cmd-item" data-cmd-view="analytics">
+        <span class="cmd-item-left"><iconify-icon icon="lucide:bar-chart-2"></iconify-icon>Canlı Analitik Grafikleri</span>
+        <kbd class="kbd">Analitik</kbd>
+      </button>
+      <button type="button" class="cmd-item" data-cmd-view="simulator">
+        <span class="cmd-item-left"><iconify-icon icon="lucide:sliders-horizontal"></iconify-icon>Senaryo Simülatörü</span>
+        <kbd class="kbd">Simülatör</kbd>
+      </button>
+      <button type="button" class="cmd-item" id="cmd-search-tx">
+        <span class="cmd-item-left"><iconify-icon icon="lucide:search"></iconify-icon>İşlem Geçmişinde Ara…</span>
+        <kbd class="kbd">Filtre</kbd>
+      </button>
+    </div>
+  </div>
+</div>
+
 <div id="toast-stack" aria-live="polite"></div>
 
-<!-- ELASTIC CLIP-PATH SLIDEPILL ENGINE (ZERO-DEPENDENCY) -->
+<!-- ==========================================================================
+     ELASTIC SLIDEPILL ENGINE + ANIMATED SPA VIEW SWITCHER + SIDEBAR SYNC
+     ========================================================================== -->
 <script>
-(function(){
-  function slidePill(pill, target){
-    if(!pill || !target || !pill.parentElement) return;
+(function () {
+  /* 1. Elastic clip-path slidePill animation */
+  function slidePill(pill, target, radius = 10) {
+    if (!pill || !target || !pill.parentElement) return;
     const box = pill.parentElement;
-    const W = box.offsetWidth, H = box.offsetHeight;
-    if(!W || !H) return;
+    const W = box.offsetWidth;
+    const H = box.offsetHeight;
+    if (!W || !H) return;
+
     const to = {
       l: target.offsetLeft,
       t: target.offsetTop,
-      r: W - (target.offsetLeft + target.offsetWidth),
-      b: H - (target.offsetTop + target.offsetHeight)
+      r: Math.max(0, W - (target.offsetLeft + target.offsetWidth)),
+      b: Math.max(0, H - (target.offsetTop + target.offsetHeight))
     };
+
     const prev = pill._edges || to;
-    const fwdY = to.t > prev.t, fwdX = to.l > prev.l;
+    const fwdY = to.t > prev.t;
+    const fwdX = to.l > prev.l;
     const lead = {
       t: fwdY ? prev.t : to.t,
       b: fwdY ? to.b : prev.b,
       l: fwdX ? prev.l : to.l,
       r: fwdX ? to.r : prev.r
     };
+
     pill._edges = to;
-    const insetStr = e => `inset(${e.t}px ${e.r}px ${e.b}px ${e.l}px round 10px)`;
-    if(pill._anim) pill._anim.cancel();
-    pill._anim = pill.animate([
-      { clipPath: insetStr(prev) },
-      { clipPath: insetStr(lead), offset: 0.42 },
-      { clipPath: insetStr(to) }
-    ], { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+    const insetStr = (e) => `inset(${e.t}px ${e.r}px ${e.b}px ${e.l}px round ${radius}px)`;
+
+    if (pill._anim) pill._anim.cancel();
+    pill._anim = pill.animate(
+      [
+        { clipPath: insetStr(prev) },
+        { clipPath: insetStr(lead), offset: 0.42 },
+        { clipPath: insetStr(to) }
+      ],
+      { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+    );
   }
 
-  function bindPillGroup(containerSel, pillSel, itemSel, onSelect){
+  function bindPillGroup(containerSel, pillSel, itemSel, radius, onSelect) {
     const box = document.querySelector(containerSel);
     const pill = document.querySelector(pillSel);
-    if(!box || !pill) return;
+    if (!box || !pill) return null;
+
     const items = [...box.querySelectorAll(itemSel)];
-    const active = box.querySelector(itemSel + '.active') || items[0];
-    if(active) requestAnimationFrame(() => slidePill(pill, active));
-    items.forEach(el => {
-      el.addEventListener('click', () => {
-        items.forEach(i => i.classList.remove('active'));
-        el.classList.add('active');
-        slidePill(pill, el);
-        if(onSelect) onSelect(el);
-      });
+    const activate = (el, triggerCallback = true) => {
+      if (!el) return;
+      items.forEach((i) => i.classList.remove('active'));
+      el.classList.add('active');
+      slidePill(pill, el, radius);
+      if (triggerCallback && onSelect) onSelect(el);
+    };
+
+    const initial = box.querySelector(itemSel + '.active') || items[0];
+    if (initial) requestAnimationFrame(() => slidePill(pill, initial, radius));
+
+    items.forEach((el) => {
+      el.addEventListener('click', () => activate(el, true));
     });
+
     window.addEventListener('resize', () => {
       const cur = box.querySelector(itemSel + '.active');
-      if(cur) slidePill(pill, cur);
+      if (cur) slidePill(pill, cur, radius);
     });
+
+    return { activate, items };
   }
 
+  /* 2. SPA Animated View Switcher (No page scroll jumps) */
+  const VIEW_META = {
+    cockpit: {
+      crumb: 'Kokpit Genel Bakış',
+      title: 'Nakit Akışı & Bütçe Analitiği',
+      sub: 'Gelir, gider ve tasarruf dönüşüm oranlarınızın gerçek zamanlı görünümü.'
+    },
+    overview: {
+      crumb: 'Finansal Özet',
+      title: 'Temel Finansal Göstergeler',
+      sub: 'Net bakiye, aylık gelir-gider dengesi ve tasarruf sağlığı metrikleri.'
+    },
+    transactions: {
+      crumb: 'İşlemler & Kayıt',
+      title: 'Gelir ve Gider Yönetimi',
+      sub: 'Yeni işlem kaydedin, geçmiş hareketleri anlık filtreleyin ve dışa aktarın.'
+    },
+    analytics: {
+      crumb: 'Canlı Analitik',
+      title: 'Harcama & Nakit Akışı Grafikleri',
+      sub: 'Kategori kırılımı ve son 6 aylık nakit akışı karşılaştırması.'
+    },
+    simulator: {
+      crumb: 'Senaryo Simülatörü',
+      title: 'Gelecek Projeksiyonu & Simülasyon',
+      sub: 'Tasarruf hedeflerinizi ve bütçe senaryolarınızı test edin.'
+    },
+    budgets: {
+      crumb: 'Bütçe & Hedefler',
+      title: 'Kategori Bütçe Limitleri',
+      sub: 'Aylık harcama sınırlarınızı ve hedef gerçekleşme oranlarını izleyin.'
+    },
+    recurring: {
+      crumb: 'Sabit Ödemeler',
+      title: 'Düzenli Gelir ve Sabit Giderler',
+      sub: 'Tekrarlayan ödemelerinizi ve aylık sabit yükünüzü takip edin.'
+    }
+  };
+
   window.addEventListener('DOMContentLoaded', () => {
-    bindPillGroup('#rail-nav', '#rail-pill', '.rail-btn');
-    bindPillGroup('#filter-pills', '#pills-slider', '.pill');
-    bindPillGroup('#flow-list', '#flow-pill', '.flow-item', el => {
-      const flow = el.dataset.flow;
-      if(flow === 'sim'){
-        document.getElementById('simulator-module')?.scrollIntoView({behavior:'smooth'});
-        return;
-      }
-      const filterBtn = document.querySelector(`#filter-pills .pill[data-filter="${flow}"]`);
-      if(filterBtn) filterBtn.click();
+    const sections = [...document.querySelectorAll('.spa-section')];
+    const crumbEl = document.getElementById('active-crumb');
+    const titleEl = document.getElementById('page-title');
+    const subEl = document.getElementById('page-subtitle');
+
+    const railGroup = bindPillGroup('#rail-nav', '#rail-pill', '.rail-btn', 10, (el) => {
+      switchView(el.dataset.viewTarget || 'cockpit', 'rail');
     });
 
-    // Sync KPI savings text to left sidebar live card
-    const kpiRate = document.getElementById('kpi-savings-rate');
-    const sidePct = document.getElementById('side-savings-pct');
-    const sideBar = document.getElementById('side-savings-bar');
-    if(kpiRate && sidePct){
-      const sync = () => {
-        sidePct.textContent = kpiRate.textContent;
-        const val = parseFloat(kpiRate.textContent.replace('%','').replace(',','.')) || 0;
-        if(sideBar) sideBar.style.width = Math.min(100, Math.max(8, val)) + '%';
-      };
-      new MutationObserver(sync).observe(kpiRate, {childList:true, characterData:true, subtree:true});
+    const tabGroup = bindPillGroup('#view-tabs', '#view-tab-slider', '.view-tab', 7, (el) => {
+      switchView(el.dataset.viewTarget || 'cockpit', 'tabs');
+    });
+
+    bindPillGroup('#filter-pills', '#pills-slider', '.pill', 7);
+    bindPillGroup('#funnel-filters', '#funnel-slide-pill', '.funnel-filter', 8);
+
+    const flowGroup = bindPillGroup('#flow-list', '#flow-pill', '.flow-item', 11, (el) => {
+      const flow = el.dataset.flow;
+      if (flow === 'analytics' || flow === 'simulator') {
+        switchView(flow, 'flow');
+        return;
+      }
+      switchView('transactions', 'flow');
+      const filterBtn = document.querySelector(`#filter-pills .pill[data-filter="${flow}"]`);
+      if (filterBtn) filterBtn.click();
+    });
+
+    function switchView(viewName, source) {
+      const meta = VIEW_META[viewName] || VIEW_META.cockpit;
+      if (crumbEl) crumbEl.textContent = meta.crumb;
+      if (titleEl) titleEl.textContent = meta.title;
+      if (subEl) subEl.textContent = meta.sub;
+
+      sections.forEach((sec) => {
+        const allowed = (sec.dataset.views || '').split(/\s+/);
+        const match = allowed.includes(viewName);
+        if (match) {
+          sec.classList.remove('is-hidden', 'is-entering');
+          void sec.offsetWidth;
+          sec.classList.add('is-entering');
+        } else {
+          sec.classList.add('is-hidden');
+          sec.classList.remove('is-entering');
+        }
+      });
+
+      if (source !== 'rail' && railGroup) {
+        const railMatch = railGroup.items.find((b) => b.dataset.viewTarget === viewName);
+        if (railMatch) railGroup.activate(railMatch, false);
+      }
+      if (source !== 'tabs' && tabGroup) {
+        const tabMatch = tabGroup.items.find((b) => b.dataset.viewTarget === viewName);
+        if (tabMatch) tabGroup.activate(tabMatch, false);
+      }
+
+      if (viewName === 'analytics' || viewName === 'cockpit') {
+        setTimeout(() => window.dispatchEvent(new Event('resize')), 60);
+      }
     }
+
+    document.querySelectorAll('[data-switch-view]').forEach((el) => {
+      el.addEventListener('click', () => switchView(el.dataset.switchView, 'direct'));
+    });
+
+    function jumpToNewTransaction() {
+      switchView('transactions', 'action');
+      setTimeout(() => {
+        const amountInput = document.getElementById('tx-amount');
+        if (amountInput) amountInput.focus();
+      }, 120);
+    }
+
+    document.getElementById('topbar-new-tx')?.addEventListener('click', jumpToNewTransaction);
+    document.getElementById('rail-quick-add')?.addEventListener('click', jumpToNewTransaction);
+
+    /* 3. Command Palette (Ctrl+K) */
+    const cmdBackdrop = document.getElementById('cmd-backdrop');
+    const cmdInput = document.getElementById('cmd-input');
+
+    function openCmd() {
+      if (!cmdBackdrop) return;
+      cmdBackdrop.classList.add('open');
+      cmdBackdrop.setAttribute('aria-hidden', 'false');
+      if (cmdInput) {
+        cmdInput.value = '';
+        cmdInput.focus();
+      }
+    }
+    function closeCmd() {
+      if (!cmdBackdrop) return;
+      cmdBackdrop.classList.remove('open');
+      cmdBackdrop.setAttribute('aria-hidden', 'true');
+    }
+
+    document.getElementById('cmd-open-btn')?.addEventListener('click', openCmd);
+    cmdBackdrop?.addEventListener('click', (e) => {
+      if (e.target === cmdBackdrop) closeCmd();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        cmdBackdrop?.classList.contains('open') ? closeCmd() : openCmd();
+      } else if (e.key === 'Escape') {
+        closeCmd();
+      }
+    });
+
+    document.querySelectorAll('[data-cmd-view]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        switchView(btn.dataset.cmdView, 'cmd');
+        closeCmd();
+      });
+    });
+
+    document.getElementById('cmd-search-tx')?.addEventListener('click', () => {
+      closeCmd();
+      switchView('transactions', 'cmd');
+      setTimeout(() => document.getElementById('history-search')?.focus(), 100);
+    });
+
+    /* 4. Live Sync KPI Values to Secondary Analysis Sidebar */
+    function syncSidebarMetrics() {
+      const rateEl = document.getElementById('kpi-savings-rate');
+      const incEl = document.getElementById('kpi-income');
+      const expEl = document.getElementById('kpi-expense');
+      const balEl = document.getElementById('kpi-balance');
+      const healthEl = document.getElementById('savings-health');
+
+      if (rateEl) {
+        const txt = rateEl.textContent.trim();
+        const sidePct = document.getElementById('side-savings-pct');
+        const sideBar = document.getElementById('side-savings-bar');
+        if (sidePct) sidePct.textContent = txt;
+        const num = parseFloat(txt.replace('%', '').replace(',', '.')) || 0;
+        if (sideBar) sideBar.style.width = Math.min(100, Math.max(8, num)) + '%';
+      }
+      if (incEl && document.getElementById('side-income-val')) {
+        document.getElementById('side-income-val').textContent = incEl.textContent.trim();
+      }
+      if (expEl && document.getElementById('side-expense-val')) {
+        document.getElementById('side-expense-val').textContent = expEl.textContent.trim();
+      }
+      if (balEl && document.getElementById('side-balance-val')) {
+        document.getElementById('side-balance-val').textContent = balEl.textContent.trim();
+      }
+      if (healthEl && document.getElementById('side-health-val')) {
+        document.getElementById('side-health-val').textContent = healthEl.textContent.trim();
+      }
+    }
+
+    ['kpi-savings-rate', 'kpi-income', 'kpi-expense', 'kpi-balance', 'savings-health'].forEach((id) => {
+      const target = document.getElementById(id);
+      if (target) {
+        new MutationObserver(syncSidebarMetrics).observe(target, {
+          childList: true,
+          characterData: true,
+          subtree: true
+        });
+      }
+    });
+    setTimeout(syncSidebarMetrics, 250);
   });
 })();
 </script>
@@ -598,6 +1930,7 @@ select.input option{background:var(--card-solid);color:var(--text)}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script src="app.js"></script>
 <script src="charts.js"></script>
+<script src="funnel.js"></script>
 <script src="simulator.js"></script>
 <script src="budgets.js"></script>
 </body>

@@ -16,11 +16,11 @@
   /** Expense categories (names must match the ones used by app.js) */
   const CATEGORIES = {
     'Kira & Aidat': { icon: 'lucide:home', color: '#F43F5E' },
-    'Market & Gıda': { icon: 'lucide:shopping-cart', color: '#F59E0B' },
-    'Faturalar': { icon: 'lucide:zap', color: '#FACC15' },
+    'Market & Gıda': { icon: 'lucide:shopping-cart', color: '#60A5FA' },
+    'Faturalar': { icon: 'lucide:zap', color: '#3B82F6' },
     'Ulaşım': { icon: 'lucide:bus', color: '#38BDF8' },
-    'Teknoloji & Abonelik': { icon: 'lucide:cpu', color: '#A78BFA' },
-    'Yatırım': { icon: 'lucide:trending-up', color: '#D4AF37' },
+    'Teknoloji & Abonelik': { icon: 'lucide:cpu', color: '#38BDF8' },
+    'Yatırım': { icon: 'lucide:trending-up', color: '#3B82F6' },
     'Diğer': { icon: 'lucide:ellipsis', color: '#94A3B8' }
   };
 
@@ -167,6 +167,7 @@
   .bud-limit-wrap{position:relative}
   .bud-limit-wrap span,.bud-limit span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--gold);font-family:var(--mono);font-size:12px;font-weight:600;pointer-events:none}
   .bud-limit-wrap .input{padding-left:30px;font-family:var(--mono);font-weight:600}
+  .bud-limit-wrap .input:focus,.bud-input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--glow)}
   .bud-alerts{display:grid;gap:8px;margin-bottom:16px}
   .bud-alert{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:600;border:1px solid transparent}
   .bud-alert.safe{color:var(--income);background:color-mix(in srgb,var(--income) 10%,transparent);border-color:color-mix(in srgb,var(--income) 28%,transparent)}
@@ -190,9 +191,9 @@
   .bud-meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:9px;font-size:12px;color:var(--muted)}
   .bud-meta .neg{color:var(--expense);font-weight:700}
   #budgets-module .meter-fill.safe{background:linear-gradient(90deg,#10B981,#2DD4BF)}
-  #budgets-module .meter-fill.warn{background:linear-gradient(90deg,#FACC15,var(--warn))}
+  #budgets-module .meter-fill.warn{background:linear-gradient(90deg,#60A5FA,var(--warn))}
   #budgets-module .meter-fill.over{background:var(--expense)}
-  #budgets-module .meter-fill.pace{background:linear-gradient(90deg,#B8922B,#D4AF37)}
+  #budgets-module .meter-fill.pace{background:linear-gradient(90deg,#3B82F6,#38BDF8)}
   .bud-empty{text-align:center;padding:36px 10px;color:var(--muted);font-size:13px}
   @media(max-width:960px){.bud-grid{grid-template-columns:1fr}}
   @media(max-width:640px){
@@ -262,7 +263,7 @@
         <p>Bu ayki harcamalarınız kategori limitlerinizle otomatik karşılaştırılır.</p>
       </div>
       <div class="kpi-grid bud-kpis">
-        <article class="card kpi" style="--c:#D4AF37">
+        <article class="card kpi" style="--c:#3B82F6">
           <div class="kpi-head"><span>Toplam Bütçe</span><span class="kpi-chip"><iconify-icon icon="lucide:wallet"></iconify-icon></span></div>
           <div class="kpi-value" id="bud-kpi-total">₺0,00</div>
           <div class="kpi-sub">Tüm kategori limitlerinin toplamı</div>
