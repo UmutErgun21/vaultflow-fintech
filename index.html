@@ -3,245 +3,597 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VaultFlow | Pro Finans Paneli</title>
+<title>VaultFlow | Pro Finans Analitik Paneli</title>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('vaultflow_theme')||'dark'}catch(e){document.documentElement.dataset.theme='dark'}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
 <style>
-:root,[data-theme="dark"]{--bg:#09090B;--card:rgba(24,24,27,.8);--card-solid:#18181B;--border:rgba(255,255,255,.07);--border-strong:rgba(255,255,255,.18);--text:#FAFAF9;--muted:#A1A1AA;--income:#10B981;--expense:#F43F5E;--gold:#D4AF37;--accent-text:#E5C766;--warn:#FB923C;--field:rgba(255,255,255,.04);--hover:rgba(255,255,255,.055);--shadow:0 18px 44px rgba(0,0,0,.5);--glow:rgba(212,175,55,.16);--scroll:#3F3F46;--grid:rgba(255,255,255,.06);--chart-text:#A1A1AA;--bg-a:rgba(212,175,55,.09);--bg-b:rgba(16,185,129,.07);--mono:'JetBrains Mono',ui-monospace,monospace;--radius:18px;color-scheme:dark}
-[data-theme="light"]{--bg:#F8FAFC;--card:rgba(255,255,255,.92);--card-solid:#FFFFFF;--border:rgba(9,9,11,.08);--border-strong:rgba(9,9,11,.2);--text:#09090B;--muted:#64748B;--income:#059669;--expense:#E11D48;--gold:#B8860B;--accent-text:#8F6A08;--warn:#EA580C;--field:rgba(9,9,11,.035);--hover:rgba(9,9,11,.045);--shadow:0 14px 36px rgba(15,23,42,.13);--glow:rgba(184,134,11,.2);--scroll:#CBD5E1;--grid:rgba(9,9,11,.07);--chart-text:#64748B;--bg-a:rgba(212,175,55,.12);--bg-b:rgba(16,185,129,.06);color-scheme:light}
+:root,[data-theme="dark"]{
+  --bg:#050914;
+  --rail:#070C1B;
+  --sidebar:#091024;
+  --card:rgba(13,21,44,.72);
+  --card-solid:#0D152C;
+  --border:rgba(255,255,255,.07);
+  --border-strong:rgba(59,130,246,.35);
+  --text:#F8FAFC;
+  --muted:#8B9BB4;
+  --primary:#3B82F6;
+  --primary-glow:rgba(59,130,246,.22);
+  --income:#10B981;
+  --expense:#F43F5E;
+  --gold:#D4AF37;
+  --accent-text:#93C5FD;
+  --warn:#FB923C;
+  --field:rgba(255,255,255,.035);
+  --hover:rgba(59,130,246,.08);
+  --shadow:0 20px 50px rgba(2,6,23,.65);
+  --glow:rgba(59,130,246,.18);
+  --scroll:#1E293B;
+  --grid:rgba(255,255,255,.05);
+  --chart-text:#8B9BB4;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --radius:14px;
+  color-scheme:dark;
+}
+[data-theme="light"]{
+  --bg:#F1F5F9;
+  --rail:#FFFFFF;
+  --sidebar:#F8FAFC;
+  --card:rgba(255,255,255,.94);
+  --card-solid:#FFFFFF;
+  --border:rgba(15,23,42,.08);
+  --border-strong:rgba(37,99,235,.3);
+  --text:#0F172A;
+  --muted:#64748B;
+  --primary:#2563EB;
+  --primary-glow:rgba(37,99,235,.15);
+  --income:#059669;
+  --expense:#E11D48;
+  --gold:#B8860B;
+  --accent-text:#1D4ED8;
+  --warn:#EA580C;
+  --field:rgba(15,23,42,.035);
+  --hover:rgba(37,99,235,.06);
+  --shadow:0 14px 36px rgba(15,23,42,.08);
+  --glow:rgba(37,99,235,.14);
+  --scroll:#CBD5E1;
+  --grid:rgba(15,23,42,.06);
+  --chart-text:#64748B;
+  color-scheme:light;
+}
 *{box-sizing:border-box;margin:0;padding:0;scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}
-*::-webkit-scrollbar{width:6px;height:6px}
+*::-webkit-scrollbar{width:5px;height:5px}
 *::-webkit-scrollbar-track{background:transparent}
 *::-webkit-scrollbar-thumb{background:var(--scroll);border-radius:99px}
-body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;transition:background-color .4s,color .4s;background-image:radial-gradient(900px 420px at 6% -10%,var(--bg-a),transparent),radial-gradient(700px 380px at 100% 0,var(--bg-b),transparent);background-repeat:no-repeat}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  background-image:
+    radial-gradient(950px 520px at 22% -8%, rgba(37,99,235,.19), transparent 65%),
+    radial-gradient(700px 420px at 95% 12%, rgba(14,165,233,.11), transparent 60%);
+  background-attachment:fixed;
+}
 button,input,select{font:inherit;color:inherit}
 iconify-icon{display:inline-block;vertical-align:middle}
-.topbar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);transition:background-color .4s}
-.topbar-inner{max-width:1320px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* APP SHELL (3-COLUMN SAAS LAYOUT) */
+.app-shell{display:grid;grid-template-columns:60px 250px 1fr;min-height:100vh}
+
+/* 1. LEFT ICON RAIL */
+.icon-rail{
+  position:sticky;top:0;height:100vh;
+  background:var(--rail);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;align-items:center;
+  padding:14px 0;gap:10px;z-index:30;
+}
+.rail-logo{
+  width:36px;height:36px;border-radius:10px;
+  display:grid;place-items:center;font-size:19px;color:#fff;
+  background:linear-gradient(135deg,#3B82F6,#1D4ED8);
+  box-shadow:0 0 22px var(--primary-glow);
+  margin-bottom:10px;
+}
+.rail-nav{position:relative;display:flex;flex-direction:column;gap:6px;width:100%;align-items:center}
+.rail-pill{
+  position:absolute;left:10px;right:10px;top:0;height:40px;
+  border-radius:10px;
+  background:linear-gradient(135deg,rgba(59,130,246,.24),rgba(37,99,235,.12));
+  border:1px solid rgba(96,165,250,.35);
+  box-shadow:0 0 18px rgba(59,130,246,.22);
+  pointer-events:none;z-index:0;
+}
+.rail-btn{
+  position:relative;z-index:1;
+  width:40px;height:40px;border-radius:10px;border:0;background:none;
+  color:var(--muted);display:grid;place-items:center;font-size:19px;
+  cursor:pointer;transition:color .2s;text-decoration:none;
+}
+.rail-btn:hover,.rail-btn.active{color:var(--text)}
+.rail-spacer{flex:1}
+
+/* 2. SUB-SIDEBAR (SAVED FLOWS & LIVE METRICS) */
+.sub-sidebar{
+  position:sticky;top:0;height:100vh;overflow-y:auto;
+  background:var(--sidebar);
+  border-right:1px solid var(--border);
+  padding:18px 14px;display:flex;flex-direction:column;gap:16px;
+}
+.sub-header{display:flex;align-items:center;justify-content:space-between;padding:0 4px}
+.sub-title{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sub-badge{font-family:var(--mono);font-size:10px;padding:2px 7px;border-radius:6px;background:rgba(59,130,246,.15);color:var(--accent-text);border:1px solid rgba(59,130,246,.28)}
+.flow-list{position:relative;display:grid;gap:8px}
+.flow-pill{
+  position:absolute;inset:0;border-radius:12px;
+  background:linear-gradient(135deg,rgba(59,130,246,.18),rgba(30,64,175,.1));
+  border:1px solid rgba(96,165,250,.32);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+  pointer-events:none;z-index:0;
+}
+.flow-item{
+  position:relative;z-index:1;
+  padding:11px 12px;border-radius:12px;border:1px solid transparent;
+  background:rgba(255,255,255,.02);cursor:pointer;text-align:left;
+  transition:border-color .2s;
+}
+.flow-item:hover{border-color:var(--border)}
+.flow-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.flow-name{font-size:13px;font-weight:600;color:var(--text)}
+.flow-pct{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--accent-text)}
+.flow-sub{font-size:11px;color:var(--muted);margin-bottom:8px}
+.sparkbar{height:4px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.sparkbar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2563EB,#60A5FA);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+
+.sidebar-box{
+  margin-top:auto;padding:12px;border-radius:12px;
+  background:linear-gradient(180deg,rgba(59,130,246,.1),rgba(15,23,42,.3));
+  border:1px solid rgba(59,130,246,.2);
+}
+.sidebar-box strong{display:block;font-size:12px;margin-bottom:4px}
+.sidebar-box p{font-size:11px;color:var(--muted);line-height:1.45}
+
+/* 3. MAIN WORKSPACE */
+.main-stage{min-width:0;display:flex;flex-direction:column}
+.topbar{
+  position:sticky;top:0;z-index:20;
+  background:color-mix(in srgb,var(--bg) 78%,transparent);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+.topbar-inner{max-width:1380px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;margin-right:auto}
-.brand-logo{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:21px;color:#1A1405;background:linear-gradient(135deg,#F0D77A,#B8922B);box-shadow:0 6px 22px var(--glow)}
-.brand-name{font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:22px;letter-spacing:-.3px}
-.badge-pro{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;color:var(--accent-text);background:color-mix(in srgb,var(--gold) 13%,transparent);border:1px solid color-mix(in srgb,var(--gold) 38%,transparent)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--border);background:var(--field);font-weight:600;font-size:14px;cursor:pointer;transition:all .2s}
-.btn:hover{background:var(--hover);border-color:var(--border-strong);transform:translateY(-1px)}
-.btn iconify-icon{font-size:17px}
-.btn-primary{width:100%;border:0;color:#1A1405;font-weight:800;background:linear-gradient(135deg,#F0D77A,#D4AF37 55%,#B8922B);box-shadow:0 8px 24px var(--glow)}
-.btn-primary:hover{filter:brightness(1.07);box-shadow:0 10px 30px var(--glow)}
+.brand-name{font-weight:700;font-size:18px;letter-spacing:-.3px}
+.crumb{color:var(--muted);font-size:13px;display:flex;align-items:center;gap:6px}
+.badge-pro{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;color:var(--accent-text);background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.3)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:36px;padding:0 13px;border-radius:9px;
+  border:1px solid var(--border);background:var(--field);
+  font-weight:600;font-size:12.5px;cursor:pointer;transition:all .2s;
+}
+.btn:hover{background:var(--hover);border-color:var(--border-strong)}
+.btn iconify-icon{font-size:15px}
+.btn-primary{
+  width:100%;height:42px;border:0;color:#fff;font-weight:700;font-size:13.5px;
+  background:linear-gradient(135deg,#3B82F6,#2563EB);
+  box-shadow:0 8px 24px var(--primary-glow);
+}
+.btn-primary:hover{filter:brightness(1.08);box-shadow:0 10px 28px var(--primary-glow)}
 .icon-sun{display:none}
 [data-theme="dark"] .icon-sun{display:inline-block}
 [data-theme="dark"] .icon-moon{display:none}
-.container{max-width:1320px;margin:0 auto;padding:26px 24px 60px;display:grid;gap:22px}
-.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:22px;backdrop-filter:blur(14px);transition:border-color .3s,transform .3s,box-shadow .3s,background-color .4s}
-.card:hover{border-color:color-mix(in srgb,var(--gold) 40%,transparent);transform:translateY(-2px);box-shadow:var(--shadow),0 0 36px var(--glow)}
-.reveal{animation:enter .75s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--d,0)*90ms)}
-.card-title{display:flex;align-items:center;gap:10px;font-family:'Fraunces',Georgia,serif;font-size:19px;font-weight:600;margin-bottom:18px}
-.card-title iconify-icon,.section-head iconify-icon{color:var(--gold);font-size:20px}
-.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
-.kpi-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:13px;font-weight:600}
-.kpi-chip{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent)}
-.kpi-value{font-family:var(--mono);font-size:26px;font-weight:600;margin:14px 0 6px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
-.kpi-sub{font-size:12px;color:var(--muted)}
-.meter{height:8px;border-radius:99px;background:var(--field);border:1px solid var(--border);overflow:hidden;margin:4px 0 8px}
-.meter-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#059669,var(--income));transition:width .8s cubic-bezier(.2,.8,.2,1),background .3s}
+
+.container{max-width:1380px;width:100%;margin:0 auto;padding:22px 24px 60px;display:grid;gap:20px}
+.page-hero{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.page-hero h1{font-size:24px;font-weight:700;letter-spacing:-.4px}
+.page-hero p{font-size:13px;color:var(--muted);margin-top:3px}
+
+/* CARDS WITH SUBTLE TOP-EDGE SPECULAR HIGHLIGHT */
+.card{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:20px;
+  backdrop-filter:blur(16px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  transition:border-color .25s,transform .25s,box-shadow .25s;
+}
+.card:hover{border-color:rgba(96,165,250,.32);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.08)}
+.reveal{animation:enter .65s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--d,0)*70ms)}
+.card-title{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;margin-bottom:16px;letter-spacing:-.2px}
+.card-title iconify-icon,.section-head iconify-icon{color:var(--primary);font-size:18px}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kpi-head{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:600}
+.kpi-chip{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-size:16px;color:var(--c);background:color-mix(in srgb,var(--c) 15%,transparent);border:1px solid color-mix(in srgb,var(--c) 25%,transparent)}
+.kpi-value{font-family:var(--mono);font-size:24px;font-weight:700;margin:12px 0 5px;letter-spacing:-.6px;font-variant-numeric:tabular-nums}
+.kpi-sub{font-size:11.5px;color:var(--muted)}
+.meter{height:6px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden;margin:6px 0 7px}
+.meter-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#2563EB,#38BDF8);transition:width .8s cubic-bezier(.2,.8,.2,1),background .3s}
 .meter-fill.warn{background:var(--warn)}.meter-fill.bad{background:var(--expense)}
-.health-label{font-size:12px;font-weight:700;color:var(--income)}
+.health-label{font-size:11.5px;font-weight:600;color:var(--accent-text)}
 .health-label.warn{color:var(--warn)}.health-label.bad{color:var(--expense)}
-.workspace{display:grid;grid-template-columns:35fr 65fr;gap:22px;align-items:start}
-.toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:13px;background:var(--field);border:1px solid var(--border);margin-bottom:18px}
-.type-btn{border:0;background:none;border-radius:9px;padding:11px;font-weight:700;font-size:14px;cursor:pointer;color:var(--muted);transition:all .2s}
-.type-btn[data-type="income"].active{background:color-mix(in srgb,var(--income) 17%,transparent);color:var(--income)}
-.type-btn[data-type="expense"].active{background:color-mix(in srgb,var(--expense) 17%,transparent);color:var(--expense)}
-.field{display:grid;gap:7px;margin-bottom:16px}
-.field label{font-size:12px;font-weight:600;color:var(--muted)}
-.input{width:100%;height:46px;border-radius:12px;border:1px solid var(--border);background:var(--field);padding:0 14px;outline:0;font-size:14px;transition:border-color .2s,box-shadow .2s}
-.input:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--glow)}
+
+/* WORKSPACE */
+.workspace{display:grid;grid-template-columns:34fr 66fr;gap:20px;align-items:start}
+.toggle{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;border-radius:10px;background:var(--field);border:1px solid var(--border);margin-bottom:16px}
+.type-btn{border:0;background:none;border-radius:7px;padding:9px;font-weight:600;font-size:13px;cursor:pointer;color:var(--muted);transition:all .2s}
+.type-btn[data-type="income"].active{background:color-mix(in srgb,var(--income) 18%,transparent);color:var(--income)}
+.type-btn[data-type="expense"].active{background:color-mix(in srgb,var(--expense) 18%,transparent);color:var(--expense)}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label{font-size:11.5px;font-weight:600;color:var(--muted)}
+.input{width:100%;height:42px;border-radius:10px;border:1px solid var(--border);background:var(--field);padding:0 12px;outline:0;font-size:13.5px;transition:border-color .2s,box-shadow .2s}
+.input:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-glow)}
 select.input option{background:var(--card-solid);color:var(--text)}
 .amount-wrap{position:relative}
-.amount-wrap span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--gold);font-family:var(--mono);font-weight:600}
-.amount-wrap .input{padding-left:34px;font-family:var(--mono);font-size:18px;font-weight:600}
-.history-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.pills{display:flex;gap:6px;margin-right:auto}
-.pill{border:1px solid var(--border);background:var(--field);border-radius:999px;padding:8px 16px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;transition:all .2s}
-.pill:hover{color:var(--text);border-color:var(--border-strong)}
-.pill.active{background:linear-gradient(135deg,#F0D77A,#D4AF37);border-color:transparent;color:#1A1405}
-.history-tools .input{height:40px;width:auto;min-width:170px}
-.search{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--border);border-radius:12px;padding:0 14px;height:40px;min-width:190px;transition:border-color .2s,box-shadow .2s}
-.search:focus-within{border-color:var(--gold);box-shadow:0 0 0 3px var(--glow)}
-.search input{flex:1;background:none;border:0;outline:0;font-size:14px;min-width:0}
+.amount-wrap span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--primary);font-family:var(--mono);font-weight:700}
+.amount-wrap .input{padding-left:30px;font-family:var(--mono);font-size:16px;font-weight:600}
+
+/* FILTER PILLS WITH SLIDEPILL */
+.history-tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.pills{position:relative;display:flex;gap:4px;margin-right:auto;padding:3px;border-radius:10px;background:var(--field);border:1px solid var(--border)}
+.pills-slider{
+  position:absolute;inset:0;border-radius:7px;
+  background:linear-gradient(135deg,#3B82F6,#2563EB);
+  box-shadow:0 2px 12px var(--primary-glow);
+  pointer-events:none;z-index:0;
+}
+.pill{position:relative;z-index:1;border:0;background:transparent;border-radius:7px;padding:6px 14px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer;transition:color .2s}
+.pill:hover{color:var(--text)}
+.pill.active{color:#fff}
+.history-tools .input{height:38px;width:auto;min-width:165px}
+.search{display:flex;align-items:center;gap:8px;background:var(--field);border:1px solid var(--border);border-radius:10px;padding:0 12px;height:38px;min-width:185px;transition:border-color .2s,box-shadow .2s}
+.search:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-glow)}
+.search input{flex:1;background:none;border:0;outline:0;font-size:13px;min-width:0}
 .search iconify-icon{color:var(--muted)}
-.count{font-size:12px;color:var(--muted);margin-bottom:12px}
-.tx-list{list-style:none;display:grid;gap:8px;max-height:560px;overflow-y:auto;padding-right:4px}
-.tx{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:14px;padding:12px 14px;border-radius:14px;border:1px solid transparent;background:var(--field);transition:background-color .2s,border-color .2s}
-.tx:hover{background:var(--hover);border-color:var(--border)}
-.tx-intro{animation:enter .55s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*55ms)}
-.tx-new{animation:slideNew .7s cubic-bezier(.2,.9,.2,1) backwards,flash 1.8s ease-out backwards}
-.tx-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:20px;padding:0}
-.tx-main strong{display:block;font-size:14px;font-weight:600;margin-bottom:5px;overflow-wrap:anywhere}
-.tx-meta{display:flex;gap:10px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
-.badge{display:inline-flex;align-items:center;font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
-.tx-amount{font-family:var(--mono);font-weight:600;font-size:15px;white-space:nowrap}
+.count{font-size:11.5px;color:var(--muted);margin-bottom:10px}
+
+/* TRANSACTIONS */
+.tx-list{list-style:none;display:grid;gap:7px;max-height:540px;overflow-y:auto;padding-right:4px}
+.tx{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:12px;padding:11px 13px;border-radius:11px;border:1px solid transparent;background:rgba(255,255,255,.022);transition:background-color .2s,border-color .2s}
+.tx:hover{background:var(--hover);border-color:rgba(59,130,246,.22)}
+.tx-intro{animation:enter .5s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*45ms)}
+.tx-new{animation:slideNew .65s cubic-bezier(.2,.9,.2,1) backwards,flash 1.6s ease-out backwards}
+.tx-icon{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:18px;padding:0}
+.tx-main strong{display:block;font-size:13.5px;font-weight:600;margin-bottom:4px;overflow-wrap:anywhere}
+.tx-meta{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--muted);flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:6px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.tx-amount{font-family:var(--mono);font-weight:600;font-size:14px;white-space:nowrap}
 .tx-amount.income{color:var(--income)}.tx-amount.expense{color:var(--expense)}
-.icon-btn{width:34px;height:34px;border-radius:10px;border:0;background:none;color:var(--muted);cursor:pointer;font-size:17px;transition:all .2s;opacity:.55}
+.icon-btn{width:32px;height:32px;border-radius:8px;border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;transition:all .2s;opacity:.55}
 .tx:hover .icon-btn,.icon-btn:focus-visible{opacity:1}
 .icon-btn:hover{background:color-mix(in srgb,var(--expense) 15%,transparent);color:var(--expense)}
-.empty{text-align:center;padding:48px 10px;color:var(--muted);font-size:14px}
-.empty iconify-icon{font-size:38px;display:block;margin:0 auto 10px;opacity:.6}
+.empty{text-align:center;padding:44px 10px;color:var(--muted);font-size:13.5px}
+.empty iconify-icon{font-size:36px;display:block;margin:0 auto 10px;opacity:.6}
+
+/* ANALYTICS & MODULE SLOT */
 .section-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
-.section-head h2{display:flex;align-items:center;gap:10px;font-family:'Fraunces',Georgia,serif;font-size:22px;font-weight:600}
-.section-head p{font-size:13px;color:var(--muted)}
-.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.section-head h2{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:700;letter-spacing:-.2px}
+.section-head p{font-size:12.5px;color:var(--muted)}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .chart-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-.chart-head h3{font-size:15px;font-weight:700}
-.chart-head span{font-size:12px;color:var(--muted)}
-.chart-box{position:relative;height:330px}
-.chart-box canvas{transition:opacity .4s}
+.chart-head h3{font-size:14px;font-weight:700}
+.chart-head span{font-size:11.5px;color:var(--muted)}
+.chart-box{position:relative;height:320px}
 .chart-empty{position:absolute;inset:0;display:grid;place-content:center;gap:8px;text-align:center;color:var(--muted);font-size:13px;padding:20px}
 .chart-empty[hidden]{display:none}
-.chart-empty iconify-icon{font-size:34px;color:var(--gold);margin:0 auto;opacity:.8}
-.module-slot{border:1px dashed var(--border-strong);border-radius:var(--radius);padding:30px;text-align:center;background:var(--field);color:var(--muted)}
-.module-slot iconify-icon{font-size:30px;color:var(--gold);margin-bottom:8px}
-.module-slot h3{color:var(--text);font-size:16px;margin-bottom:6px}
-.module-slot p{font-size:13px}
+.chart-empty iconify-icon{font-size:32px;color:var(--primary);margin:0 auto;opacity:.85}
+.module-slot{border:1px dashed var(--border-strong);border-radius:var(--radius);padding:28px;text-align:center;background:var(--card);color:var(--muted)}
+.module-slot iconify-icon{font-size:28px;color:var(--primary);margin-bottom:8px}
+.module-slot h3{color:var(--text);font-size:15px;margin-bottom:6px}
+.module-slot p{font-size:12.5px}
+
 #toast-stack{position:fixed;right:20px;bottom:20px;display:grid;gap:10px;z-index:50}
-.toast{display:flex;align-items:center;gap:10px;padding:13px 18px;border-radius:13px;background:var(--card-solid);border:1px solid var(--border);border-left:3px solid var(--c,var(--gold));box-shadow:var(--shadow);font-size:13px;font-weight:600;animation:slide .3s ease both}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:11px;background:var(--card-solid);border:1px solid var(--border);border-left:3px solid var(--c,var(--primary));box-shadow:var(--shadow);font-size:12.5px;font-weight:600;animation:slide .3s ease both}
 .toast.out{animation:fade .3s ease both}
-.toast iconify-icon{color:var(--c,var(--gold));font-size:18px}
-@keyframes enter{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
-@keyframes slideNew{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
-@keyframes flash{from{background:color-mix(in srgb,var(--gold) 26%,transparent)}to{background:var(--field)}}
-@keyframes slide{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
-@keyframes fade{to{opacity:0;transform:translateX(30px)}}
-@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+.toast iconify-icon{color:var(--c,var(--primary));font-size:17px}
+
+@keyframes enter{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes slideNew{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@keyframes flash{from{background:rgba(59,130,246,.22)}to{background:rgba(255,255,255,.022)}}
+@keyframes slide{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes fade{to{opacity:0;transform:translateX(24px)}}
+
+@media(max-width:1180px){
+  .app-shell{grid-template-columns:58px 1fr}
+  .sub-sidebar{display:none}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+}
 @media(max-width:960px){.workspace,.charts-grid{grid-template-columns:1fr}}
-@media(max-width:720px){.btn-label{display:none}.btn{padding:0 13px}}
-@media(max-width:640px){.kpi-grid{grid-template-columns:1fr}.topbar-inner,.container{padding-left:14px;padding-right:14px}.tx{grid-template-columns:auto 1fr auto}.tx .icon-btn{grid-column:3;grid-row:1}.tx-amount{grid-column:2/4}.pills{width:100%}.history-tools .input,.search{flex:1 1 100%}.chart-box{height:290px}}
+@media(max-width:720px){
+  .app-shell{grid-template-columns:1fr}
+  .icon-rail{display:none}
+  .btn-label{display:none}
+  .btn{padding:0 11px}
+}
+@media(max-width:640px){
+  .kpi-grid{grid-template-columns:1fr}
+  .topbar-inner,.container{padding-left:14px;padding-right:14px}
+  .tx{grid-template-columns:auto 1fr auto}
+  .tx .icon-btn{grid-column:3;grid-row:1}
+  .tx-amount{grid-column:2/4}
+  .pills{width:100%}
+  .history-tools .input,.search{flex:1 1 100%}
+  .chart-box{height:280px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <span class="brand-logo"><iconify-icon icon="lucide:vault"></iconify-icon></span>
-      <span class="brand-name">VaultFlow</span>
-      <span class="badge-pro">Pro Finans Paneli</span>
+<div class="app-shell">
+  <!-- 1. EN SOL İKON ÇUBUĞU (ICON RAIL) -->
+  <aside class="icon-rail" aria-label="Ana Navigasyon">
+    <div class="rail-logo"><iconify-icon icon="lucide:vault"></iconify-icon></div>
+    <nav class="rail-nav" id="rail-nav">
+      <div class="rail-pill" id="rail-pill"></div>
+      <a href="#overview-section" class="rail-btn active" data-nav="overview" title="Genel Bakış"><iconify-icon icon="lucide:layout-grid"></iconify-icon></a>
+      <a href="#workspace-section" class="rail-btn" data-nav="transactions" title="İşlemler ve Kayıt"><iconify-icon icon="lucide:arrow-left-right"></iconify-icon></a>
+      <a href="#analytics-module" class="rail-btn" data-nav="analytics" title="Canlı Analitik"><iconify-icon icon="lucide:bar-chart-2"></iconify-icon></a>
+      <a href="#simulator-module" class="rail-btn" data-nav="simulator" title="Senaryo Simülatörü"><iconify-icon icon="lucide:sliders-horizontal"></iconify-icon></a>
+    </nav>
+    <div class="rail-spacer"></div>
+    <button class="rail-btn" type="button" onclick="document.getElementById('theme-toggle-btn').click()" title="Tema Değiştir">
+      <iconify-icon icon="lucide:contrast"></iconify-icon>
+    </button>
+  </aside>
+
+  <!-- 2. İKİNCİL ANALİZ PANELİ (SAVED FLOWS & LIVE RATIO) -->
+  <aside class="sub-sidebar" aria-label="Kayıtlı Akışlar">
+    <div class="sub-header">
+      <span class="sub-title">Kayıtlı Akışlar</span>
+      <span class="sub-badge">CANLI</span>
     </div>
-    <button class="btn" id="theme-toggle-btn" type="button" title="Tema Değiştir" aria-label="Tema Değiştir">
-      <iconify-icon class="icon-sun" icon="lucide:sun"></iconify-icon><iconify-icon class="icon-moon" icon="lucide:moon"></iconify-icon>
-      <span class="btn-label">Tema Değiştir</span>
-    </button>
-    <button class="btn" id="reset-data-btn" type="button" title="Örnek Verileri Sıfırla" aria-label="Örnek Verileri Sıfırla">
-      <iconify-icon icon="lucide:rotate-ccw"></iconify-icon><span class="btn-label">Örnek Verileri Sıfırla</span>
-    </button>
-    <button class="btn" id="export-csv-btn" type="button" title="Excel/CSV İndir">
-      <iconify-icon icon="lucide:download"></iconify-icon><span class="btn-label">Excel/CSV İndir</span>
-    </button>
-  </div>
-</header>
+    <div class="flow-list" id="flow-list">
+      <div class="flow-pill" id="flow-pill"></div>
+      <button type="button" class="flow-item active" data-flow="all">
+        <div class="flow-top"><span class="flow-name">Nakit Dönüşüm Hunisi</span><span class="flow-pct" id="side-savings-pct">%0.0</span></div>
+        <div class="flow-sub">Gelirden tasarrufa geçiş oranı</div>
+        <div class="sparkbar"><i id="side-savings-bar" style="width:45%"></i></div>
+      </button>
+      <button type="button" class="flow-item" data-flow="income">
+        <div class="flow-top"><span class="flow-name">Gelir Akış Hacmi</span><span class="flow-pct" style="color:var(--income)">+100%</span></div>
+        <div class="flow-sub">Aylık düzenli & ek gelirler</div>
+        <div class="sparkbar"><i style="width:78%;background:linear-gradient(90deg,#059669,#34D399)"></i></div>
+      </button>
+      <button type="button" class="flow-item" data-flow="expense">
+        <div class="flow-top"><span class="flow-name">Gider Yoğunluğu</span><span class="flow-pct" style="color:var(--expense)" id="side-expense-pct">Aktif</span></div>
+        <div class="flow-sub">Kategori bazlı harcama yükü</div>
+        <div class="sparkbar"><i id="side-expense-bar" style="width:52%;background:linear-gradient(90deg,#E11D48,#FB7185)"></i></div>
+      </button>
+      <button type="button" class="flow-item" data-flow="sim">
+        <div class="flow-top"><span class="flow-name">Hedef Simülasyonu</span><span class="flow-pct">PRO</span></div>
+        <div class="flow-sub">12 aylık projeksiyon modeli</div>
+        <div class="sparkbar"><i style="width:64%"></i></div>
+      </button>
+    </div>
 
-<main class="container">
-  <section class="kpi-grid" aria-label="Genel Bakış">
-    <article class="card kpi reveal" style="--c:#D4AF37;--d:1">
-      <div class="kpi-head"><span>Toplam Net Bakiye</span><span class="kpi-chip"><iconify-icon icon="lucide:wallet"></iconify-icon></span></div>
-      <div class="kpi-value" id="kpi-balance">₺0,00</div>
-      <div class="kpi-sub">Tüm zamanların net toplamı</div>
-    </article>
-    <article class="card kpi reveal" style="--c:#10B981;--d:2">
-      <div class="kpi-head"><span>Bu Ayki Gelir</span><span class="kpi-chip"><iconify-icon icon="lucide:trending-up"></iconify-icon></span></div>
-      <div class="kpi-value" id="kpi-income">₺0,00</div>
-      <div class="kpi-sub">Cari ay toplam gelir</div>
-    </article>
-    <article class="card kpi reveal" style="--c:#F43F5E;--d:3">
-      <div class="kpi-head"><span>Bu Ayki Gider</span><span class="kpi-chip"><iconify-icon icon="lucide:trending-down"></iconify-icon></span></div>
-      <div class="kpi-value" id="kpi-expense">₺0,00</div>
-      <div class="kpi-sub">Cari ay toplam gider</div>
-    </article>
-    <article class="card kpi reveal" style="--c:#2DD4BF;--d:4">
-      <div class="kpi-head"><span>Aylık Tasarruf Oranı</span><span class="kpi-chip"><iconify-icon icon="lucide:piggy-bank"></iconify-icon></span></div>
-      <div class="kpi-value" id="kpi-savings-rate">%0,0</div>
-      <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="savings-meter"><div class="meter-fill" id="savings-bar"></div></div>
-      <div class="health-label" id="savings-health">—</div>
-    </article>
-  </section>
+    <div class="sidebar-box">
+      <strong>Akıllı Nakit Analizi</strong>
+      <p>Sol panelden filtre seçerek işlem geçmişini ve nakit akış oranlarını anında daraltabilirsiniz.</p>
+    </div>
+  </aside>
 
-  <section class="workspace">
-    <aside class="card reveal" style="--d:5" id="transaction-form-card">
-      <h2 class="card-title"><iconify-icon icon="lucide:plus-circle"></iconify-icon>Yeni İşlem Ekle</h2>
-      <form id="transaction-form" novalidate>
-        <div class="toggle" role="group" aria-label="İşlem türü">
-          <button type="button" class="type-btn" data-type="income">Gelir</button>
-          <button type="button" class="type-btn active" data-type="expense">Gider</button>
+  <!-- 3. ANA SAHNE (MAIN STAGE) -->
+  <div class="main-stage">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-name">VaultFlow</span>
+          <span class="crumb"><iconify-icon icon="lucide:chevron-right"></iconify-icon> Finansal Analitik</span>
+          <span class="badge-pro">v2.4 Pro</span>
         </div>
-        <div class="field">
-          <label for="tx-amount">Tutar</label>
-          <div class="amount-wrap"><span>₺</span><input class="input" id="tx-amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0,00" required></div>
-        </div>
-        <div class="field">
-          <label for="tx-description">Açıklama</label>
-          <input class="input" id="tx-description" type="text" maxlength="80" placeholder="Örn. Haftalık market alışverişi" required>
-        </div>
-        <div class="field">
-          <label for="tx-category">Kategori</label>
-          <select class="input" id="tx-category"></select>
-        </div>
-        <div class="field">
-          <label for="tx-date">Tarih</label>
-          <input class="input" id="tx-date" type="date" required>
-        </div>
-        <button class="btn btn-primary" type="submit"><iconify-icon icon="lucide:check"></iconify-icon>İşlemi Kaydet</button>
-      </form>
-    </aside>
-
-    <div class="card reveal" style="--d:6" id="history-card">
-      <h2 class="card-title"><iconify-icon icon="lucide:history"></iconify-icon>İşlem Geçmişi</h2>
-      <div class="history-tools">
-        <div class="pills" id="filter-pills">
-          <button type="button" class="pill active" data-filter="all">Tümü</button>
-          <button type="button" class="pill" data-filter="income">Gelirler</button>
-          <button type="button" class="pill" data-filter="expense">Giderler</button>
-        </div>
-        <select class="input" id="category-filter" aria-label="Kategori filtresi"></select>
-        <label class="search"><iconify-icon icon="lucide:search"></iconify-icon><input type="search" id="history-search" class="js-search" placeholder="Anlık ara…" autocomplete="off" aria-label="İşlemlerde ara"></label>
+        <button class="btn" id="theme-toggle-btn" type="button" title="Tema Değiştir" aria-label="Tema Değiştir">
+          <iconify-icon class="icon-sun" icon="lucide:sun"></iconify-icon><iconify-icon class="icon-moon" icon="lucide:moon"></iconify-icon>
+          <span class="btn-label">Tema</span>
+        </button>
+        <button class="btn" id="reset-data-btn" type="button" title="Örnek Verileri Sıfırla">
+          <iconify-icon icon="lucide:rotate-ccw"></iconify-icon><span class="btn-label">Sıfırla</span>
+        </button>
+        <button class="btn" id="export-csv-btn" type="button" title="Excel/CSV İndir">
+          <iconify-icon icon="lucide:download"></iconify-icon><span class="btn-label">CSV Dışa Aktar</span>
+        </button>
       </div>
-      <div class="count" id="result-count"></div>
-      <ul class="tx-list" id="transaction-list"></ul>
-    </div>
-  </section>
+    </header>
 
-  <section id="analytics-module" aria-label="Canlı Analitik">
-    <div class="section-head reveal" style="--d:7">
-      <h2><iconify-icon icon="lucide:chart-no-axes-combined"></iconify-icon>Canlı Analitik</h2>
-      <p>Grafikler işlemlerinizle birlikte anında güncellenir.</p>
-    </div>
-    <div class="charts-grid">
-      <article class="card reveal" style="--d:8">
-        <div class="chart-head"><h3>Kategori Bazlı Harcama Dağılımı</h3><span>Tüm kayıtlı giderler</span></div>
-        <div class="chart-box">
-          <canvas id="category-chart" role="img" aria-label="Kategori bazlı harcama dağılımı halka grafiği"></canvas>
-          <div class="chart-empty" id="category-empty" hidden><iconify-icon icon="lucide:pie-chart"></iconify-icon><span>Henüz gider kaydı yok. İlk giderinizi ekleyin.</span></div>
+    <main class="container">
+      <div class="page-hero" id="overview-section">
+        <div>
+          <h1>Nakit Akışı & Bütçe Analitiği</h1>
+          <p>Gelir, gider ve tasarruf dönüşüm oranlarınızın gerçek zamanlı görünümü.</p>
         </div>
-      </article>
-      <article class="card reveal" style="--d:9">
-        <div class="chart-head"><h3>Gelir vs. Gider Nakit Akışı</h3><span>Son 6 ay</span></div>
-        <div class="chart-box">
-          <canvas id="cashflow-chart" role="img" aria-label="Aylık gelir ve gider nakit akışı grafiği"></canvas>
-          <div class="chart-empty" id="cashflow-empty" hidden><iconify-icon icon="lucide:bar-chart-3"></iconify-icon><span>Son 6 ayda işlem bulunamadı.</span></div>
-        </div>
-      </article>
-    </div>
-  </section>
+      </div>
 
-  <section id="simulator-module" class="module-slot reveal" style="--d:10">
-    <iconify-icon icon="lucide:sliders-horizontal"></iconify-icon>
-    <h3>Senaryo Simülatörü</h3>
-    <p>Aşama 3: Bütçe ve tasarruf hedefi simülasyonları çok yakında burada olacak.</p>
-  </section>
-</main>
+      <section class="kpi-grid" aria-label="Genel Bakış">
+        <article class="card kpi reveal" style="--c:#3B82F6;--d:1">
+          <div class="kpi-head"><span>Toplam Net Bakiye</span><span class="kpi-chip"><iconify-icon icon="lucide:wallet"></iconify-icon></span></div>
+          <div class="kpi-value" id="kpi-balance">₺0,00</div>
+          <div class="kpi-sub">Tüm zamanların net toplamı</div>
+        </article>
+        <article class="card kpi reveal" style="--c:#10B981;--d:2">
+          <div class="kpi-head"><span>Bu Ayki Gelir</span><span class="kpi-chip"><iconify-icon icon="lucide:trending-up"></iconify-icon></span></div>
+          <div class="kpi-value" id="kpi-income">₺0,00</div>
+          <div class="kpi-sub">Cari ay toplam gelir</div>
+        </article>
+        <article class="card kpi reveal" style="--c:#F43F5E;--d:3">
+          <div class="kpi-head"><span>Bu Ayki Gider</span><span class="kpi-chip"><iconify-icon icon="lucide:trending-down"></iconify-icon></span></div>
+          <div class="kpi-value" id="kpi-expense">₺0,00</div>
+          <div class="kpi-sub">Cari ay toplam gider</div>
+        </article>
+        <article class="card kpi reveal" style="--c:#38BDF8;--d:4">
+          <div class="kpi-head"><span>Aylık Tasarruf Oranı</span><span class="kpi-chip"><iconify-icon icon="lucide:piggy-bank"></iconify-icon></span></div>
+          <div class="kpi-value" id="kpi-savings-rate">%0,0</div>
+          <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="savings-meter"><div class="meter-fill" id="savings-bar"></div></div>
+          <div class="health-label" id="savings-health">—</div>
+        </article>
+      </section>
+
+      <section class="workspace" id="workspace-section">
+        <aside class="card reveal" style="--d:5" id="transaction-form-card">
+          <h2 class="card-title"><iconify-icon icon="lucide:plus-circle"></iconify-icon>Yeni İşlem Ekle</h2>
+          <form id="transaction-form" novalidate>
+            <div class="toggle" role="group" aria-label="İşlem türü">
+              <button type="button" class="type-btn" data-type="income">Gelir</button>
+              <button type="button" class="type-btn active" data-type="expense">Gider</button>
+            </div>
+            <div class="field">
+              <label for="tx-amount">Tutar</label>
+              <div class="amount-wrap"><span>₺</span><input class="input" id="tx-amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0,00" required></div>
+            </div>
+            <div class="field">
+              <label for="tx-description">Açıklama</label>
+              <input class="input" id="tx-description" type="text" maxlength="80" placeholder="Örn. Haftalık market alışverişi" required>
+            </div>
+            <div class="field">
+              <label for="tx-category">Kategori</label>
+              <select class="input" id="tx-category"></select>
+            </div>
+            <div class="field">
+              <label for="tx-date">Tarih</label>
+              <input class="input" id="tx-date" type="date" required>
+            </div>
+            <button class="btn btn-primary" type="submit"><iconify-icon icon="lucide:check"></iconify-icon>İşlemi Kaydet</button>
+          </form>
+        </aside>
+
+        <div class="card reveal" style="--d:6" id="history-card">
+          <h2 class="card-title"><iconify-icon icon="lucide:history"></iconify-icon>İşlem Geçmişi</h2>
+          <div class="history-tools">
+            <div class="pills" id="filter-pills">
+              <div class="pills-slider" id="pills-slider"></div>
+              <button type="button" class="pill active" data-filter="all">Tümü</button>
+              <button type="button" class="pill" data-filter="income">Gelirler</button>
+              <button type="button" class="pill" data-filter="expense">Giderler</button>
+            </div>
+            <select class="input" id="category-filter" aria-label="Kategori filtresi"></select>
+            <label class="search"><iconify-icon icon="lucide:search"></iconify-icon><input type="search" id="history-search" class="js-search" placeholder="Anlık ara…" autocomplete="off" aria-label="İşlemlerde ara"></label>
+          </div>
+          <div class="count" id="result-count"></div>
+          <ul class="tx-list" id="transaction-list"></ul>
+        </div>
+      </section>
+
+      <section id="analytics-module" aria-label="Canlı Analitik">
+        <div class="section-head reveal" style="--d:7">
+          <h2><iconify-icon icon="lucide:chart-no-axes-combined"></iconify-icon>Canlı Analitik</h2>
+          <p>Grafikler işlemlerinizle birlikte anında güncellenir.</p>
+        </div>
+        <div class="charts-grid">
+          <article class="card reveal" style="--d:8">
+            <div class="chart-head"><h3>Kategori Bazlı Harcama Dağılımı</h3><span>Tüm kayıtlı giderler</span></div>
+            <div class="chart-box">
+              <canvas id="category-chart" role="img" aria-label="Kategori bazlı harcama dağılımı halka grafiği"></canvas>
+              <div class="chart-empty" id="category-empty" hidden><iconify-icon icon="lucide:pie-chart"></iconify-icon><span>Henüz gider kaydı yok. İlk giderinizi ekleyin.</span></div>
+            </div>
+          </article>
+          <article class="card reveal" style="--d:9">
+            <div class="chart-head"><h3>Gelir vs. Gider Nakit Akışı</h3><span>Son 6 ay</span></div>
+            <div class="chart-box">
+              <canvas id="cashflow-chart" role="img" aria-label="Aylık gelir ve gider nakit akışı grafiği"></canvas>
+              <div class="chart-empty" id="cashflow-empty" hidden><iconify-icon icon="lucide:bar-chart-3"></iconify-icon><span>Son 6 ayda işlem bulunamadı.</span></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="simulator-module" class="module-slot reveal" style="--d:10">
+        <iconify-icon icon="lucide:sliders-horizontal"></iconify-icon>
+        <h3>Senaryo Simülatörü</h3>
+        <p>Aşama 3: Bütçe ve tasarruf hedefi simülasyonları çok yakında burada olacak.</p>
+      </section>
+    </main>
+  </div>
+</div>
 
 <div id="toast-stack" aria-live="polite"></div>
+
+<!-- ELASTIC CLIP-PATH SLIDEPILL ENGINE (ZERO-DEPENDENCY) -->
+<script>
+(function(){
+  function slidePill(pill, target){
+    if(!pill || !target || !pill.parentElement) return;
+    const box = pill.parentElement;
+    const W = box.offsetWidth, H = box.offsetHeight;
+    if(!W || !H) return;
+    const to = {
+      l: target.offsetLeft,
+      t: target.offsetTop,
+      r: W - (target.offsetLeft + target.offsetWidth),
+      b: H - (target.offsetTop + target.offsetHeight)
+    };
+    const prev = pill._edges || to;
+    const fwdY = to.t > prev.t, fwdX = to.l > prev.l;
+    const lead = {
+      t: fwdY ? prev.t : to.t,
+      b: fwdY ? to.b : prev.b,
+      l: fwdX ? prev.l : to.l,
+      r: fwdX ? to.r : prev.r
+    };
+    pill._edges = to;
+    const insetStr = e => `inset(${e.t}px ${e.r}px ${e.b}px ${e.l}px round 10px)`;
+    if(pill._anim) pill._anim.cancel();
+    pill._anim = pill.animate([
+      { clipPath: insetStr(prev) },
+      { clipPath: insetStr(lead), offset: 0.42 },
+      { clipPath: insetStr(to) }
+    ], { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' });
+  }
+
+  function bindPillGroup(containerSel, pillSel, itemSel, onSelect){
+    const box = document.querySelector(containerSel);
+    const pill = document.querySelector(pillSel);
+    if(!box || !pill) return;
+    const items = [...box.querySelectorAll(itemSel)];
+    const active = box.querySelector(itemSel + '.active') || items[0];
+    if(active) requestAnimationFrame(() => slidePill(pill, active));
+    items.forEach(el => {
+      el.addEventListener('click', () => {
+        items.forEach(i => i.classList.remove('active'));
+        el.classList.add('active');
+        slidePill(pill, el);
+        if(onSelect) onSelect(el);
+      });
+    });
+    window.addEventListener('resize', () => {
+      const cur = box.querySelector(itemSel + '.active');
+      if(cur) slidePill(pill, cur);
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    bindPillGroup('#rail-nav', '#rail-pill', '.rail-btn');
+    bindPillGroup('#filter-pills', '#pills-slider', '.pill');
+    bindPillGroup('#flow-list', '#flow-pill', '.flow-item', el => {
+      const flow = el.dataset.flow;
+      if(flow === 'sim'){
+        document.getElementById('simulator-module')?.scrollIntoView({behavior:'smooth'});
+        return;
+      }
+      const filterBtn = document.querySelector(`#filter-pills .pill[data-filter="${flow}"]`);
+      if(filterBtn) filterBtn.click();
+    });
+
+    // Sync KPI savings text to left sidebar live card
+    const kpiRate = document.getElementById('kpi-savings-rate');
+    const sidePct = document.getElementById('side-savings-pct');
+    const sideBar = document.getElementById('side-savings-bar');
+    if(kpiRate && sidePct){
+      const sync = () => {
+        sidePct.textContent = kpiRate.textContent;
+        const val = parseFloat(kpiRate.textContent.replace('%','').replace(',','.')) || 0;
+        if(sideBar) sideBar.style.width = Math.min(100, Math.max(8, val)) + '%';
+      };
+      new MutationObserver(sync).observe(kpiRate, {childList:true, characterData:true, subtree:true});
+    }
+  });
+})();
+</script>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script src="app.js"></script>
