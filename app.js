@@ -8,6 +8,10 @@ const STORAGE_KEY = 'vaultflow_data_v1';
 const RECURRING_KEY = 'vaultflow_recurring_v1';
 const ACCOUNTS_KEY = 'vaultflow_accounts_v1';
 const NOTIFICATIONS_READ_KEY = 'vaultflow_notifications_read_v1';
+const AUTH_USERS_KEY = 'vaultflow_users';
+const AUTH_SESSION_KEY = 'vaultflow_session';
+const AUTH_INITIALIZED_KEY = 'vaultflow_auth_initialized';
+const DEMO_EMAIL = 'umut@vaultflow.local';
 const DEFAULT_CATEGORY = 'Diğer';
 
 /** Category registry: display name -> icon + accent color */
@@ -58,6 +62,32 @@ const writeStoredJSON = (key, value) => {
     console.warn(`VaultFlow: ${key} could not be saved.`, error);
     return false;
   }
+};
+const bytesToHex = (bytes) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+const hexToBytes = (hex) => new Uint8Array(hex.match(/.{2}/g).map((byte) => parseInt(byte, 16)));
+const createPasswordSalt = () => {
+  const salt = new Uint8Array(16);
+  window.crypto.getRandomValues(salt);
+  return bytesToHex(salt);
+};
+const derivePasswordHash = async (password, saltHex) => {
+  if (!window.crypto?.subtle || !window.crypto?.getRandomValues) {
+    throw new Error('Şifre güvenliği için Web Crypto destekli güvenli bir bağlantı kullanın.');
+  }
+  const key = await window.crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(password),
+    'PBKDF2',
+    false,
+    ['deriveBits']
+  );
+  const bits = await window.crypto.subtle.deriveBits({
+    name: 'PBKDF2',
+    salt: hexToBytes(saltHex),
+    iterations: 120000,
+    hash: 'SHA-256'
+  }, key, 256);
+  return bytesToHex(new Uint8Array(bits));
 };
 const DEFAULT_ACCOUNTS = [
   { id: 'account-main', name: 'Ana Vadesiz', icon: 'lucide:wallet', color: '#0F3D36' },
@@ -195,6 +225,9 @@ class VaultFlowApp {
     this.selectedDate = toISODate(new Date());
     this.calendarDateFilter = false;
     this.savingsPeriod = 'monthly';
+    this.authUsers = [];
+    this.currentUser = null;
+    this.authReturnFocus = null;
     this.dom = {
       balance: document.getElementById('kpi-balance'),
       income: document.getElementById('kpi-income'),
@@ -218,6 +251,31 @@ class VaultFlowApp {
       themeToggle: document.getElementById('theme-toggle'),
       themeToggleIcon: document.getElementById('theme-toggle-icon'),
       themeToggleLabel: document.getElementById('theme-toggle-label'),
+      authBackdrop: document.getElementById('auth-backdrop'),
+      authModal: document.querySelector('.auth-modal'),
+      authClose: document.getElementById('auth-close'),
+      authCurrent: document.getElementById('auth-current'),
+      authCurrentName: document.getElementById('auth-current-name'),
+      authCurrentRole: document.getElementById('auth-current-role'),
+      authTabs: document.getElementById('auth-tabs'),
+      authLoginForm: document.getElementById('auth-login-form'),
+      authRegisterForm: document.getElementById('auth-register-form'),
+      authResetForm: document.getElementById('auth-reset-form'),
+      authLoginEmail: document.getElementById('auth-login-email'),
+      authLoginPassword: document.getElementById('auth-login-password'),
+      authRemember: document.getElementById('auth-remember'),
+      authRegisterName: document.getElementById('auth-register-name'),
+      authRegisterEmail: document.getElementById('auth-register-email'),
+      authRegisterPassword: document.getElementById('auth-register-password'),
+      authRegisterConfirm: document.getElementById('auth-register-confirm'),
+      authRegisterRole: document.getElementById('auth-register-role'),
+      authResetEmail: document.getElementById('auth-reset-email'),
+      authResetPassword: document.getElementById('auth-reset-password'),
+      authResetConfirm: document.getElementById('auth-reset-confirm'),
+      authDemoLogin: document.getElementById('auth-demo-login'),
+      authLogout: document.getElementById('auth-logout-btn'),
+      authOpenButtons: document.querySelectorAll('[data-auth-open]'),
+      profileLogout: document.getElementById('profile-logout-btn'),
       toasts: document.getElementById('toast-stack'),
       welcomeGreeting: document.getElementById('welcome-greeting'),
       welcomeSummary: document.getElementById('welcome-summary'),
@@ -244,6 +302,9 @@ class VaultFlowApp {
       profileSavingsScore: document.getElementById('profile-savings-score'),
       profileAutomationCount: document.getElementById('profile-automation-count'),
       profileAccountCount: document.getElementById('profile-account-count'),
+      profileName: document.getElementById('profile-name'),
+      profileRole: document.getElementById('profile-role'),
+      profileRoleBadge: document.getElementById('profile-role-badge'),
       profileGoalStatus: document.getElementById('profile-goal-status'),
       accountMembers: document.getElementById('account-members'),
       accountAddToggle: document.getElementById('account-add-toggle'),
@@ -271,6 +332,7 @@ class VaultFlowApp {
 
   init() {
     this.initTheme();
+    this.initAuth();
     this.populateCategories();
     this.populateRecurringCategories();
     if (this.dom.date) this.dom.date.value = toISODate(new Date());
@@ -296,8 +358,400 @@ class VaultFlowApp {
       if ([RECURRING_KEY, ACCOUNTS_KEY, 'vaultflow_goals', 'vaultflow_budgets', NOTIFICATIONS_READ_KEY].includes(event.key)) {
         this.refreshModuleStorage(event.key);
       }
+      if (event.key === AUTH_USERS_KEY) this.refreshAuthUsers();
+      if (event.key === AUTH_SESSION_KEY) this.handleAuthStorageEvent(event);
     });
     this.render();
+  }
+
+  initAuth() {
+    try {
+      const rawUsers = localStorage.getItem(AUTH_USERS_KEY);
+      const users = rawUsers === null ? [] : JSON.parse(rawUsers);
+      if (!Array.isArray(users)) throw new Error('Kullanıcı kayıtları geçersiz biçimde saklanmış.');
+      this.authUsers = users.filter((user) => user && typeof user === 'object'
+        && typeof user.id === 'string' && typeof user.email === 'string' && typeof user.name === 'string');
+
+      let demoUser = this.authUsers.find((user) => user.email.toLowerCase() === DEMO_EMAIL);
+      if (!demoUser) {
+        demoUser = {
+          id: 'vaultflow-demo-developer',
+          name: 'Umut',
+          email: DEMO_EMAIL,
+          role: 'developer',
+          isDemo: true,
+          createdAt: Date.now()
+        };
+        this.authUsers.push(demoUser);
+        if (!writeStoredJSON(AUTH_USERS_KEY, this.authUsers)) throw new Error('Demo kullanıcı kaydedilemedi.');
+      }
+
+      const initialized = localStorage.getItem(AUTH_INITIALIZED_KEY) === 'true';
+      const savedSession = this.readAuthSession();
+      this.currentUser = savedSession
+        ? this.authUsers.find((user) => user.id === savedSession.userId) || null
+        : null;
+
+      if (!this.currentUser && !initialized) {
+        this.currentUser = demoUser;
+        if (!this.saveAuthSession(demoUser, true)) throw new Error('Varsayılan oturum kaydedilemedi.');
+      }
+      localStorage.setItem(AUTH_INITIALIZED_KEY, 'true');
+      this.updateAuthUI();
+      if (!this.currentUser) this.openAuth('login');
+    } catch (error) {
+      console.warn('VaultFlow: local account initialization failed.', error);
+      this.currentUser = null;
+      this.updateAuthUI();
+      this.toast(error.message || 'Hesap bilgileri yüklenemedi.', 'error');
+      this.openAuth('login');
+    }
+  }
+
+  readAuthSession() {
+    for (const storage of [localStorage, sessionStorage]) {
+      try {
+        const raw = storage.getItem(AUTH_SESSION_KEY);
+        if (!raw) continue;
+        const session = JSON.parse(raw);
+        if (session && typeof session.userId === 'string') return session;
+      } catch (error) {
+        console.warn('VaultFlow: saved session could not be read.', error);
+      }
+    }
+    return null;
+  }
+
+  saveAuthSession(user, remember) {
+    try {
+      localStorage.removeItem(AUTH_SESSION_KEY);
+    } catch (error) {
+      console.warn('VaultFlow: previous session could not be cleared.', error);
+      return false;
+    }
+    try {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+    } catch (error) {
+      console.warn('VaultFlow: tab session could not be cleared.', error);
+      if (!remember) return false;
+    }
+    try {
+      (remember ? localStorage : sessionStorage).setItem(AUTH_SESSION_KEY, JSON.stringify({ userId: user.id }));
+      return true;
+    } catch (error) {
+      console.warn('VaultFlow: session could not be saved.', error);
+      return false;
+    }
+  }
+
+  authRoleLabel(user) {
+    return user?.role === 'developer' ? 'Developer · PRO' : 'Bireysel Kullanıcı';
+  }
+
+  authInitials(name) {
+    return String(name || '').trim().split(/\s+/).filter(Boolean).slice(0, 2)
+      .map((part) => Array.from(part)[0] || '').join('').toLocaleUpperCase('tr-TR') || '—';
+  }
+
+  updateAuthUI() {
+    const user = this.currentUser;
+    const name = user?.name || 'Giriş Yap';
+    const initials = this.authInitials(user?.name);
+    const roleLabel = user ? this.authRoleLabel(user) : 'Oturum açılmadı';
+    const badge = user?.role === 'developer' ? 'PRO' : 'BİREYSEL';
+    const setText = (id, value) => {
+      const element = document.getElementById(id);
+      if (element) element.textContent = value;
+    };
+
+    ['rail-avatar-initials', 'topbar-user-initials', 'profile-avatar-initials'].forEach((id) => setText(id, initials));
+    setText('topbar-user-name', name);
+    setText('topbar-user-role', roleLabel);
+    setText('topbar-user-badge', badge);
+    setText('rail-user-role', badge);
+    setText('profile-name', name);
+    setText('profile-role', `${roleLabel} · Finans Kokpiti`);
+    setText('profile-role-badge', badge);
+    setText('profile-plan-title', user?.role === 'developer' ? 'Pro Plan · Finansal Yetenekler' : 'Bireysel Plan');
+    setText('profile-plan-status', user?.role === 'developer' ? 'AKTİF' : 'TEMEL');
+    setText('auth-current-name', name);
+    setText('auth-current-role', roleLabel);
+
+    const topbarProfile = document.getElementById('topbar-profile');
+    const railAvatar = document.querySelector('.rail-avatar');
+    topbarProfile?.setAttribute('aria-label', user ? `${name} · ${roleLabel} hesap ve oturum bilgileri` : 'Giriş yap');
+    railAvatar?.setAttribute('aria-label', user ? `${name} · ${roleLabel} hesap ve oturum bilgileri` : 'Giriş yap');
+    if (this.dom.authCurrent) this.dom.authCurrent.hidden = !user;
+    if (this.dom.authClose) this.dom.authClose.hidden = !user;
+    if (this.dom.profileLogout) this.dom.profileLogout.disabled = !user;
+  }
+
+  setAuthMessage(id, message, success = false) {
+    const element = document.getElementById(id);
+    if (!element) return;
+    element.textContent = message;
+    element.classList.toggle('success', success);
+  }
+
+  clearAuthMessages() {
+    ['auth-login-message', 'auth-register-message', 'auth-reset-message'].forEach((id) => this.setAuthMessage(id, ''));
+  }
+
+  showAuthPanel(panel) {
+    const nextPanel = ['login', 'register', 'reset'].includes(panel) ? panel : 'login';
+    document.querySelectorAll('[data-auth-panel]').forEach((form) => {
+      form.hidden = form.dataset.authPanel !== nextPanel;
+    });
+    document.querySelectorAll('.auth-tab[data-auth-view]').forEach((tab) => {
+      const active = tab.dataset.authView === nextPanel;
+      tab.classList.toggle('active', active);
+      tab.setAttribute('aria-selected', String(active));
+    });
+    if (this.dom.authTabs) this.dom.authTabs.hidden = nextPanel === 'reset';
+    const title = document.getElementById('auth-title');
+    const subtitle = document.getElementById('auth-subtitle');
+    if (title) title.textContent = nextPanel === 'register' ? 'Yeni hesap oluştur'
+      : nextPanel === 'reset' ? 'Şifreni yenile' : 'Hesabına giriş yap';
+    if (subtitle) subtitle.textContent = nextPanel === 'register' ? 'VaultFlow çalışma alanını birkaç adımda oluştur.'
+      : nextPanel === 'reset' ? 'E-posta adresini ve yeni şifreni gir.'
+        : 'Finansal çalışma alanına güvenle devam et.';
+    this.clearAuthMessages();
+    const focusId = nextPanel === 'register' ? 'auth-register-name'
+      : nextPanel === 'reset' ? 'auth-reset-email' : 'auth-login-email';
+    requestAnimationFrame(() => document.getElementById(focusId)?.focus());
+  }
+
+  openAuth(panel = 'login') {
+    if (!this.dom.authBackdrop) return;
+    if (!this.dom.authBackdrop.classList.contains('open')) this.authReturnFocus = document.activeElement;
+    this.showAuthPanel(panel);
+    this.dom.authBackdrop.removeAttribute('inert');
+    this.dom.authBackdrop.classList.add('open');
+    this.dom.authBackdrop.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('auth-open');
+  }
+
+  closeAuth() {
+    if (!this.currentUser || !this.dom.authBackdrop) return;
+    this.dom.authBackdrop.classList.remove('open');
+    this.dom.authBackdrop.setAttribute('aria-hidden', 'true');
+    this.dom.authBackdrop.setAttribute('inert', '');
+    document.body.classList.remove('auth-open');
+    if (this.authReturnFocus?.isConnected) this.authReturnFocus.focus();
+  }
+
+  async completeAuth(user, remember) {
+    if (!this.saveAuthSession(user, remember)) {
+      this.setAuthMessage('auth-login-message', 'Oturum bu tarayıcıda saklanamadı.');
+      this.setAuthMessage('auth-register-message', 'Oturum bu tarayıcıda saklanamadı.');
+      return false;
+    }
+    this.currentUser = user;
+    this.updateAuthUI();
+    this.closeAuth();
+    this.toast(`Hoş geldin, ${user.name}.`, 'success');
+    return true;
+  }
+
+  async handleAuthLogin(event) {
+    event.preventDefault();
+    const email = this.dom.authLoginEmail?.value.trim().toLowerCase() || '';
+    const password = this.dom.authLoginPassword?.value || '';
+    const user = this.authUsers.find((entry) => entry.email.toLowerCase() === email);
+    if (!email || !password) {
+      this.setAuthMessage('auth-login-message', 'E-posta ve şifre alanlarını doldurun.');
+      return;
+    }
+    if (!user?.passwordHash || !user.passwordSalt) {
+      this.setAuthMessage('auth-login-message', 'Giriş bilgileri eşleşmedi. Demo hesabı için hızlı girişi kullanın.');
+      return;
+    }
+    const submit = this.dom.authLoginForm.querySelector('[type="submit"]');
+    if (submit) submit.disabled = true;
+    try {
+      const hash = await derivePasswordHash(password, user.passwordSalt);
+      if (hash !== user.passwordHash) {
+        this.setAuthMessage('auth-login-message', 'E-posta veya şifre hatalı.');
+        return;
+      }
+      await this.completeAuth(user, Boolean(this.dom.authRemember?.checked));
+    } catch (error) {
+      console.warn('VaultFlow: sign-in failed.', error);
+      this.setAuthMessage('auth-login-message', error.message || 'Giriş yapılamadı.');
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  }
+
+  async handleAuthRegister(event) {
+    event.preventDefault();
+    const name = this.dom.authRegisterName?.value.trim() || '';
+    const email = this.dom.authRegisterEmail?.value.trim().toLowerCase() || '';
+    const password = this.dom.authRegisterPassword?.value || '';
+    const confirm = this.dom.authRegisterConfirm?.value || '';
+    const role = this.dom.authRegisterRole?.value === 'developer' ? 'developer' : 'individual';
+    if (!name || !email || !password || !confirm) {
+      this.setAuthMessage('auth-register-message', 'Tüm alanları doldurun.');
+      return;
+    }
+    if (password.length < 8) {
+      this.setAuthMessage('auth-register-message', 'Şifre en az 8 karakter olmalı.');
+      return;
+    }
+    if (password !== confirm) {
+      this.setAuthMessage('auth-register-message', 'Şifreler eşleşmiyor.');
+      return;
+    }
+    if (this.authUsers.some((user) => user.email.toLowerCase() === email)) {
+      this.setAuthMessage('auth-register-message', 'Bu e-posta adresiyle zaten hesap var.');
+      return;
+    }
+
+    const submit = this.dom.authRegisterForm.querySelector('[type="submit"]');
+    if (submit) submit.disabled = true;
+    try {
+      const passwordSalt = createPasswordSalt();
+      const passwordHash = await derivePasswordHash(password, passwordSalt);
+      const user = {
+        id: generateId(),
+        name: name.slice(0, 70),
+        email,
+        role,
+        passwordSalt,
+        passwordHash,
+        createdAt: Date.now()
+      };
+      const nextUsers = [...this.authUsers, user];
+      if (!writeStoredJSON(AUTH_USERS_KEY, nextUsers)) {
+        this.setAuthMessage('auth-register-message', 'Kullanıcı kaydedilemedi; tarayıcı depolama alanını kontrol edin.');
+        return;
+      }
+      this.authUsers = nextUsers;
+      if (!await this.completeAuth(user, true)) return;
+      this.dom.authRegisterForm.reset();
+    } catch (error) {
+      console.warn('VaultFlow: registration failed.', error);
+      this.setAuthMessage('auth-register-message', error.message || 'Hesap oluşturulamadı.');
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  }
+
+  async handleAuthReset(event) {
+    event.preventDefault();
+    const email = this.dom.authResetEmail?.value.trim().toLowerCase() || '';
+    const password = this.dom.authResetPassword?.value || '';
+    const confirm = this.dom.authResetConfirm?.value || '';
+    if (!email || !password || !confirm) {
+      this.setAuthMessage('auth-reset-message', 'Tüm alanları doldurun.');
+      return;
+    }
+    if (password.length < 8) {
+      this.setAuthMessage('auth-reset-message', 'Yeni şifre en az 8 karakter olmalı.');
+      return;
+    }
+    if (password !== confirm) {
+      this.setAuthMessage('auth-reset-message', 'Yeni şifreler eşleşmiyor.');
+      return;
+    }
+    const userIndex = this.authUsers.findIndex((user) => user.email.toLowerCase() === email);
+    if (userIndex < 0) {
+      this.setAuthMessage('auth-reset-message', 'Bu e-posta adresiyle kayıtlı hesap bulunamadı.');
+      return;
+    }
+
+    const submit = this.dom.authResetForm.querySelector('[type="submit"]');
+    if (submit) submit.disabled = true;
+    try {
+      const passwordSalt = createPasswordSalt();
+      const passwordHash = await derivePasswordHash(password, passwordSalt);
+      const nextUsers = this.authUsers.map((user, index) => index === userIndex
+        ? { ...user, passwordSalt, passwordHash } : user);
+      if (!writeStoredJSON(AUTH_USERS_KEY, nextUsers)) {
+        this.setAuthMessage('auth-reset-message', 'Yeni şifre kaydedilemedi.');
+        return;
+      }
+      this.authUsers = nextUsers;
+      this.dom.authLoginEmail.value = email;
+      this.dom.authResetForm.reset();
+      this.showAuthPanel('login');
+      this.setAuthMessage('auth-login-message', 'Şifren yenilendi; şimdi giriş yapabilirsin.', true);
+    } catch (error) {
+      console.warn('VaultFlow: password reset failed.', error);
+      this.setAuthMessage('auth-reset-message', error.message || 'Şifre yenilenemedi.');
+    } finally {
+      if (submit) submit.disabled = false;
+    }
+  }
+
+  async quickDemoLogin() {
+    const user = this.authUsers.find((entry) => entry.email.toLowerCase() === DEMO_EMAIL);
+    if (!user) {
+      this.setAuthMessage('auth-login-message', 'Demo hesabı bulunamadı.');
+      return;
+    }
+    await this.completeAuth(user, true);
+  }
+
+  logout() {
+    let storageError = null;
+    try {
+      localStorage.removeItem(AUTH_SESSION_KEY);
+    } catch (error) {
+      storageError = error;
+    }
+    try {
+      sessionStorage.removeItem(AUTH_SESSION_KEY);
+    } catch (error) {
+      storageError ||= error;
+    }
+    this.currentUser = null;
+    this.updateAuthUI();
+    this.openAuth('login');
+    if (storageError) {
+      console.warn('VaultFlow: sign-out could not clear every storage location.', storageError);
+      this.toast('Oturum kapatıldı; ancak tarayıcı oturum verilerinin tümü temizlenemedi.', 'error');
+    }
+  }
+
+  refreshAuthUsers() {
+    try {
+      const users = JSON.parse(localStorage.getItem(AUTH_USERS_KEY) || '[]');
+      if (!Array.isArray(users)) throw new Error('Kullanıcı kayıtları geçersiz.');
+      this.authUsers = users.filter((user) => user && typeof user.id === 'string' && typeof user.email === 'string');
+      if (this.currentUser) {
+        this.currentUser = this.authUsers.find((user) => user.id === this.currentUser.id) || null;
+        this.updateAuthUI();
+        if (!this.currentUser) this.openAuth('login');
+      }
+    } catch (error) {
+      console.warn('VaultFlow: users could not be synchronized.', error);
+      this.toast('Hesaplar diğer sekmeden eşitlenemedi.', 'error');
+    }
+  }
+
+  handleAuthStorageEvent(event) {
+    if (event.newValue === null) {
+      try {
+        sessionStorage.removeItem(AUTH_SESSION_KEY);
+      } catch (error) {
+        console.warn('VaultFlow: tab session could not be cleared after sign-out.', error);
+      }
+      this.currentUser = null;
+      this.updateAuthUI();
+      this.openAuth('login');
+      return;
+    }
+    try {
+      const session = JSON.parse(event.newValue);
+      this.currentUser = this.authUsers.find((user) => user.id === session.userId) || null;
+      this.updateAuthUI();
+      if (this.currentUser) this.closeAuth();
+      else this.openAuth('login');
+    } catch (error) {
+      console.warn('VaultFlow: changed session could not be read.', error);
+      this.logout();
+    }
   }
 
   initTheme() {
@@ -451,6 +905,37 @@ class VaultFlowApp {
     });
     this.dom.notificationButtons.forEach((button) => button.addEventListener('click', () => this.markNotificationsRead()));
     this.dom.markNotificationsRead?.addEventListener('click', () => this.markNotificationsRead());
+    this.dom.authOpenButtons.forEach((button) => button.addEventListener('click', () => this.openAuth('login')));
+    this.dom.authClose?.addEventListener('click', () => this.closeAuth());
+    this.dom.authLogout?.addEventListener('click', () => this.logout());
+    this.dom.profileLogout?.addEventListener('click', () => this.logout());
+    this.dom.authBackdrop?.addEventListener('click', (event) => {
+      if (event.target === this.dom.authBackdrop) this.closeAuth();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && this.dom.authBackdrop?.classList.contains('open')) this.closeAuth();
+    });
+    document.querySelectorAll('[data-auth-view]').forEach((button) => button.addEventListener('click', () => {
+      if (button.dataset.authView === 'reset' && this.dom.authLoginEmail && this.dom.authResetEmail) {
+        this.dom.authResetEmail.value = this.dom.authLoginEmail.value;
+      }
+      this.showAuthPanel(button.dataset.authView);
+    }));
+    document.querySelectorAll('[data-password-toggle]').forEach((button) => button.addEventListener('click', () => {
+      const input = document.getElementById(button.dataset.passwordToggle);
+      if (!input) return;
+      const visible = input.type === 'password';
+      input.type = visible ? 'text' : 'password';
+      button.setAttribute('aria-pressed', String(visible));
+      button.setAttribute('aria-label', visible ? 'Şifreyi gizle' : 'Şifreyi göster');
+      button.innerHTML = visible
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18"/><path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.5 0 10 7 10 7a16 16 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.5 7 10 7c1.1 0 2.1-.2 3-.5"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+    }));
+    this.dom.authLoginForm?.addEventListener('submit', (event) => this.handleAuthLogin(event));
+    this.dom.authRegisterForm?.addEventListener('submit', (event) => this.handleAuthRegister(event));
+    this.dom.authResetForm?.addEventListener('submit', (event) => this.handleAuthReset(event));
+    this.dom.authDemoLogin?.addEventListener('click', () => this.quickDemoLogin());
   }
 
   /* ---------- Actions ---------- */

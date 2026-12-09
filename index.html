@@ -86,24 +86,26 @@ svg { display: block; flex: 0 0 auto; }
 .app-shell {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: 72px minmax(0,1fr) 340px;
+  grid-template-columns: 88px minmax(0,1fr) 340px;
   align-items: stretch;
 }
 .icon-rail {
   position: sticky;
-  top: 0;
+  top: 16px;
   z-index: 40;
   width: 72px;
-  height: 100vh;
-  padding: 18px 9px 16px;
+  height: calc(100vh - 32px);
+  margin: 16px 0 16px 16px;
+  padding: 18px 8px 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 12px;
   color: #E5F3EE;
-  background: linear-gradient(180deg,rgba(15,61,54,.96),rgba(8,40,35,.97));
-  border-right: 1px solid rgba(255,255,255,.11);
-  box-shadow: 8px 0 28px rgba(15,61,54,.1);
+  background: #0F3D36;
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 36px;
+  box-shadow: 0 16px 36px rgba(15,61,54,.22);
   backdrop-filter: blur(16px) saturate(160%);
   -webkit-backdrop-filter: blur(16px) saturate(160%);
   user-select: none;
@@ -126,21 +128,21 @@ svg { display: block; flex: 0 0 auto; }
   position: absolute;
   inset: 0;
   z-index: 0;
-  border: 1px solid rgba(255,255,255,.2);
-  border-radius: 14px;
-  background: linear-gradient(145deg,rgba(255,255,255,.2),rgba(255,255,255,.11));
-  box-shadow: 0 7px 22px rgba(0,0,0,.13), inset 0 1px 0 rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 50%;
+  background: linear-gradient(145deg,#F0FFF8,#CDEBDD);
+  box-shadow: 0 7px 22px rgba(0,0,0,.13), inset 0 1px 0 rgba(255,255,255,.72);
   pointer-events: none;
 }
 .rail-btn {
   position: relative;
   z-index: 1;
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border: 0;
-  border-radius: 14px;
+  border-radius: 50%;
   background: transparent;
   color: #B8D3CB;
   cursor: pointer;
@@ -149,7 +151,8 @@ svg { display: block; flex: 0 0 auto; }
 .rail-btn svg { width: 21px; height: 21px; stroke: currentColor; }
 .rail-btn:hover, .rail-btn:focus-visible { color: #fff; background: rgba(255,255,255,.1); outline: none; }
 .rail-btn:focus-visible { box-shadow: 0 0 0 2px #A7F3D0; }
-.rail-btn.active { color: #fff; }
+.rail-btn.active { color: #0F3D36; }
+.rail-btn.active:hover, .rail-btn.active:focus-visible { color: #0F3D36; background: transparent; }
 .rail-btn::after {
   content: attr(data-tip);
   position: absolute;
@@ -282,8 +285,9 @@ svg { display: block; flex: 0 0 auto; }
 .profile-shortcut { min-width: 0; display: inline-flex; align-items: center; gap: 8px; padding: 3px 9px 3px 4px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); cursor: pointer; }
 .profile-shortcut-avatar { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 50%; background: linear-gradient(145deg,#0F3D36,#10B981); color: #fff; font: 700 10px var(--mono); }
 .profile-shortcut-copy { min-width: 0; display: grid; gap: 1px; text-align: left; }
-.profile-shortcut-copy strong { font-size: 10px; }
+.profile-shortcut-copy strong { max-width: 150px; overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .profile-shortcut-copy small { max-width: 150px; overflow: hidden; color: var(--muted); font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.profile-shortcut-copy small + small { margin-top: 1px; }
 .profile-pro { padding: 3px 6px; border: 1px solid rgba(15,61,54,.14); border-radius: 999px; background: var(--surface-mint); color: var(--primary); font: 700 8px var(--mono); letter-spacing: .05em; }
 
 .container { width: 100%; min-width: 0; margin: 0 auto; padding: 24px 26px 42px; display: grid; align-content: start; gap: 20px; }
@@ -617,6 +621,45 @@ html[data-active-view="transactions"] .workspace { display: grid; grid-template-
 .cmd-item:hover { background: var(--surface-soft); }
 .cmd-item-left { min-width: 0; display: flex; align-items: center; gap: 9px; }
 .cmd-item-left iconify-icon { color: var(--primary); }
+.auth-backdrop { position: fixed; inset: 0; z-index: 95; padding: 18px; display: grid; place-items: center; background: rgba(4,20,17,.58); backdrop-filter: blur(12px); opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+body.auth-open { overflow: hidden; }
+.auth-backdrop.open { opacity: 1; pointer-events: auto; }
+.auth-modal { position: relative; width: min(460px,100%); max-height: min(760px,calc(100vh - 36px)); padding: 26px; overflow: auto; border: 1px solid var(--border); border-radius: 25px; background: var(--surface); color: var(--text); box-shadow: 0 28px 90px rgba(0,0,0,.3); }
+.auth-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.auth-kicker { color: var(--primary); font-size: 9px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+.auth-head h2 { margin: 5px 0 0; font-size: 23px; letter-spacing: -.5px; }
+.auth-head p { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
+.auth-close { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--surface-soft); color: var(--muted); cursor: pointer; }
+.auth-close svg { width: 17px; height: 17px; }
+.auth-current { margin-top: 17px; padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid color-mix(in srgb,var(--income) 28%,var(--border)); border-radius: 13px; background: color-mix(in srgb,var(--income) 8%,var(--surface)); }
+.auth-current-copy { min-width: 0; display: grid; gap: 3px; }
+.auth-current-copy strong { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
+.auth-current-copy small { color: var(--muted); font-size: 9px; }
+.auth-logout { min-height: 31px; padding: 0 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface); color: var(--expense); font-size: 10px; font-weight: 750; cursor: pointer; }
+.auth-tabs { margin-top: 20px; padding: 4px; display: grid; grid-template-columns: repeat(2,1fr); gap: 4px; border-radius: 12px; background: var(--surface-soft); }
+.auth-tab { min-height: 35px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 750; cursor: pointer; }
+.auth-tab.active { background: var(--surface); color: var(--primary); box-shadow: 0 2px 9px rgba(15,23,42,.08); }
+.auth-panel { padding-top: 16px; }
+.auth-form { display: grid; gap: 12px; }
+.auth-form .field { margin: 0; }
+.auth-form .field label { font-size: 10px; }
+.auth-password { position: relative; }
+.auth-password .input { padding-right: 44px; }
+.auth-password-toggle { position: absolute; top: 50%; right: 7px; width: 32px; height: 32px; transform: translateY(-50%); display: grid; place-items: center; border: 0; border-radius: 9px; background: transparent; color: var(--muted); cursor: pointer; }
+.auth-password-toggle svg { width: 17px; height: 17px; }
+.auth-options { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.auth-check { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 10px; }
+.auth-check input { accent-color: var(--income); }
+.auth-link { padding: 0; border: 0; background: transparent; color: var(--primary); font-size: 10px; font-weight: 750; text-decoration: none; cursor: pointer; }
+.auth-submit { width: 100%; min-height: 43px; border: 0; border-radius: 12px; background: var(--primary); color: #fff; font-size: 11px; font-weight: 800; cursor: pointer; transition: background .18s ease, transform .18s ease; }
+.auth-submit:hover { background: var(--primary-strong); transform: translateY(-1px); }
+.auth-separator { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 9px; }
+.auth-separator::before, .auth-separator::after { content: ''; height: 1px; flex: 1; background: var(--border); }
+.auth-demo { width: 100%; min-height: 43px; padding: 8px 12px; border: 1px solid color-mix(in srgb,var(--income) 32%,var(--border)); border-radius: 12px; background: var(--surface-mint); color: var(--primary); font-size: 10px; font-weight: 800; cursor: pointer; }
+.auth-message { min-height: 14px; margin: 0; color: var(--expense); font-size: 10px; line-height: 1.4; }
+.auth-message.success { color: var(--income); }
+.auth-note { margin: 14px 0 0; color: var(--muted); font-size: 9px; line-height: 1.5; text-align: center; }
+.auth-back-link { margin-top: 12px; }
 #toast-stack { position: fixed; right: 18px; bottom: 18px; z-index: 100; display: grid; gap: 8px; }
 .toast { max-width: min(380px,calc(100vw - 36px)); padding: 11px 14px; display: flex; align-items: center; gap: 9px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); box-shadow: var(--shadow); animation: toast-in .22s ease both; }
 .toast iconify-icon { color: var(--c); }
@@ -641,7 +684,7 @@ html[data-theme="dark"] .share-mini { background: var(--surface-soft); }
 html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,#0E1F1D,#124E3F); }
 
 @media (max-width: 1250px) {
-  .app-shell { grid-template-columns: 72px minmax(0,1fr) 310px; }
+  .app-shell { grid-template-columns: 88px minmax(0,1fr) 310px; }
   .right-panel { padding-right: 14px; padding-left: 14px; }
   .topbar-inner { padding-right: 18px; padding-left: 18px; }
   .container { padding-right: 18px; padding-left: 18px; }
@@ -649,7 +692,7 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
   .card, .dashboard-member-card, .dashboard-active-card, .dashboard-category-card, .dashboard-upgrade-card { padding: 19px; }
 }
 @media (max-width: 1040px) {
-  .app-shell { grid-template-columns: 72px minmax(0,1fr); }
+  .app-shell { grid-template-columns: 88px minmax(0,1fr); }
   .right-panel { position: static; grid-column: 2; grid-row: auto; width: auto; height: auto; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; border-top: 1px solid var(--border); border-left: 0; }
   .activity-card { grid-column: 1 / -1; }
 }
@@ -658,7 +701,8 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
   .brand { width: 100%; margin-right: 0; }
   .cmd-trigger { min-width: 0; flex: 1 1 170px; }
   .btn-label { display: none; }
-  .profile-shortcut-copy, .profile-shortcut > .profile-pro { display: none; }
+  .profile-shortcut-copy { max-width: 105px; }
+  .profile-shortcut-copy > small:last-child { display: none; }
   .container { padding: 16px 13px 26px; gap: 14px; }
   .welcome-banner { min-height: 0; padding: 23px 20px; grid-template-columns: 1fr; }
   .welcome-status { justify-items: start; }
@@ -678,11 +722,12 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
   .funnel-stages { grid-template-columns: repeat(5,minmax(95px,1fr)); overflow-x: auto; }
 }
 @media (max-width: 580px) {
-  .app-shell { display: flex; flex-direction: column; padding-bottom: 62px; }
-  .icon-rail { position: fixed; inset: auto 0 0; z-index: 80; width: 100%; height: 60px; padding: 5px 8px; flex-direction: row; justify-content: center; gap: 3px; border-top: 1px solid rgba(255,255,255,.16); border-right: 0; }
+  .app-shell { display: flex; flex-direction: column; padding-bottom: 78px; }
+  .icon-rail { position: fixed; inset: auto 0 0; z-index: 80; width: auto; height: 60px; margin: 0 12px 12px; padding: 5px 8px; flex-direction: row; justify-content: center; gap: 3px; border: 1px solid rgba(255,255,255,.12); border-radius: 999px; box-shadow: 0 14px 32px rgba(15,61,54,.28); }
   .rail-logo, .rail-spacer, .rail-divider, .rail-pro { display: none; }
   .rail-nav { width: auto; min-width: 0; flex: 1; display: flex; justify-content: space-between; gap: 1px; }
   .rail-btn { width: 34px; height: 34px; }
+  .rail-pill { border-radius: 50%; }
   .rail-btn::after { display: none; }
   .rail-theme { width: 34px; min-height: 34px; flex: 0 0 34px; padding: 0; border: 0; }
   .rail-theme-label { display: none; }
@@ -704,6 +749,13 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
   .calendar-days { gap: 2px; }
   .calendar-day { min-height: 48px; }
   .share-carousel-items { gap: 5px; }
+}
+@media (max-width: 390px) {
+  .auth-modal { padding: 21px 17px; }
+  .auth-current { align-items: flex-start; }
+  .auth-current-copy strong { max-width: 180px; }
+  .profile-shortcut-copy { max-width: 76px; }
+  .profile-shortcut > .profile-pro { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -742,10 +794,10 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
       <svg id="theme-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/></svg>
       <span class="rail-theme-label" id="theme-toggle-label">Karanlık Mod</span>
     </button>
-    <button type="button" class="rail-avatar" data-switch-view="profile" title="Umut · PRO" aria-label="Umut · PRO profilini aç">
-      UE<span class="notif-count" id="rail-profile-notif-count" hidden>0</span>
+    <button type="button" class="rail-avatar" data-auth-open title="Hesap ve oturum" aria-label="Hesap ve oturum">
+      <span id="rail-avatar-initials">U</span><span class="notif-count" id="rail-profile-notif-count" hidden>0</span>
     </button>
-    <span class="rail-pro">PRO</span>
+    <span class="rail-pro" id="rail-user-role">PRO</span>
   </aside>
   <div class="main-stage">
     <header class="topbar">
@@ -784,10 +836,10 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
             <iconify-icon icon="lucide:bell"></iconify-icon>
             <span class="notif-count" id="topbar-notif-count" hidden>0</span>
           </button>
-          <button type="button" class="profile-shortcut" id="topbar-profile" data-switch-view="profile" aria-label="Umut profil ve hesap merkezi">
-            <span class="profile-shortcut-avatar">UE</span>
-            <span class="profile-shortcut-copy"><strong>Umut</strong><small>Pro Üye · <span id="profile-account-count">4 aktif hesap</span></small></span>
-            <span class="profile-pro">PRO</span>
+          <button type="button" class="profile-shortcut" id="topbar-profile" data-auth-open aria-label="Hesap ve oturum bilgileri">
+            <span class="profile-shortcut-avatar" id="topbar-user-initials">U</span>
+            <span class="profile-shortcut-copy"><strong id="topbar-user-name">Umut</strong><small id="topbar-user-role">Developer · PRO</small><small><span id="profile-account-count">4 aktif hesap</span></small></span>
+            <span class="profile-pro" id="topbar-user-badge">PRO</span>
           </button>
         </div>
       </div>
@@ -824,22 +876,23 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
       <section id="profile-module" class="spa-section" data-views="profile" aria-label="Profil ve hesap merkezi">
         <div class="profile-actions">
           <div><h2>Profil &amp; Hesap Merkezi</h2><p class="bento-caption">Hesaplarınız, planınız ve finansal durumunuz.</p></div>
-          <span class="profile-pro">PRO ÜYE</span>
+          <span class="profile-pro" id="profile-role-badge">DEVELOPER · PRO</span>
         </div>
         <div class="profile-grid">
           <article class="card profile-summary-card">
             <div class="profile-summary-head">
-              <span class="profile-large-avatar">UE</span>
-              <div><h3 class="profile-name" id="profile-name">Umut</h3><p class="profile-role">VaultFlow Pro Üyesi · Finans Kokpiti</p></div>
+              <span class="profile-large-avatar" id="profile-avatar-initials">U</span>
+              <div><h3 class="profile-name" id="profile-name">Umut</h3><p class="profile-role" id="profile-role">Developer · PRO · Finans Kokpiti</p></div>
             </div>
             <div class="profile-stats">
               <div class="profile-stat"><span>Toplam Net Varlık</span><strong id="profile-net-worth">₺0,00</strong></div>
               <div class="profile-stat"><span>Aylık Tasarruf Skoru</span><strong id="profile-savings-score">%0,0</strong></div>
             </div>
+            <button type="button" class="btn auth-profile-logout" id="profile-logout-btn"><iconify-icon icon="lucide:log-out"></iconify-icon>Çıkış Yap</button>
           </article>
           <article class="card profile-plan-card">
             <div class="profile-plan-content">
-              <div class="profile-plan-top"><h3>Pro Plan · Finansal Yetenekler</h3><span class="profile-pro">AKTİF</span></div>
+              <div class="profile-plan-top"><h3 id="profile-plan-title">Pro Plan · Finansal Yetenekler</h3><span class="profile-pro" id="profile-plan-status">AKTİF</span></div>
               <p>Hedef projeksiyonları, canlı bütçe takibi ve düzenli akışlar tek bir finansal çalışma alanında.</p>
               <div class="profile-plan-stats">
                 <div class="profile-plan-stat"><span>Aktif Otomasyonlar</span><strong id="profile-automation-count">0</strong></div>
@@ -1177,6 +1230,64 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
   </aside>
 </div>
 
+<div class="auth-backdrop" id="auth-backdrop" aria-hidden="true" inert>
+  <section class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title" tabindex="-1">
+    <header class="auth-head">
+      <div>
+        <span class="auth-kicker">VaultFlow · Hesap Merkezi</span>
+        <h2 id="auth-title">Hesabına giriş yap</h2>
+        <p id="auth-subtitle">Finansal çalışma alanına güvenle devam et.</p>
+      </div>
+      <button type="button" class="auth-close" id="auth-close" aria-label="Pencereyi kapat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </header>
+
+    <div class="auth-current" id="auth-current" hidden>
+      <div class="auth-current-copy"><strong id="auth-current-name">Umut</strong><small id="auth-current-role">Developer · PRO</small></div>
+      <button type="button" class="auth-logout" id="auth-logout-btn">Çıkış Yap</button>
+    </div>
+
+    <div class="auth-tabs" id="auth-tabs" role="tablist" aria-label="Hesap işlemi">
+      <button type="button" class="auth-tab active" role="tab" aria-selected="true" data-auth-view="login">Giriş Yap</button>
+      <button type="button" class="auth-tab" role="tab" aria-selected="false" data-auth-view="register">Kayıt Ol</button>
+    </div>
+
+    <form class="auth-form auth-panel" id="auth-login-form" data-auth-panel="login">
+      <div class="field"><label for="auth-login-email">E-posta</label><input class="input" id="auth-login-email" name="email" type="email" autocomplete="username" placeholder="ornek@eposta.com" required></div>
+      <div class="field"><label for="auth-login-password">Şifre</label><div class="auth-password"><input class="input" id="auth-login-password" name="password" type="password" autocomplete="current-password" required><button type="button" class="auth-password-toggle" data-password-toggle="auth-login-password" aria-label="Şifreyi göster" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      <div class="auth-options">
+        <label class="auth-check"><input id="auth-remember" type="checkbox" checked> Beni hatırla</label>
+        <button type="button" class="auth-link" data-auth-view="reset">Şifremi unuttum</button>
+      </div>
+      <p class="auth-message" id="auth-login-message" aria-live="polite"></p>
+      <button type="submit" class="auth-submit">Giriş Yap</button>
+      <div class="auth-separator">veya demo hesabını kullan</div>
+      <button type="button" class="auth-demo" id="auth-demo-login">Umut (Developer · PRO) Olarak Hızlı Giriş</button>
+    </form>
+
+    <form class="auth-form auth-panel" id="auth-register-form" data-auth-panel="register" hidden>
+      <div class="field"><label for="auth-register-name">Ad Soyad</label><input class="input" id="auth-register-name" name="name" type="text" maxlength="70" autocomplete="name" required></div>
+      <div class="field"><label for="auth-register-email">E-posta</label><input class="input" id="auth-register-email" name="email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="auth-register-password">Şifre (en az 8 karakter)</label><div class="auth-password"><input class="input" id="auth-register-password" name="password" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="auth-password-toggle" data-password-toggle="auth-register-password" aria-label="Şifreyi göster" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      <div class="field"><label for="auth-register-confirm">Şifre Tekrar</label><input class="input" id="auth-register-confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="field"><label for="auth-register-role">Hesap Rolü</label><select class="input" id="auth-register-role" name="role"><option value="individual">Bireysel Kullanıcı</option><option value="developer">Developer / Pro</option></select></div>
+      <p class="auth-message" id="auth-register-message" aria-live="polite"></p>
+      <button type="submit" class="auth-submit">Hesap Oluştur</button>
+    </form>
+
+    <form class="auth-form auth-panel" id="auth-reset-form" data-auth-panel="reset" hidden>
+      <div class="field"><label for="auth-reset-email">Hesap e-posta adresi</label><input class="input" id="auth-reset-email" name="email" type="email" autocomplete="email" required></div>
+      <div class="field"><label for="auth-reset-password">Yeni Şifre (en az 8 karakter)</label><div class="auth-password"><input class="input" id="auth-reset-password" name="password" type="password" autocomplete="new-password" minlength="8" required><button type="button" class="auth-password-toggle" data-password-toggle="auth-reset-password" aria-label="Şifreyi göster" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      <div class="field"><label for="auth-reset-confirm">Yeni Şifre Tekrar</label><input class="input" id="auth-reset-confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" required></div>
+      <p class="auth-message" id="auth-reset-message" aria-live="polite"></p>
+      <button type="submit" class="auth-submit">Yeni Şifreyi Kaydet</button>
+      <button type="button" class="auth-link auth-back-link" data-auth-view="login">Giriş ekranına dön</button>
+    </form>
+    <p class="auth-note">Demo hesapları ve parola bilgileri yalnızca bu tarayıcıda saklanır; gerçek e-posta gönderimi yapılmaz.</p>
+  </section>
+</div>
+
 <!-- COMMAND PALETTE MODAL (CTRL+K) -->
 <div class="cmd-backdrop" id="cmd-backdrop" aria-hidden="true">
   <div class="cmd-modal" role="dialog" aria-label="Hızlı Komut Menüsü">
@@ -1365,7 +1476,7 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
     const subEl = document.getElementById('page-subtitle');
     const iconEl = document.getElementById('active-view-icon');
 
-    const railGroup = bindPillGroup('#rail-nav', '#rail-pill', '.rail-btn', 10, (el) => {
+    const railGroup = bindPillGroup('#rail-nav', '#rail-pill', '.rail-btn', 22, (el) => {
       switchView(el.dataset.viewTarget || 'cockpit', 'rail');
     });
 
