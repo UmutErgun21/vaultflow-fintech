@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr" data-theme="light" data-active-view="cockpit">
+<html lang="tr" data-theme="dark" data-active-view="cockpit">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -459,43 +459,6 @@ html[data-active-view="transactions"] .workspace { display: grid; grid-template-
 .type-btn { padding: 9px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 750; cursor: pointer; }
 .type-btn.active { background: var(--surface); color: var(--primary); box-shadow: 0 2px 7px rgba(15,23,42,.07); }
 
-.right-panel {
-  position: sticky;
-  top: 0;
-  grid-column: 3;
-  grid-row: 1;
-  height: 100vh;
-  min-width: 0;
-  padding: 22px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  overflow-y: auto;
-  border-left: 1px solid var(--border);
-  background: var(--surface);
-}
-.calendar-widget, .share-carousel, .activity-card { min-width: 0; padding: 0 0 17px; border-bottom: 1px solid var(--border); }
-.calendar-head { margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.calendar-month { margin: 0; color: var(--text); font-size: 13px; font-weight: 800; text-transform: capitalize; }
-.calendar-nav { display: flex; gap: 5px; }
-.calendar-nav button { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--muted); cursor: pointer; }
-.calendar-days { width: 100%; display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 4px; text-align: center; }
-.calendar-day { position: relative; min-width: 0; min-height: 56px; padding: 5px 1px; display: grid; align-content: center; justify-items: center; gap: 4px; overflow: hidden; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
-.calendar-day span { font-size: 8px; font-weight: 700; }
-.calendar-day strong { color: var(--text); font: 650 11px var(--mono); }
-.calendar-day[aria-pressed="true"] { border-color: #0F3D36; background: #0F3D36; color: #D8EEE7; box-shadow: 0 5px 12px rgba(15,61,54,.16); }
-.calendar-day[aria-pressed="true"] strong { color: #fff; }
-.calendar-day.has-transactions::after { content: ''; position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: #10B981; }
-.share-carousel-head { margin-bottom: 11px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.share-carousel-head h3 { margin: 0; font-size: 12px; font-weight: 800; }
-.share-carousel-head button { width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--surface-mint); color: var(--primary); font-size: 17px; cursor: pointer; }
-.share-carousel-items { min-width: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
-.share-mini { min-width: 0; overflow: hidden; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
-.share-mini-cover { height: 54px; display: grid; place-items: center; background: #E6F4F1; color: #0F766E; }
-.share-mini-cover svg { width: 23px; height: 23px; }
-.share-mini:nth-child(2) .share-mini-cover { background: #FFF0DF; color: #C65A13; }
-.share-mini:nth-child(3) .share-mini-cover { background: #E7EEEB; color: #0F766E; }
-.share-mini strong { display: block; padding: 7px 5px; overflow: hidden; font-size: 8px; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
 .activity-card { padding-bottom: 0; border-bottom: 0; }
 .activity-head { margin-bottom: 8px; display: grid; gap: 8px; }
 .activity-head h3 { margin: 0; display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 800; }
@@ -679,22 +642,13 @@ html[data-theme="dark"] .category-pills span:last-child { background: rgba(16,18
 html[data-theme="dark"] .dashboard-active-icon, html[data-theme="dark"] .dashboard-plus { background: rgba(16,185,129,.16); color: #6EE7B7; }
 html[data-theme="dark"] .period-toggle, html[data-theme="dark"] .pills { background: #132824; }
 html[data-theme="dark"] .period-toggle button[aria-pressed="true"], html[data-theme="dark"] .pills-slider { background: #10B981; }
-html[data-theme="dark"] .calendar-day[aria-pressed="true"] { border-color: #10B981; background: #0E5B45; }
-html[data-theme="dark"] .share-mini { background: var(--surface-soft); }
 html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,#0E1F1D,#124E3F); }
 
 @media (max-width: 1250px) {
-  .app-shell { grid-template-columns: 88px minmax(0,1fr) 310px; }
-  .right-panel { padding-right: 14px; padding-left: 14px; }
   .topbar-inner { padding-right: 18px; padding-left: 18px; }
   .container { padding-right: 18px; padding-left: 18px; }
   .analytics-bento { gap: 14px; }
   .card, .dashboard-member-card, .dashboard-active-card, .dashboard-category-card, .dashboard-upgrade-card { padding: 19px; }
-}
-@media (max-width: 1040px) {
-  .app-shell { grid-template-columns: 88px minmax(0,1fr); }
-  .right-panel { position: static; grid-column: 2; grid-row: auto; width: auto; height: auto; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; border-top: 1px solid var(--border); border-left: 0; }
-  .activity-card { grid-column: 1 / -1; }
 }
 @media (max-width: 760px) {
   .topbar-inner { padding: 10px 14px; gap: 6px; }
@@ -713,8 +667,6 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
   .kpi-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .charts-grid, .profile-grid, .recurring-layout { grid-template-columns: 1fr; }
   .recurring-summary { grid-template-columns: 1fr; }
-  .right-panel { padding: 18px 14px; grid-template-columns: 1fr; }
-  .activity-card { grid-column: auto; }
   html[data-active-view="transactions"] .workspace { grid-template-columns: 1fr; }
   .funnel-heading { flex-direction: column; }
   .funnel-controls { width: 100%; justify-items: start; }
@@ -732,8 +684,7 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
   .rail-theme { width: 34px; min-height: 34px; flex: 0 0 34px; padding: 0; border: 0; }
   .rail-theme-label { display: none; }
   .rail-avatar { width: 34px; height: 34px; flex: 0 0 34px; }
-  .main-stage, .right-panel { width: 100%; }
-  .right-panel { display: flex; }
+  .main-stage { width: 100%; }
   .dashboard-member-card, .dashboard-active-card, .dashboard-category-card { grid-column: 1 / -1; }
   .dashboard-stats-card, .dashboard-upgrade-card { grid-column: 1 / -1; }
   .community-grid { grid-template-columns: 1fr; }
@@ -746,8 +697,6 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
   .tx-amount { grid-column: 2 / 4; }
   .history-tools .input, .search { flex: 1 1 100%; }
   .chart-box { height: 250px; }
-  .calendar-days { gap: 2px; }
-  .calendar-day { min-height: 48px; }
   .share-carousel-items { gap: 5px; }
 }
 @media (max-width: 390px) {
@@ -760,44 +709,285 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+html[data-theme="dark"] {
+  --bg: #071A16;
+  --surface: #0B211C;
+  --surface-soft: #102A23;
+  --surface-mint: #14372D;
+  --rail: #081C18;
+  --text: #E8F4EE;
+  --muted: #91A99D;
+  --border: rgba(190,220,207,.12);
+  --primary: #6EE7B7;
+  --primary-strong: #34D399;
+  --accent: #6EE7B7;
+  --income: #6EE7B7;
+  --accent-text: #6EE7B7;
+  --field: #102A23;
+  --grid: rgba(190,220,207,.1);
+  --chart-text: #A7BFB3;
+  --shadow: 0 16px 42px rgba(0,0,0,.2);
+}
+.app-shell { grid-template-columns: 240px minmax(0,1fr); }
+.icon-rail {
+  position: sticky; top: 0; grid-column: 1; grid-row: 1; z-index: 40;
+  width: auto; height: 100vh; margin: 0; padding: 23px 15px 16px;
+  align-items: stretch; gap: 0; border: 0; border-right: 1px solid rgba(255,255,255,.07);
+  border-radius: 0; background: #081C18; box-shadow: 12px 0 34px rgba(0,0,0,.12);
+}
+.rail-brand { min-width: 0; margin-bottom: 30px; display: flex; align-items: center; gap: 11px; }
+.rail-logo { width: 40px; height: 40px; flex: 0 0 40px; margin: 0; border-color: rgba(110,231,183,.2); border-radius: 13px; background: linear-gradient(145deg,#123A30,#0B2922); color: #6EE7B7; }
+.rail-brand-name { min-width: 0; display: grid; color: #F1FAF5; font-size: 15px; font-weight: 850; letter-spacing: -.3px; }
+.rail-brand-name small { margin-top: 1px; color: #78968A; font: 700 7px var(--mono); letter-spacing: .13em; }
+.rail-collapse { width: 30px; height: 30px; margin-left: auto; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.09); border-radius: 9px; background: rgba(255,255,255,.04); color: #91A99D; cursor: pointer; }
+.rail-collapse:hover { color: #6EE7B7; border-color: rgba(110,231,183,.25); }
+.rail-nav { width: 100%; display: grid; justify-items: stretch; gap: 5px; }
+.rail-section-label { margin: 0 0 8px 11px; color: #718D81; font: 750 8px var(--mono); letter-spacing: .16em; }
+.rail-pill { inset: 0; border: 0; border-radius: 14px; background: #6EE7B7; box-shadow: 0 7px 22px rgba(32,192,132,.13); }
+.rail-btn {
+  width: 100%; height: auto; min-height: 46px; padding: 0 12px;
+  display: flex; justify-content: flex-start; gap: 12px; border-radius: 14px;
+  color: #A9BDB3; text-align: left;
+}
+.rail-btn svg, .rail-btn iconify-icon { width: 19px; height: 19px; flex: 0 0 19px; font-size: 19px; }
+.rail-btn span { min-width: 0; display: block; font-size: 11px; font-weight: 700; }
+.rail-btn span small { margin-left: 4px; color: inherit; opacity: .68; font-size: 9px; font-weight: 600; }
+.rail-btn.active, .rail-btn.active:hover, .rail-btn.active:focus-visible { color: #06241E; background: transparent; }
+.rail-btn:hover, .rail-btn:focus-visible { color: #F1FAF5; background: rgba(255,255,255,.06); }
+.rail-btn::after { left: calc(100% + 10px); }
+.rail-spacer { flex: 1; }
+.daily-limit-card { margin: 0 0 15px; padding: 13px 12px; border: 1px solid rgba(110,231,183,.14); border-radius: 14px; background: linear-gradient(145deg,rgba(21,62,49,.8),rgba(12,42,33,.82)); }
+.daily-limit-card > div:first-child { display: flex; align-items: center; gap: 8px; color: #A8C0B4; font-size: 9px; font-weight: 700; }
+.daily-limit-icon { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 8px; background: rgba(110,231,183,.12); color: #6EE7B7; font-size: 14px; }
+.daily-limit-card > strong { display: block; margin-top: 10px; color: #EFFBF5; font: 750 19px var(--mono); }
+.daily-limit-track { height: 5px; margin-top: 9px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.1); }
+.daily-limit-track span { width: 64%; height: 100%; display: block; border-radius: inherit; background: linear-gradient(90deg,#34D399,#6EE7B7); box-shadow: 0 0 10px rgba(110,231,183,.4); }
+.daily-limit-card > small { display: block; margin-top: 6px; color: #78968A; font-size: 8px; }
+.rail-profile { width: 100%; min-width: 0; padding: 12px 2px 0; display: flex; align-items: center; gap: 9px; border: 0; border-top: 1px solid rgba(255,255,255,.1); background: transparent; color: #F1FAF5; text-align: left; cursor: pointer; }
+.rail-avatar { width: 36px; height: 36px; flex: 0 0 36px; border-color: rgba(110,231,183,.45); background: linear-gradient(145deg,#184B3B,#0E3328); color: #A6F3D0; }
+.rail-profile-copy { min-width: 0; display: grid; gap: 2px; }
+.rail-profile-copy strong { overflow: hidden; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.rail-profile-copy small { color: #91A99D; font-size: 8px; }
+.rail-profile-action { margin-left: auto; color: #91A99D; font-size: 15px; }
+.notif-count { border-color: #081C18; }
+.main-stage { grid-column: 2; min-width: 0; }
+.topbar { border-bottom-color: var(--border); }
+.topbar-inner { padding: 12px 34px; gap: 10px; }
+.brand { display: none; }
+.cmd-trigger { min-width: 200px; margin-right: auto; border-radius: 12px; background: var(--surface-soft); }
+.btn { min-height: 40px; border-radius: 12px; }
+.btn-accent, .btn-primary { background: #6EE7B7; color: #06241E; box-shadow: 0 8px 22px rgba(32,192,132,.16); }
+.btn-accent:hover, .btn-primary:hover { background: #8AF0C5; color: #06241E; }
+.btn-primary { background: #6EE7B7; }
+.header-theme-toggle { min-height: 38px; padding: 0 11px; display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--muted); font-size: 10px; font-weight: 700; cursor: pointer; }
+.header-theme-toggle svg { width: 17px; height: 17px; }
+.header-theme-toggle:hover { border-color: rgba(110,231,183,.4); color: var(--primary); }
+.topbar-account-actions { margin-left: 2px; }
+.notif-action { width: 38px; height: 38px; border-radius: 12px; }
+.profile-shortcut { border-radius: 13px; }
+.container { width: 100%; max-width: 1600px; padding: 26px 34px 46px; gap: 21px; }
+.dashboard-welcome { min-width: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.dashboard-welcome-copy { min-width: 0; }
+.dashboard-date { display: inline-flex; align-items: center; gap: 7px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); color: var(--muted); font-size: 9px; font-weight: 700; }
+.dashboard-date iconify-icon { color: var(--primary); font-size: 13px; }
+.dashboard-welcome h1 { margin: 12px 0 0; color: var(--text); font-size: clamp(24px,2.4vw,34px); font-weight: 800; letter-spacing: -.9px; line-height: 1.15; }
+.dashboard-welcome p { margin: 7px 0 0; color: var(--muted); font-size: 11px; }
+.dashboard-welcome-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.dashboard-welcome-actions .btn { min-height: 42px; }
+.btn-statement { border-color: var(--border); background: var(--surface); color: var(--text); }
+.btn-statement:hover { background: var(--surface-soft); }
+.cockpit-grid { min-width: 0; display: grid; grid-template-columns: 360px minmax(0,1fr); grid-template-rows: minmax(250px,1fr) minmax(230px,auto); gap: 20px 24px; align-items: stretch; }
+.cockpit-grid > * { min-width: 0; margin: 0; }
+.cockpit-card-panel { grid-column: 1; grid-row: 1 / span 2; padding: 22px; }
+.cockpit-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cockpit-panel-head h2, .asset-heading h2, .flow-heading h2 { margin: 0; font-size: 13px; font-weight: 800; }
+.cockpit-panel-head p, .flow-heading p { margin: 4px 0 0; color: var(--muted); font-size: 9px; }
+.new-card-btn { min-height: 32px; padding: 0 10px; gap: 5px; border-radius: 10px; font-size: 9px; }
+.virtual-card-stage { perspective: 1000px; margin: 34px 0 24px; }
+.virtual-card { position: relative; min-height: 218px; padding: 21px; overflow: hidden; border: 1px solid rgba(190,255,224,.26); border-radius: 19px; background: radial-gradient(ellipse at 82% 18%,rgba(143,255,204,.42),transparent 36%),linear-gradient(135deg,#1F7256 0%,#124C3B 43%,#062B23 100%); color: #F4FFF9; box-shadow: 0 24px 44px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.24); transform: rotateY(-7deg) rotateX(3deg); transform-style: preserve-3d; transition: transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s ease; }
+.virtual-card::before { content: ''; position: absolute; inset: -70% -35%; background: linear-gradient(112deg,transparent 42%,rgba(255,255,255,.23) 49%,rgba(255,255,255,.04) 53%,transparent 60%); transform: translateX(-45%) rotate(5deg); transition: transform .65s ease; pointer-events: none; }
+.virtual-card::after { content: ''; position: absolute; top: -75px; right: -56px; width: 210px; height: 210px; border: 1px solid rgba(218,255,235,.16); border-radius: 50%; box-shadow: 0 0 0 24px rgba(218,255,235,.035),0 0 0 48px rgba(218,255,235,.025); pointer-events: none; }
+.virtual-card:hover { transform: rotateY(0) rotateX(0) translateY(-5px); box-shadow: 0 31px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.28); }
+.virtual-card:hover::before { transform: translateX(38%) rotate(5deg); }
+.virtual-card-top, .virtual-card-bottom { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.virtual-card-brand { color: #F0FFF7; font-size: 10px; font-weight: 800; letter-spacing: .04em; }
+.virtual-card-brand small { display: block; margin-top: 2px; color: rgba(234,255,244,.65); font: 650 7px var(--mono); letter-spacing: .13em; }
+.virtual-card-contactless { color: #D7F8E7; font-size: 22px; transform: rotate(90deg); }
+.virtual-card-chip { position: relative; z-index: 1; width: 37px; height: 29px; margin-top: 25px; border: 1px solid rgba(255,255,255,.42); border-radius: 7px; background: linear-gradient(135deg,#E7D7A5,#AA9764 45%,#E9D9A6); box-shadow: inset 0 0 0 2px rgba(91,74,40,.16); }
+.virtual-card-chip::before, .virtual-card-chip::after { content: ''; position: absolute; background: rgba(89,75,46,.3); }
+.virtual-card-chip::before { top: 0; bottom: 0; left: 50%; width: 1px; }
+.virtual-card-chip::after { top: 50%; right: 0; left: 0; height: 1px; }
+.virtual-card-number { position: relative; z-index: 1; margin-top: 17px; font: 600 14px var(--mono); letter-spacing: .08em; }
+.virtual-card-bottom { margin-top: 16px; }
+.virtual-card-holder { font-size: 9px; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.virtual-card-expiry { color: rgba(234,255,244,.72); font: 600 8px var(--mono); }
+.virtual-card-network { font: 900 italic 18px/1 Arial,sans-serif; letter-spacing: -.12em; }
+.virtual-card-actions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+.card-action { min-height: 49px; padding: 7px 5px; display: grid; justify-items: center; align-content: center; gap: 4px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-soft); color: var(--muted); font-size: 8px; font-weight: 700; cursor: pointer; transition: color .18s ease,border-color .18s ease,background .18s ease; }
+.card-action iconify-icon { color: var(--primary); font-size: 15px; }
+.card-action:hover, .card-action[aria-pressed="true"] { border-color: rgba(110,231,183,.32); background: var(--surface-mint); color: var(--primary); }
+.card-state { min-height: 18px; margin: 12px 0 0; color: var(--muted); font-size: 9px; text-align: center; }
+.card-state.is-frozen { color: #FDA4AF; }
+.asset-balance-panel, .cashflow-panel { padding: 22px 24px; }
+.asset-balance-panel { grid-column: 2; grid-row: 1; }
+.asset-heading, .flow-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.balance-copy { min-width: 0; }
+.balance-label { display: block; color: var(--muted); font-size: 9px; font-weight: 700; }
+.balance-value-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+.balance-value { min-width: 0; overflow-wrap: anywhere; color: var(--text); font: 800 clamp(24px,2.7vw,34px)/1.12 var(--mono); letter-spacing: -.8px; }
+.balance-growth { padding: 5px 8px; display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; background: rgba(110,231,183,.12); color: #6EE7B7; font-size: 9px; font-weight: 800; white-space: nowrap; }
+.period-badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; }
+.period-badge { padding: 6px 8px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-soft); color: var(--muted); font-size: 8px; font-weight: 700; white-space: nowrap; }
+.period-badge:first-child { border-color: rgba(110,231,183,.22); background: rgba(110,231,183,.08); color: var(--primary); }
+.balance-chart-box { position: relative; height: 156px; margin-top: 14px; }
+.cashflow-panel { grid-column: 2; grid-row: 2; }
+.flow-totals { display: flex; align-items: center; gap: 16px; }
+.flow-total { min-width: 0; display: grid; gap: 2px; }
+.flow-total span { color: var(--muted); font-size: 8px; }
+.flow-total strong { color: var(--text); font: 700 12px var(--mono); }
+.flow-total.in strong { color: #6EE7B7; }
+.flow-total.out strong { color: #F59A7A; }
+.flow-chart-box { position: relative; height: 144px; margin-top: 12px; }
+.flow-chart-box .chart-empty, .balance-chart-box .chart-empty { border-radius: 10px; background: color-mix(in srgb,var(--surface) 76%,transparent); font-size: 9px; }
+.dashboard-activity { padding: 20px 22px; }
+.dashboard-activity .activity-list { max-height: 240px; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 22px; }
+.dashboard-activity .activity-row { grid-template-columns: 34px minmax(0,1fr) auto; }
+.dashboard-activity .activity-main strong { font-size: 10px; }
+.dashboard-activity .activity-main small, .dashboard-activity .activity-amount { font-size: 9px; }
+.cards-page-head { margin-bottom: 4px; }
+.cards-page-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(340px,100%),1fr)); gap: 18px; align-items: start; }
+.cards-page-grid .cockpit-card-panel { grid-column: auto; grid-row: auto; }
+.cards-page-note { padding: 17px; border: 1px dashed var(--border); border-radius: 15px; color: var(--muted); font-size: 10px; }
+.spa-section[data-views="legacy"] { display: none !important; }
+.app-shell.sidebar-collapsed { grid-template-columns: 78px minmax(0,1fr); }
+.sidebar-collapsed .icon-rail { padding-right: 12px; padding-left: 12px; }
+.sidebar-collapsed .rail-brand { justify-content: center; }
+.sidebar-collapsed .rail-brand .rail-logo, .sidebar-collapsed .rail-brand-name,
+.sidebar-collapsed .rail-section-label, .sidebar-collapsed .rail-btn span,
+.sidebar-collapsed .daily-limit-card, .sidebar-collapsed .rail-profile-copy,
+.sidebar-collapsed .rail-profile-action { display: none; }
+.sidebar-collapsed .rail-nav { justify-items: center; }
+.sidebar-collapsed .rail-btn { width: 48px; height: 46px; justify-content: center; padding: 0; }
+.sidebar-collapsed .rail-profile { justify-content: center; }
+@media (max-width: 1180px) {
+  .app-shell { grid-template-columns: 220px minmax(0,1fr); }
+  .container { padding-right: 24px; padding-left: 24px; }
+  .cockpit-grid { grid-template-columns: 310px minmax(0,1fr); gap: 16px; }
+  .topbar-inner { padding-right: 24px; padding-left: 24px; }
+  .period-badges { max-width: 210px; }
+}
+@media (max-width: 900px) {
+  .app-shell { grid-template-columns: 78px minmax(0,1fr); }
+  .icon-rail { padding-right: 12px; padding-left: 12px; }
+  .rail-brand { justify-content: center; }
+  .rail-brand-name, .rail-collapse, .rail-section-label, .rail-btn span, .daily-limit-card, .rail-profile-copy, .rail-profile-action { display: none; }
+  .rail-nav { justify-items: center; }
+  .rail-btn { width: 48px; height: 46px; justify-content: center; padding: 0; }
+  .rail-profile { justify-content: center; }
+  .rail-avatar { width: 38px; height: 38px; }
+  .cockpit-grid { grid-template-columns: minmax(250px,.85fr) minmax(0,1.15fr); gap: 14px; }
+  .asset-heading { display: grid; }
+  .period-badges { max-width: none; justify-content: flex-start; }
+}
+@media (max-width: 680px) {
+  .app-shell { display: block; padding-bottom: 74px; }
+  .icon-rail { position: fixed; inset: auto 0 0; z-index: 80; width: auto; height: 62px; padding: 5px 8px; flex-direction: row; justify-content: center; border: 1px solid rgba(255,255,255,.1); border-radius: 18px 18px 0 0; box-shadow: 0 -12px 30px rgba(0,0,0,.25); }
+  .rail-brand, .rail-spacer, .rail-profile { display: none; }
+  .rail-nav { width: 100%; display: flex; justify-content: space-around; gap: 1px; }
+  .rail-section-label, .rail-btn span { display: none; }
+  .rail-btn { width: 42px; height: 42px; min-height: 42px; flex: 1 1 0; }
+  .rail-pill { border-radius: 13px; }
+  .rail-btn::after { display: none; }
+  .main-stage { width: 100%; }
+  .topbar-inner { padding: 10px 14px; gap: 6px; }
+  .cmd-trigger { min-width: 0; width: 100%; order: 2; }
+  .topbar-account-actions { margin-left: auto; }
+  .profile-shortcut-copy, .profile-shortcut > .profile-pro { display: none; }
+  .header-theme-toggle { width: 38px; min-height: 38px; padding: 0; justify-content: center; }
+  .header-theme-toggle span { display: none; }
+  .topbar-inner > .btn:not(.btn-accent) { min-height: 38px; padding: 0 9px; }
+  .topbar-inner > .btn-accent { min-height: 38px; padding: 0 10px; }
+  .container { padding: 20px 14px 28px; gap: 16px; }
+  .dashboard-welcome { align-items: flex-start; flex-direction: column; gap: 13px; }
+  .dashboard-welcome-actions { width: 100%; justify-content: flex-start; }
+  .cockpit-grid { grid-template-columns: minmax(0,1fr); grid-template-rows: auto; gap: 13px; }
+  .cockpit-card-panel, .asset-balance-panel, .cashflow-panel { grid-column: 1; grid-row: auto; }
+  .cockpit-card-panel { padding: 19px; }
+  .virtual-card-stage { margin: 24px auto 20px; max-width: 420px; }
+  .virtual-card { min-height: 205px; }
+  .asset-balance-panel, .cashflow-panel { padding: 19px; }
+  .asset-heading { display: flex; flex-direction: column; }
+  .period-badges { justify-content: flex-start; }
+  .balance-chart-box { height: 170px; }
+  .flow-heading { flex-wrap: wrap; }
+  .flow-totals { width: 100%; justify-content: flex-start; }
+  .dashboard-activity .activity-list { grid-template-columns: 1fr; }
+  .charts-grid, .profile-grid, .recurring-layout { grid-template-columns: 1fr; }
+  .workspace { grid-template-columns: 1fr; }
+}
+@media (max-width: 390px) {
+  .topbar-inner > .btn:not(.btn-accent) { display: none; }
+  .dashboard-welcome-actions .btn { flex: 1 1 auto; }
+  .balance-value { font-size: 23px; }
+  .flow-totals { gap: 12px; }
+}
 </style>
 </head>
 <body>
 <div class="app-shell">
   <aside class="icon-rail" aria-label="Ana navigasyon">
-    <button class="rail-logo" type="button" data-switch-view="cockpit" aria-label="VaultFlow genel bakış" title="VaultFlow">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M8 9.5h8v5H8zM10 12h.01M14 12h.01"/></svg>
-    </button>
+    <div class="rail-brand">
+      <button class="rail-logo" type="button" data-switch-view="cockpit" aria-label="VaultFlow genel bakış" title="VaultFlow">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M8 9.5h8v5H8zM10 12h.01M14 12h.01"/></svg>
+      </button>
+      <span class="rail-brand-name">VaultFlow<small>FINANCE, FLOWING.</small></span>
+      <button class="rail-collapse" id="rail-collapse" type="button" aria-label="Menüyü daralt" aria-expanded="true" title="Menüyü daralt">
+        <iconify-icon icon="lucide:panel-left-close"></iconify-icon>
+      </button>
+    </div>
     <nav class="rail-nav" id="rail-nav" aria-label="Görünümler">
       <div class="rail-pill" id="rail-pill" aria-hidden="true"></div>
+      <span class="rail-section-label">MENÜ</span>
       <button type="button" class="rail-btn active" data-view-target="cockpit" data-tip="Genel Bakış" aria-label="Genel Bakış">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>
+        <span>Genel Bakış</span>
       </button>
-      <button type="button" class="rail-btn" data-view-target="analytics" data-tip="Analitik" aria-label="Analitik">
+      <button type="button" class="rail-btn" data-view-target="cards" data-tip="Kartlarım" aria-label="Kartlarım">
+        <iconify-icon icon="lucide:credit-card"></iconify-icon><span>Kartlarım <small>Cards</small></span>
+      </button>
+      <button type="button" class="rail-btn" data-view-target="transactions" data-tip="Ödemeler ve İşlemler" aria-label="Ödemeler ve İşlemler">
+        <iconify-icon icon="lucide:arrow-left-right"></iconify-icon><span>Ödemeler &amp; İşlemler</span>
+      </button>
+      <button type="button" class="rail-btn" data-view-target="analytics" data-tip="Canlı Analitik" aria-label="Canlı Analitik">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/><path d="M17 6h3v3"/></svg>
+        <span>Canlı Analitik</span>
       </button>
-      <button type="button" class="rail-btn" data-view-target="budgets" data-tip="Bütçeler" aria-label="Bütçeler">
+      <button type="button" class="rail-btn" data-view-target="budgets" data-tip="Bütçe Limitleri" aria-label="Bütçe Limitleri">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 12 6.4-6.4"/></svg>
+        <span>Bütçe Limitleri</span>
       </button>
       <button type="button" class="rail-btn" data-view-target="simulator" data-tip="Simülasyon" aria-label="Simülasyon">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="8" cy="18" r="2" fill="currentColor"/></svg>
+        <span>Simülasyon</span>
       </button>
-      <button type="button" class="rail-btn" data-view-target="community" data-tip="Topluluk" aria-label="Topluluk">
+      <button type="button" class="rail-btn" data-view-target="community" data-tip="Topluluk ve Aile" aria-label="Topluluk ve Aile">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17 14a5 5 0 0 1 3.5 4.8"/></svg>
-      </button>
-      <button type="button" class="rail-btn" data-view-target="profile" data-tip="Profil" aria-label="Profil">
-        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <span>Topluluk &amp; Aile</span>
       </button>
     </nav>
     <div class="rail-spacer"></div>
-    <button class="rail-theme" id="theme-toggle" type="button" aria-label="Karanlık temaya geç" title="Tema değiştir">
-      <svg id="theme-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/></svg>
-      <span class="rail-theme-label" id="theme-toggle-label">Karanlık Mod</span>
+    <section class="daily-limit-card" aria-label="Günlük harcama limiti">
+      <div><span class="daily-limit-icon"><iconify-icon icon="lucide:wallet"></iconify-icon></span><span>Günlük Harcama Limiti</span></div>
+      <strong>₺2.500</strong>
+      <div class="daily-limit-track"><span></span></div>
+      <small>Bugün için belirlenen limit</small>
+    </section>
+    <button type="button" class="rail-profile" data-auth-open title="Hesap ve oturum" aria-label="Umut Ergün hesabı ve oturum">
+      <span class="rail-avatar"><span id="rail-avatar-initials">UE</span><span class="notif-count" id="rail-profile-notif-count" hidden>0</span></span>
+      <span class="rail-profile-copy"><strong>Umut Ergün</strong><small>Developer / Admin · PRO</small></span>
+      <iconify-icon class="rail-profile-action" icon="lucide:log-in"></iconify-icon>
     </button>
-    <button type="button" class="rail-avatar" data-auth-open title="Hesap ve oturum" aria-label="Hesap ve oturum">
-      <span id="rail-avatar-initials">U</span><span class="notif-count" id="rail-profile-notif-count" hidden>0</span>
-    </button>
-    <span class="rail-pro" id="rail-user-role">PRO</span>
   </aside>
   <div class="main-stage">
     <header class="topbar">
@@ -817,6 +1007,11 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
           <kbd class="kbd">Ctrl K</kbd>
         </button>
 
+        <button class="header-theme-toggle" id="theme-toggle" type="button" aria-label="Aydınlık temaya geç" title="Tema değiştir">
+          <svg id="theme-toggle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/></svg>
+          <span id="theme-toggle-label">Aydınlık Mod</span>
+        </button>
+
         <button class="btn" id="reset-data-btn" type="button" title="Örnek Verileri Sıfırla">
           <iconify-icon icon="lucide:rotate-ccw"></iconify-icon>
           <span class="btn-label">Sıfırla</span>
@@ -829,7 +1024,7 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
 
         <button class="btn btn-accent" id="topbar-new-tx" type="button">
           <iconify-icon icon="lucide:plus"></iconify-icon>
-          <span>Yeni İşlem</span>
+          <span>Yeni İşlem / Para Gönder</span>
         </button>
         <div class="topbar-account-actions">
           <button type="button" class="notif-action" id="topbar-notif-btn" data-switch-view="profile" aria-label="Bildirimler">
@@ -847,14 +1042,127 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
 
     <main class="container">
 
-      <section class="welcome-banner spa-section" data-views="cockpit overview" aria-label="Finansal karşılama">
+      <section class="dashboard-welcome spa-section" data-views="cockpit overview" aria-label="Finansal karşılama">
+        <div class="dashboard-welcome-copy">
+          <span class="dashboard-date"><iconify-icon icon="lucide:calendar-days"></iconify-icon><time id="dashboard-date">Bugün</time></span>
+          <h1 id="welcome-greeting">İyi akşamlar, Umut</h1>
+          <p>Finansal akışın kontrol altında</p>
+        </div>
+        <div class="dashboard-welcome-actions">
+          <button type="button" class="btn btn-statement" id="hero-export"><iconify-icon icon="lucide:download"></iconify-icon>Hesap Özeti</button>
+          <button type="button" class="btn btn-accent" id="hero-quick-add"><iconify-icon icon="lucide:arrow-up-right"></iconify-icon>Yeni İşlem / Para Gönder</button>
+        </div>
+      </section>
+
+      <section class="cockpit-grid spa-section" data-views="cockpit overview" aria-label="Finansal bento kokpiti">
+        <article class="card cockpit-card-panel" aria-label="Kartlarım">
+          <div class="cockpit-panel-head">
+            <div><h2>Kartlarım <span class="bento-caption">(Cards)</span></h2><p>Günlük ödemeler için sanal kartın</p></div>
+            <button type="button" class="btn new-card-btn" data-switch-view="cards"><iconify-icon icon="lucide:plus"></iconify-icon>Yeni Kart</button>
+          </div>
+          <div class="virtual-card-stage">
+            <div class="virtual-card" aria-label="Umut Ergün sanal banka kartı">
+              <div class="virtual-card-top">
+                <span class="virtual-card-brand">VaultFlow<small>PREMIUM DEBIT</small></span>
+                <iconify-icon class="virtual-card-contactless" icon="lucide:wifi" aria-label="Temassız ödeme"></iconify-icon>
+              </div>
+              <div class="virtual-card-chip" aria-hidden="true"></div>
+              <div class="virtual-card-number"><span class="card-number-mask">•••• •••• ••••</span> <span>4182</span></div>
+              <div class="virtual-card-bottom">
+                <span class="virtual-card-holder">Umut Ergün</span>
+                <span class="virtual-card-expiry">12/28</span>
+                <span class="virtual-card-network" aria-label="Kart ağı">V</span>
+              </div>
+            </div>
+          </div>
+          <div class="virtual-card-actions">
+            <button type="button" class="card-action" data-card-action="details" aria-pressed="false"><iconify-icon icon="lucide:eye"></iconify-icon>Detayları Göster</button>
+            <button type="button" class="card-action" data-card-action="freeze" aria-pressed="false"><iconify-icon icon="lucide:snowflake"></iconify-icon>Dondur</button>
+            <button type="button" class="card-action" data-switch-view="budgets"><iconify-icon icon="lucide:sliders-horizontal"></iconify-icon>Limit Ayarla</button>
+          </div>
+          <p class="card-state" id="virtual-card-state" aria-live="polite">Kartın kullanıma hazır</p>
+        </article>
+
+        <article class="card asset-balance-panel" aria-label="Toplam varlık bakiyesi ve bakiye trendi">
+          <div class="asset-heading">
+            <div class="balance-copy">
+              <span class="balance-label">Toplam Varlık Bakiyesi <span class="bento-caption">(Asset Balance)</span></span>
+              <div class="balance-value-row"><strong class="balance-value" id="cockpit-balance">₺0,00</strong><span class="balance-growth"><iconify-icon icon="lucide:trending-up"></iconify-icon>+12,4%</span></div>
+            </div>
+            <div class="period-badges" aria-label="Bakiye dönem özetleri">
+              <span class="period-badge">Bugün</span><span class="period-badge">Bu Hafta</span><span class="period-badge">Bu Ay</span><span class="period-badge">Bu Yıl</span>
+            </div>
+          </div>
+          <div class="balance-chart-box">
+            <canvas id="balance-chart" role="img" aria-label="Son altı aydaki kümülatif bakiye trendi"></canvas>
+            <div class="chart-empty" id="balance-empty" hidden><span>Henüz bakiye trendi oluşturacak işlem yok.</span></div>
+          </div>
+        </article>
+
+        <article class="card cashflow-panel" aria-label="Gelir ve gider akışı">
+          <div class="flow-heading">
+            <div><h2>Gelir &amp; Gider Akışı <span class="bento-caption">(Money In &amp; Out)</span></h2><p>Son altı ayın işlem görünümü</p></div>
+            <div class="flow-totals">
+              <div class="flow-total in"><span>Bu Ay Giriş</span><strong id="cockpit-income">₺0,00</strong></div>
+              <div class="flow-total out"><span>Bu Ay Çıkış</span><strong id="cockpit-expense">₺0,00</strong></div>
+              <span class="period-badge">Son 6 Ay⌄</span>
+            </div>
+          </div>
+          <div class="flow-chart-box">
+            <canvas id="cockpit-cashflow-chart" role="img" aria-label="Son altı ayın gelir ve gider sütun grafiği"></canvas>
+            <div class="chart-empty" id="cockpit-cashflow-empty" hidden><span>Son altı ayda işlem bulunamadı.</span></div>
+          </div>
+        </article>
+      </section>
+
+      <section id="cards-module" class="spa-section" data-views="cards" aria-label="Kartlarım">
+        <div class="section-head cards-page-head">
+          <h2><iconify-icon icon="lucide:credit-card"></iconify-icon>Kartlarım</h2>
+          <p>Sanal kartını görüntüle ve ödeme ayarlarını yönet.</p>
+        </div>
+        <div class="cards-page-grid">
+          <article class="card cockpit-card-panel">
+            <div class="cockpit-panel-head"><div><h2>VaultFlow Premium</h2><p>Sanal banka kartı · •••• 4182</p></div><span class="badge-live"><span class="pulse-dot"></span>Aktif</span></div>
+            <div class="virtual-card-stage">
+              <div class="virtual-card">
+                <div class="virtual-card-top"><span class="virtual-card-brand">VaultFlow<small>PREMIUM DEBIT</small></span><iconify-icon class="virtual-card-contactless" icon="lucide:wifi"></iconify-icon></div>
+                <div class="virtual-card-chip" aria-hidden="true"></div>
+                <div class="virtual-card-number">•••• •••• •••• 4182</div>
+                <div class="virtual-card-bottom"><span class="virtual-card-holder">Umut Ergün</span><span class="virtual-card-expiry">12/28</span><span class="virtual-card-network">V</span></div>
+              </div>
+            </div>
+            <div class="virtual-card-actions">
+              <button type="button" class="card-action" data-card-action="details" aria-pressed="false"><iconify-icon icon="lucide:eye"></iconify-icon>Detayları Göster</button>
+              <button type="button" class="card-action" data-card-action="freeze" aria-pressed="false"><iconify-icon icon="lucide:snowflake"></iconify-icon>Dondur</button>
+              <button type="button" class="card-action" data-switch-view="budgets"><iconify-icon icon="lucide:sliders-horizontal"></iconify-icon>Limit Ayarla</button>
+            </div>
+          </article>
+          <p class="cards-page-note">Kart işlemleri bu demo çalışma alanında görsel olarak sunulur. Yeni finans kayıtları ve bütçe limitleri ilgili modüllerde saklanmaya devam eder.</p>
+        </div>
+      </section>
+
+      <section class="dashboard-activity card spa-section" data-views="cockpit overview" aria-label="Son hareketler">
+        <div class="activity-card">
+          <div class="activity-head">
+            <h3><iconify-icon icon="lucide:activity"></iconify-icon>Son Hareketler</h3>
+            <div class="activity-tabs" id="activity-tabs" role="group" aria-label="Hareket türü filtresi">
+              <button type="button" data-activity-filter="all" aria-pressed="true">Tümü</button>
+              <button type="button" data-activity-filter="income" aria-pressed="false">Gelir</button>
+              <button type="button" data-activity-filter="expense" aria-pressed="false">Gider</button>
+            </div>
+          </div>
+          <ul class="activity-list" id="activity-list" aria-live="polite"></ul>
+        </div>
+      </section>
+
+      <section class="welcome-banner spa-section" data-views="legacy" aria-label="Finansal karşılama">
         <div class="welcome-copy">
-          <span class="welcome-eyebrow" id="welcome-greeting">VaultFlow finansal kokpit</span>
+          <span class="welcome-eyebrow" id="welcome-greeting-legacy">VaultFlow finansal kokpit</span>
           <h2>Work's always better together · Finansal akışın kontrol altında</h2>
-          <p id="welcome-summary">Bu ayki net tasarrufunuz ve nakit dengeniz burada anlık olarak güncellenir.</p>
+          <p id="welcome-summary-legacy">Bu ayki net tasarrufunuz ve nakit dengeniz burada anlık olarak güncellenir.</p>
           <div class="welcome-actions">
-            <button type="button" class="btn btn-accent" id="hero-quick-add"><iconify-icon icon="lucide:plus"></iconify-icon>Yeni İşlem Ekle</button>
-            <button type="button" class="btn btn-ghost" id="hero-export"><iconify-icon icon="lucide:download"></iconify-icon>Raporu Dışa Aktar</button>
+            <button type="button" class="btn btn-accent" id="hero-quick-add-legacy"><iconify-icon icon="lucide:plus"></iconify-icon>Yeni İşlem Ekle</button>
+            <button type="button" class="btn btn-ghost" id="hero-export-legacy"><iconify-icon icon="lucide:download"></iconify-icon>Raporu Dışa Aktar</button>
           </div>
         </div>
         <div class="welcome-status">
@@ -917,7 +1225,7 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
       </section>
 
       <!-- SECTION 1: KPI CARDS -->
-      <section class="kpi-grid spa-section" data-views="cockpit overview analytics" aria-label="Genel Bakış">
+      <section class="kpi-grid spa-section" data-views="analytics" aria-label="Genel Bakış">
         <article class="card kpi" style="--c:#3B82F6">
           <div class="kpi-head"><span>Toplam Net Bakiye</span><span class="kpi-chip"><iconify-icon icon="lucide:wallet"></iconify-icon></span></div>
           <div class="kpi-value" id="kpi-balance">₺0,00</div>
@@ -941,7 +1249,7 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
         </article>
       </section>
 
-      <div class="analytics-bento spa-section" data-views="cockpit overview analytics">
+      <div class="analytics-bento spa-section" data-views="legacy">
         <article class="dashboard-member-card" aria-label="Aktif üyeler">
           <div class="dashboard-card-head">
             <h2>Members / Aktif Üyeler</h2>
@@ -1015,6 +1323,8 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
           <button type="button" class="btn" data-switch-view="profile">Upgrade plan / Pro Aktif</button>
         </article>
 
+      </div>
+
       <section id="revenue-funnel" class="card funnel-card spa-section" data-views="cockpit overview analytics" aria-label="Gelirden birikime nakit akış hunisi">
         <div class="funnel-heading">
           <div class="funnel-title">
@@ -1069,10 +1379,9 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
           </div>
         </div>
       </section>
-      </div>
 
       <!-- SECTION 2: WORKSPACE (FORM + HISTORY) -->
-      <section class="workspace spa-section" data-views="cockpit overview transactions">
+      <section class="workspace spa-section" data-views="transactions">
         <aside class="card" id="transaction-form-card">
           <h2 class="card-title"><iconify-icon icon="lucide:plus-circle"></iconify-icon>Yeni İşlem Ekle</h2>
           <form id="transaction-form" novalidate>
@@ -1194,40 +1503,6 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
       </section>
     </main>
   </div>
-  <aside class="right-panel" aria-label="Takvim, hedefler ve son hareketler">
-          <section class="calendar-widget" aria-label="Haftalık ödeme takvimi">
-            <div class="calendar-head">
-              <h3 class="calendar-month" id="calendar-month-label">—</h3>
-              <div class="calendar-nav">
-                <button type="button" id="calendar-prev" aria-label="Önceki hafta"><iconify-icon icon="lucide:chevron-left"></iconify-icon></button>
-                <button type="button" id="calendar-next" aria-label="Sonraki hafta"><iconify-icon icon="lucide:chevron-right"></iconify-icon></button>
-              </div>
-            </div>
-            <div class="calendar-days" id="calendar-days" role="group" aria-label="Haftanın günleri"></div>
-          </section>
-          <section class="share-carousel" aria-label="Son paylaşımlar ve hedefler">
-            <div class="share-carousel-head">
-              <h3>Son Paylaşımlar &amp; Hedefler</h3>
-              <button type="button" data-switch-view="budgets" aria-label="Hedef ekle">+</button>
-            </div>
-            <div class="share-carousel-items">
-              <article class="share-mini"><div class="share-mini-cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 12 6.4-6.4"/></svg></div><strong>Tasarruf hedefi</strong></article>
-              <article class="share-mini"><div class="share-mini-cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M7 15h3"/><path d="M7 5V3h13v2"/></svg></div><strong>Aylık bütçe</strong></article>
-              <article class="share-mini"><div class="share-mini-cover"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v9h9A9 9 0 1 1 12 3Z"/><path d="M16 3.8A9 9 0 0 1 20.2 8H16z"/></svg></div><strong>Nakit akışı</strong></article>
-            </div>
-          </section>
-          <section class="activity-card" aria-label="Son işlem ve bildirim akışı">
-            <div class="activity-head">
-              <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/><path d="M20 4v3M21.5 5.5h-3"/></svg>Notifications / Son Hareketler</h3>
-              <div class="activity-tabs" id="activity-tabs" role="group" aria-label="Hareket türü filtresi">
-                <button type="button" data-activity-filter="all" aria-pressed="true">Overview</button>
-                <button type="button" data-activity-filter="income" aria-pressed="false">Shared</button>
-                <button type="button" data-activity-filter="expense" aria-pressed="false">Comments</button>
-              </div>
-            </div>
-            <ul class="activity-list" id="activity-list" aria-live="polite"></ul>
-          </section>
-  </aside>
 </div>
 
 <div class="auth-backdrop" id="auth-backdrop" aria-hidden="true" inert>
@@ -1254,7 +1529,7 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
     </div>
 
     <form class="auth-form auth-panel" id="auth-login-form" data-auth-panel="login">
-      <div class="field"><label for="auth-login-email">E-posta</label><input class="input" id="auth-login-email" name="email" type="email" autocomplete="username" placeholder="ornek@eposta.com" required></div>
+      <div class="field"><label for="auth-login-email">Kullanıcı adı veya e-posta</label><input class="input" id="auth-login-email" name="email" type="text" autocomplete="username" placeholder="umut veya umut@vaultflow.app" required></div>
       <div class="field"><label for="auth-login-password">Şifre</label><div class="auth-password"><input class="input" id="auth-login-password" name="password" type="password" autocomplete="current-password" required><button type="button" class="auth-password-toggle" data-password-toggle="auth-login-password" aria-label="Şifreyi göster" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
       <div class="auth-options">
         <label class="auth-check"><input id="auth-remember" type="checkbox" checked> Beni hatırla</label>
@@ -1262,8 +1537,8 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
       </div>
       <p class="auth-message" id="auth-login-message" aria-live="polite"></p>
       <button type="submit" class="auth-submit">Giriş Yap</button>
-      <div class="auth-separator">veya demo hesabını kullan</div>
-      <button type="button" class="auth-demo" id="auth-demo-login">Umut (Developer · PRO) Olarak Hızlı Giriş</button>
+      <div class="auth-separator">demo hesabı · umut / 123456</div>
+      <button type="button" class="auth-demo" id="auth-demo-login">Umut Ergün · Developer / Admin olarak tek tıkla giriş</button>
     </form>
 
     <form class="auth-form auth-panel" id="auth-register-form" data-auth-panel="register" hidden>
@@ -1299,6 +1574,10 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
       <button type="button" class="cmd-item" data-cmd-view="cockpit">
         <span class="cmd-item-left"><iconify-icon icon="lucide:layout-grid"></iconify-icon>Kokpit Görünümüne Geç</span>
         <kbd class="kbd">Görünüm</kbd>
+      </button>
+      <button type="button" class="cmd-item" data-cmd-view="cards">
+        <span class="cmd-item-left"><iconify-icon icon="lucide:credit-card"></iconify-icon>Kartlarım</span>
+        <kbd class="kbd">Kartlar</kbd>
       </button>
       <button type="button" class="cmd-item" data-cmd-view="overview">
         <span class="cmd-item-left"><iconify-icon icon="lucide:panels-top-left"></iconify-icon>Genel Bakış</span>
@@ -1419,6 +1698,12 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
       sub: 'Gelir, gider ve tasarruf dönüşüm oranlarınızın gerçek zamanlı görünümü.',
       icon: 'lucide:layout-grid'
     },
+    cards: {
+      crumb: 'Kartlarım',
+      title: 'Kartlarım',
+      sub: 'Sanal kartınızı görüntüleyin ve ödeme ayarlarınızı yönetin.',
+      icon: 'lucide:credit-card'
+    },
     overview: {
       crumb: 'Finansal Özet',
       title: 'Temel Finansal Göstergeler',
@@ -1476,12 +1761,45 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
     const subEl = document.getElementById('page-subtitle');
     const iconEl = document.getElementById('active-view-icon');
 
-    const railGroup = bindPillGroup('#rail-nav', '#rail-pill', '.rail-btn', 22, (el) => {
+    const railGroup = bindPillGroup('#rail-nav', '#rail-pill', '.rail-btn', 14, (el) => {
       switchView(el.dataset.viewTarget || 'cockpit', 'rail');
     });
 
     bindPillGroup('#filter-pills', '#pills-slider', '.pill', 7);
     bindPillGroup('#funnel-filters', '#funnel-slide-pill', '.funnel-filter', 8);
+
+    const dateEl = document.getElementById('dashboard-date');
+    if (dateEl) dateEl.textContent = new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    const shell = document.querySelector('.app-shell');
+    const collapseButton = document.getElementById('rail-collapse');
+    collapseButton?.addEventListener('click', () => {
+      const collapsed = shell?.classList.toggle('sidebar-collapsed') || false;
+      collapseButton.setAttribute('aria-expanded', String(!collapsed));
+      collapseButton.setAttribute('aria-label', collapsed ? 'Menüyü genişlet' : 'Menüyü daralt');
+      collapseButton.title = collapsed ? 'Menüyü genişlet' : 'Menüyü daralt';
+      requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    });
+
+    document.querySelectorAll('[data-card-action]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const pressed = button.getAttribute('aria-pressed') === 'true';
+        button.setAttribute('aria-pressed', String(!pressed));
+        const state = document.getElementById('virtual-card-state');
+        if (button.dataset.cardAction === 'freeze') {
+          button.lastChild.textContent = pressed ? 'Dondur' : 'Donduruldu';
+          if (state) {
+            state.textContent = pressed ? 'Kartın kullanıma hazır' : 'Kart geçici olarak donduruldu';
+            state.classList.toggle('is-frozen', !pressed);
+          }
+        } else {
+          button.lastChild.textContent = pressed ? 'Detayları Göster' : 'Detayları Gizle';
+          if (state) state.textContent = pressed
+            ? 'Kart numarası güvenliğiniz için maskeli tutulur'
+            : 'Kartın kullanıma hazır';
+        }
+      });
+    });
 
     function switchView(viewName, source) {
       const meta = VIEW_META[viewName] || VIEW_META.cockpit;

@@ -269,6 +269,16 @@
       if (month) month[t.type === 'income' ? 'income' : 'expense'] += t.amount;
     });
 
+    let balance = items.reduce((total, t) => {
+      if (String(t.date).slice(0, 7) >= months[0].key) return total;
+      const amount = Number(t.amount) || 0;
+      return total + (t.type === 'income' ? amount : -amount);
+    }, 0);
+    months.forEach((month) => {
+      balance += month.income - month.expense;
+      month.balance = Math.round(balance * 100) / 100;
+    });
+
     const categories = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
     return { categories, totalExpense, months };
   };
@@ -277,10 +287,17 @@
     constructor() {
       this.refs = {
         category: { canvas: document.getElementById('category-chart'), empty: document.getElementById('category-empty') },
-        cashflow: { canvas: document.getElementById('cashflow-chart'), empty: document.getElementById('cashflow-empty') }
+        cashflow: { canvas: document.getElementById('cashflow-chart'), empty: document.getElementById('cashflow-empty') },
+        balance: { canvas: document.getElementById('balance-chart'), empty: document.getElementById('balance-empty') },
+        cockpitFlow: {
+          canvas: document.getElementById('cockpit-cashflow-chart'),
+          empty: document.getElementById('cockpit-cashflow-empty')
+        }
       };
       if (!this.refs.category.canvas || !this.refs.category.empty
-        || !this.refs.cashflow.canvas || !this.refs.cashflow.empty) return;
+        || !this.refs.cashflow.canvas || !this.refs.cashflow.empty
+        || !this.refs.balance.canvas || !this.refs.balance.empty
+        || !this.refs.cockpitFlow.canvas || !this.refs.cockpitFlow.empty) return;
 
       if (typeof Chart === 'undefined') {
         Object.values(this.refs).forEach(({ canvas, empty }) => {
@@ -295,6 +312,8 @@
       Chart.defaults.font.size = 12;
       this.categoryChart = this.buildCategoryChart();
       this.cashChart = this.buildCashflowChart();
+      this.balanceChart = this.buildBalanceChart();
+      this.cockpitFlowChart = this.buildCockpitFlowChart();
       this.applyTheme(false);
       this.refresh();
 
@@ -433,7 +452,108 @@
       });
     }
 
-    /** Re-reads theme tokens from CSS variables and repaints both charts */
+    buildBalanceChart() {
+      return new Chart(this.refs.balance.canvas, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'Toplam Bakiye',
+            data: [],
+            tension: 0.42,
+            fill: true,
+            borderWidth: 3,
+            borderColor: '#6EE7B7',
+            backgroundColor: (ctx) => gradientFill(ctx.chart, '110, 231, 183', 0.28, 0.015),
+            pointRadius: 3,
+            pointHoverRadius: 6,
+            pointBorderWidth: 2,
+            pointBackgroundColor: '#C8FFE5'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          animation: { duration: 850, easing: 'easeOutQuart' },
+          scales: {
+            x: { grid: { display: false }, border: { display: false } },
+            y: {
+              grid: { color: cssVar('--grid') },
+              border: { display: false },
+              ticks: { maxTicksLimit: 4, callback: (value) => `₺${compactFmt.format(value)}` }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              ...this.tooltipBase(),
+              callbacks: { label: (ctx) => ` Bakiye: ${moneyFmt.format(ctx.parsed.y)}` }
+            }
+          }
+        },
+        plugins: [{
+          id: 'balance-point-glow',
+          afterDatasetsDraw: (chart) => {
+            const points = chart.getDatasetMeta(0).data;
+            const ctx = chart.ctx;
+            ctx.save();
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = '#6EE7B7';
+            points.forEach((point) => {
+              const { x, y } = point.getProps(['x', 'y'], true);
+              ctx.beginPath();
+              ctx.arc(x, y, 3.5, 0, Math.PI * 2);
+              ctx.fillStyle = '#D7FFEA';
+              ctx.fill();
+            });
+            ctx.restore();
+          }
+        }]
+      });
+    }
+
+    buildCockpitFlowChart() {
+      return new Chart(this.refs.cockpitFlow.canvas, {
+        type: 'bar',
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: 'Gelir', data: [], borderRadius: 999, borderSkipped: false, maxBarThickness: 18,
+              backgroundColor: (ctx) => gradientFill(ctx.chart, '110, 231, 183', 0.98, 0.34)
+            },
+            {
+              label: 'Gider', data: [], borderRadius: 999, borderSkipped: false, maxBarThickness: 18,
+              backgroundColor: (ctx) => gradientFill(ctx.chart, '19, 88, 65', 0.96, 0.36)
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          animation: { duration: 850, easing: 'easeOutQuart' },
+          scales: {
+            x: { grid: { display: false }, border: { display: false } },
+            y: {
+              grid: { color: cssVar('--grid') },
+              border: { display: false },
+              ticks: { maxTicksLimit: 3, callback: (value) => `₺${compactFmt.format(value)}` }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              ...this.tooltipBase(),
+              callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${moneyFmt.format(ctx.parsed.y)}` }
+            }
+          }
+        }
+      });
+    }
+
+    /** Re-reads theme tokens from CSS variables and repaints every chart */
     applyTheme(animate) {
       const tokens = {
         text: cssVar('--chart-text'),
@@ -462,9 +582,26 @@
       flow.options.scales.y.grid.color = tokens.grid;
       flow.data.datasets[2].pointBorderColor = tokens.surface;
 
+      const balance = this.balanceChart;
+      balance.$theme = tokens;
+      paintTooltip(balance.options.plugins.tooltip);
+      balance.options.scales.x.ticks.color = tokens.text;
+      balance.options.scales.y.ticks.color = tokens.text;
+      balance.options.scales.y.grid.color = tokens.grid;
+      balance.data.datasets[0].pointBorderColor = tokens.surface;
+
+      const cockpitFlow = this.cockpitFlowChart;
+      cockpitFlow.$theme = tokens;
+      paintTooltip(cockpitFlow.options.plugins.tooltip);
+      cockpitFlow.options.scales.x.ticks.color = tokens.text;
+      cockpitFlow.options.scales.y.ticks.color = tokens.text;
+      cockpitFlow.options.scales.y.grid.color = tokens.grid;
+
       const mode = animate ? undefined : 'none';
       cat.update(mode);
       flow.update(mode);
+      balance.update(mode);
+      cockpitFlow.update(mode);
     }
 
     setVisible(key, hasData) {
@@ -491,6 +628,19 @@
       flow.data.datasets[2].data = months.map((m) => Math.round((m.income - m.expense) * 100) / 100);
       this.setVisible('cashflow', months.some((m) => m.income || m.expense));
       flow.update();
+
+      const balance = this.balanceChart;
+      balance.data.labels = months.map((m) => m.label);
+      balance.data.datasets[0].data = months.map((m) => m.balance);
+      this.setVisible('balance', months.some((m) => m.income || m.expense));
+      balance.update();
+
+      const cockpitFlow = this.cockpitFlowChart;
+      cockpitFlow.data.labels = months.map((m) => m.label);
+      cockpitFlow.data.datasets[0].data = months.map((m) => m.income);
+      cockpitFlow.data.datasets[1].data = months.map((m) => m.expense);
+      this.setVisible('cockpitFlow', months.some((m) => m.income || m.expense));
+      cockpitFlow.update();
     }
   }
 
@@ -499,7 +649,11 @@
      ------------------------------------------------------------------------ */
   installStorageBridge();
   initReset();
-  new KpiCountUp(['kpi-balance', 'kpi-income', 'kpi-expense', 'kpi-savings-rate']);
+  new KpiCountUp([
+    'kpi-balance', 'kpi-income', 'kpi-expense',
+    'cockpit-balance', 'cockpit-income', 'cockpit-expense',
+    'kpi-savings-rate'
+  ]);
   new ListAnimator('transaction-list');
   new AnalyticsCharts();
 })();

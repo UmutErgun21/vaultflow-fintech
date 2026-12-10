@@ -12,6 +12,8 @@ const AUTH_USERS_KEY = 'vaultflow_users';
 const AUTH_SESSION_KEY = 'vaultflow_session';
 const AUTH_INITIALIZED_KEY = 'vaultflow_auth_initialized';
 const DEMO_EMAIL = 'umut@vaultflow.local';
+const DEMO_LOGIN_SALT = '7661756c74666c6f772d64656d6f2d31';
+const DEMO_LOGIN_HASH = '065b16da65538d332f4dfa833d76983f7941d2ebdf640798379f6f288e9affe8';
 const DEFAULT_CATEGORY = 'Diğer';
 
 /** Category registry: display name -> icon + accent color */
@@ -232,6 +234,9 @@ class VaultFlowApp {
       balance: document.getElementById('kpi-balance'),
       income: document.getElementById('kpi-income'),
       expense: document.getElementById('kpi-expense'),
+      cockpitBalance: document.getElementById('cockpit-balance'),
+      cockpitIncome: document.getElementById('cockpit-income'),
+      cockpitExpense: document.getElementById('cockpit-expense'),
       rate: document.getElementById('kpi-savings-rate'),
       bar: document.getElementById('savings-bar'),
       meter: document.getElementById('savings-meter'),
@@ -372,18 +377,37 @@ class VaultFlowApp {
       this.authUsers = users.filter((user) => user && typeof user === 'object'
         && typeof user.id === 'string' && typeof user.email === 'string' && typeof user.name === 'string');
 
+      let usersChanged = false;
       let demoUser = this.authUsers.find((user) => user.email.toLowerCase() === DEMO_EMAIL);
       if (!demoUser) {
         demoUser = {
           id: 'vaultflow-demo-developer',
-          name: 'Umut',
+          name: 'Umut Ergün',
           email: DEMO_EMAIL,
           role: 'developer',
           isDemo: true,
+          passwordSalt: DEMO_LOGIN_SALT,
+          passwordHash: DEMO_LOGIN_HASH,
           createdAt: Date.now()
         };
         this.authUsers.push(demoUser);
-        if (!writeStoredJSON(AUTH_USERS_KEY, this.authUsers)) throw new Error('Demo kullanıcı kaydedilemedi.');
+        usersChanged = true;
+      } else if (!demoUser.passwordSalt || !demoUser.passwordHash) {
+        demoUser = {
+          ...demoUser,
+          name: demoUser.isDemo ? 'Umut Ergün' : demoUser.name,
+          passwordSalt: DEMO_LOGIN_SALT,
+          passwordHash: DEMO_LOGIN_HASH
+        };
+        this.authUsers = this.authUsers.map((user) => user.id === demoUser.id ? demoUser : user);
+        usersChanged = true;
+      } else if (demoUser.isDemo && demoUser.name !== 'Umut Ergün') {
+        demoUser = { ...demoUser, name: 'Umut Ergün' };
+        this.authUsers = this.authUsers.map((user) => user.id === demoUser.id ? demoUser : user);
+        usersChanged = true;
+      }
+      if (usersChanged && !writeStoredJSON(AUTH_USERS_KEY, this.authUsers)) {
+        throw new Error('Demo kullanıcı bilgileri kaydedilemedi.');
       }
 
       const initialized = localStorage.getItem(AUTH_INITIALIZED_KEY) === 'true';
@@ -445,7 +469,7 @@ class VaultFlowApp {
   }
 
   authRoleLabel(user) {
-    return user?.role === 'developer' ? 'Developer · PRO' : 'Bireysel Kullanıcı';
+    return user?.role === 'developer' ? 'Developer / Admin · PRO' : 'Bireysel Kullanıcı';
   }
 
   authInitials(name) {
@@ -555,7 +579,8 @@ class VaultFlowApp {
 
   async handleAuthLogin(event) {
     event.preventDefault();
-    const email = this.dom.authLoginEmail?.value.trim().toLowerCase() || '';
+    const login = this.dom.authLoginEmail?.value.trim().toLowerCase() || '';
+    const email = ['umut', 'umut@vaultflow.app', DEMO_EMAIL].includes(login) ? DEMO_EMAIL : login;
     const password = this.dom.authLoginPassword?.value || '';
     const user = this.authUsers.find((entry) => entry.email.toLowerCase() === email);
     if (!email || !password) {
@@ -755,7 +780,7 @@ class VaultFlowApp {
   }
 
   initTheme() {
-    let theme = 'light';
+    let theme = 'dark';
     try {
       const savedTheme = localStorage.getItem('vaultflow_theme');
       if (savedTheme === 'light' || savedTheme === 'dark') theme = savedTheme;
@@ -1040,9 +1065,15 @@ class VaultFlowApp {
 
   renderKPIs() {
     const { balance, income, expense, rate } = this.computeSummary();
-    if (this.dom.balance) this.dom.balance.textContent = (balance < 0 ? '−' : '') + moneyFormatter.format(Math.abs(balance));
-    if (this.dom.income) this.dom.income.textContent = moneyFormatter.format(income);
-    if (this.dom.expense) this.dom.expense.textContent = moneyFormatter.format(expense);
+    const balanceText = (balance < 0 ? '−' : '') + moneyFormatter.format(Math.abs(balance));
+    const incomeText = moneyFormatter.format(income);
+    const expenseText = moneyFormatter.format(expense);
+    if (this.dom.balance) this.dom.balance.textContent = balanceText;
+    if (this.dom.income) this.dom.income.textContent = incomeText;
+    if (this.dom.expense) this.dom.expense.textContent = expenseText;
+    if (this.dom.cockpitBalance) this.dom.cockpitBalance.textContent = balanceText;
+    if (this.dom.cockpitIncome) this.dom.cockpitIncome.textContent = incomeText;
+    if (this.dom.cockpitExpense) this.dom.cockpitExpense.textContent = expenseText;
     if (this.dom.rate) this.dom.rate.textContent = `%${percentFormatter.format(rate)}`;
     if (this.dom.dashboardIncome) this.dom.dashboardIncome.textContent = moneyFormatter.format(income);
     if (this.dom.dashboardSavings) {
@@ -1098,7 +1129,7 @@ class VaultFlowApp {
     const greeting = hour < 12 ? 'Günaydın' : hour < 18 ? 'İyi günler' : 'İyi akşamlar';
     const { balance, income, expense } = this.computeSummary();
     const savings = income - expense;
-    if (this.dom.welcomeGreeting) this.dom.welcomeGreeting.textContent = `${greeting}, finansal kokpitin hazır`;
+    if (this.dom.welcomeGreeting) this.dom.welcomeGreeting.textContent = `${greeting}, ${this.currentUser?.name || 'Umut'}`;
     if (this.dom.welcomeSummary) {
       this.dom.welcomeSummary.textContent = `Bu ayki net tasarrufun ${moneyFormatter.format(savings)}; toplam nakit bakiyen ${moneyFormatter.format(balance)}.`;
     }
