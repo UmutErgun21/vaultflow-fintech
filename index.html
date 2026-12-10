@@ -882,6 +882,52 @@ html[data-theme="dark"] {
 .saas-page-card { min-width: 0; padding: 20px; }
 .saas-page-card h3 { margin: 0 0 7px; font-size: 13px; }
 .saas-page-card > p { margin: 0 0 14px; color: var(--muted); font-size: 10px; line-height: 1.55; }
+.about-page { min-width: 0; display: grid; gap: 18px; }
+.about-hero {
+  position: relative; min-width: 0; padding: clamp(24px,4vw,42px); overflow: hidden;
+  border: 1px solid rgba(255,255,255,.11); border-radius: 22px;
+  background: radial-gradient(ellipse at 92% 6%,rgba(110,231,183,.22),transparent 36%),linear-gradient(135deg,#0F3D36,#092820);
+  color: #F4FFF9; box-shadow: 0 18px 42px rgba(8,45,36,.16);
+}
+.about-hero::after { position: absolute; right: -56px; bottom: -132px; width: 280px; height: 280px; border: 1px solid rgba(167,243,208,.16); border-radius: 50%; content: ""; box-shadow: 0 0 0 26px rgba(167,243,208,.035),0 0 0 54px rgba(167,243,208,.025); pointer-events: none; }
+.about-hero-content { position: relative; z-index: 1; max-width: 850px; }
+.about-eyebrow { display: inline-flex; align-items: center; gap: 7px; color: #A7F3D0; font-size: 9px; font-weight: 850; letter-spacing: .14em; text-transform: uppercase; }
+.about-eyebrow svg { width: 14px; height: 14px; }
+.about-hero h2 { max-width: 800px; margin: 14px 0 0; color: #F4FFF9; font-size: clamp(25px,3vw,39px); font-weight: 820; letter-spacing: -1.15px; line-height: 1.16; }
+.about-hero p { max-width: 760px; margin: 12px 0 0; color: #D0E8DE; font-size: 12px; line-height: 1.75; }
+.about-hero-meta { margin-top: 21px; display: flex; flex-wrap: wrap; gap: 8px; }
+.about-hero-meta span { padding: 7px 10px; border: 1px solid rgba(224,255,239,.16); border-radius: 999px; background: rgba(255,255,255,.07); color: #DBF6E9; font-size: 9px; font-weight: 700; }
+.about-section-heading { margin: 0 0 12px; color: var(--text); font-size: 14px; font-weight: 800; letter-spacing: -.15px; }
+.about-feature-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 13px; }
+.about-feature-card { min-width: 0; min-height: 178px; padding: 19px; }
+.about-feature-icon { width: 38px; height: 38px; margin-bottom: 15px; display: grid; place-items: center; border: 1px solid rgba(16,185,129,.15); border-radius: 12px; background: color-mix(in srgb,var(--primary) 12%,var(--surface)); color: var(--primary); }
+.about-feature-icon svg { width: 19px; height: 19px; }
+.about-feature-card h3 { margin: 0; color: var(--text); font-size: 11px; font-weight: 800; line-height: 1.45; }
+.about-feature-card p { margin: 8px 0 0; color: var(--muted); font-size: 9px; line-height: 1.65; }
+.about-architecture-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; align-items: stretch; }
+.about-detail-card { min-width: 0; padding: 22px; }
+.about-detail-heading { margin-bottom: 17px; display: flex; align-items: center; gap: 11px; }
+.about-detail-icon { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; border-radius: 13px; background: color-mix(in srgb,var(--primary) 12%,var(--surface)); color: var(--primary); }
+.about-detail-icon svg { width: 20px; height: 20px; }
+.about-detail-heading h3 { margin: 0; color: var(--text); font-size: 13px; font-weight: 800; }
+.about-detail-heading p { margin: 4px 0 0; color: var(--muted); font-size: 9px; }
+.about-stack-list { margin: 0; padding: 0; display: grid; gap: 9px; list-style: none; }
+.about-stack-list li { min-width: 0; display: flex; align-items: flex-start; gap: 9px; color: var(--muted); font-size: 10px; line-height: 1.55; }
+.about-stack-list svg { width: 15px; height: 15px; margin-top: 1px; flex: 0 0 15px; color: var(--primary); }
+.about-stack-list strong { color: var(--text); font-weight: 750; }
+.about-developer { display: flex; align-items: center; gap: 13px; }
+.about-developer-avatar { width: 52px; height: 52px; flex: 0 0 52px; display: grid; place-items: center; border: 2px solid color-mix(in srgb,var(--primary) 38%,transparent); border-radius: 17px; background: linear-gradient(145deg,#D8EEE7,#A7D4C2); color: #0F3D36; font-size: 14px; font-weight: 850; }
+.about-developer-copy { min-width: 0; }
+.about-developer-copy strong { display: block; color: var(--text); font-size: 13px; font-weight: 800; }
+.about-developer-copy span { display: block; margin-top: 4px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+.about-version { margin: 18px 0 0; padding: 11px 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface-soft); }
+.about-version span { color: var(--muted); font-size: 9px; font-weight: 700; }
+.about-version strong { padding: 5px 8px; border-radius: 999px; background: color-mix(in srgb,var(--primary) 14%,var(--surface)); color: var(--primary); font: 800 9px var(--mono); }
+.about-links { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 9px; }
+.about-links a { min-height: 37px; padding: 0 12px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface); color: var(--text); font-size: 9px; font-weight: 750; text-decoration: none; transition: border-color .18s ease,transform .18s ease,background .18s ease; }
+.about-links a:hover { transform: translateY(-1px); border-color: color-mix(in srgb,var(--primary) 45%,var(--border)); background: var(--surface-soft); }
+.about-links a:first-child { border-color: transparent; background: #0F3D36; color: #F4FFF9; }
+.about-links svg { width: 15px; height: 15px; }
 .saas-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end; gap: 10px; }
 .saas-form .field { margin: 0; }
 .saas-form .span-all { grid-column: 1 / -1; }
@@ -967,6 +1013,9 @@ html[data-theme="dark"] {
 .cards-page-grid .cockpit-card-panel { grid-column: auto; grid-row: auto; }
 .cards-page-note { padding: 17px; border: 1px dashed var(--border); border-radius: 15px; color: var(--muted); font-size: 10px; }
 .spa-section[data-views="legacy"] { display: none !important; }
+@media (max-width: 1050px) {
+  .about-feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
 @media (max-width: 1180px) {
   .app-shell { grid-template-columns: 94px minmax(0,1fr); }
   .container { padding-right: 24px; padding-left: 24px; }
@@ -1007,6 +1056,7 @@ html[data-theme="dark"] {
   .container { padding: 20px 14px 28px; gap: 16px; }
   .dashboard-welcome { align-items: flex-start; flex-direction: column; gap: 13px; }
   .dashboard-welcome-actions { width: 100%; justify-content: flex-start; }
+  .about-architecture-grid { grid-template-columns: minmax(0,1fr); }
   .cockpit-grid { grid-template-columns: minmax(0,1fr); grid-template-rows: auto; gap: 13px; }
   .cockpit-card-panel, .asset-balance-panel, .cashflow-panel, .category-insight-panel { grid-column: 1; grid-row: auto; }
   .dashboard-kpi-grid, .dashboard-three-grid, .saas-page-grid { grid-template-columns: minmax(0,1fr); }
@@ -1034,6 +1084,7 @@ html[data-theme="dark"] {
   .dashboard-welcome-actions .btn { flex: 1 1 auto; }
   .balance-value { font-size: 23px; }
   .flow-totals { gap: 12px; }
+  .about-feature-grid { grid-template-columns: minmax(0,1fr); }
 }
 </style>
 </head>
@@ -1106,6 +1157,10 @@ html[data-theme="dark"] {
       <button type="button" class="rail-btn" data-view-target="reports" data-tip="Raporlar, PDF & CSV Merkezi" aria-label="Raporlar, PDF ve CSV Merkezi">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8m-8 4h8"/></svg>
         <span>Raporlar, PDF &amp; CSV Merkezi</span>
+      </button>
+      <button type="button" class="rail-btn" data-view-target="about" data-tip="Hakkımızda &amp; Mimari" aria-label="Hakkımızda ve Sistem Mimarisi">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3.5 7.5 12 12l8.5-4.5L12 3Z"/><path d="m5 10 7 3.7 7-3.7M5 14l7 3.7 7-3.7M5 18l7 3 7-3"/></svg>
+        <span>Hakkımızda &amp; Mimari</span>
       </button>
     </nav>
     <div class="rail-spacer"></div>
@@ -1701,6 +1756,85 @@ html[data-theme="dark"] {
         </div>
       </section>
 
+      <section id="about-module" class="spa-section" data-views="about" aria-label="Hakkımızda ve sistem mimarisi">
+        <div class="about-page">
+          <section class="about-hero" aria-labelledby="about-title">
+            <div class="about-hero-content">
+              <span class="about-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/></svg>VİZYON &amp; PROJE ÖZETİ</span>
+              <h2 id="about-title">VaultFlow — Yeni Nesil Kişisel Finans &amp; Nakit Akışı Simülasyon Platformu</h2>
+              <p>Bireylerin ve serbest çalışanların gelir-gider dengesini, nakit akışı hunisini, kategori bazlı bütçe limitlerini ve 12 aylık gelecek projeksiyonlarını tek bir kokpitte yönetmesini sağlayan modern SaaS finans uygulaması.</p>
+              <div class="about-hero-meta"><span>Finansal kontrol</span><span>Nakit akışı analitiği</span><span>12 aylık projeksiyon</span></div>
+            </div>
+          </section>
+
+          <section aria-labelledby="about-capabilities-title">
+            <h2 id="about-capabilities-title" class="about-section-heading">Temel Yetenekler &amp; Modüller</h2>
+            <div class="about-feature-grid">
+              <article class="card about-feature-card">
+                <span class="about-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4v16h18"/><path d="m6 15 4-4 3 3 6-7"/><path d="M15 7h4v4"/></svg></span>
+                <h3>Canlı Nakit Akışı &amp; Huni Analitiği</h3>
+                <p>Gelirden net tasarrufa dönüşüm oranlarını tek bakışta ve gerçek zamanlı görselleştirme.</p>
+              </article>
+              <article class="card about-feature-card">
+                <span class="about-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M6 16l4-5 3 3 5-8"/><path d="M15 6h3v3"/><circle cx="6" cy="16" r="1" fill="currentColor"/></svg></span>
+                <h3>12 Aylık Gelecek Projeksiyonu &amp; Simülasyon</h3>
+                <p>“What-If” senaryolarıyla tasarruf ve birikim hedeflerini test etme ve karşılaştırma.</p>
+              </article>
+              <article class="card about-feature-card">
+                <span class="about-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 9h18M7 15h3"/><path d="m16 14 1.5 1.5L20 13"/></svg></span>
+                <h3>Akıllı Bütçe &amp; Abonelik Takibi</h3>
+                <p>Kategori limitleri, düzenli ödemeler ve sanal kart kontrollerini aynı finansal akışta yönetme.</p>
+              </article>
+              <article class="card about-feature-card">
+                <span class="about-feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 4v16M16 4v16M3 9h5m8 0h5M3 15h5m8 0h5"/></svg></span>
+                <h3>Çift Tema &amp; Responsive Bento UI</h3>
+                <p>Karanlık/aydınlık tema, Apple tarzı yüzen navigasyon ve sıfır gecikmeli istemci taraflı veri motoru.</p>
+              </article>
+            </div>
+          </section>
+
+          <section aria-labelledby="about-architecture-title">
+            <h2 id="about-architecture-title" class="about-section-heading">Teknik Mimari &amp; Geliştirici</h2>
+            <div class="about-architecture-grid">
+              <article class="card about-detail-card">
+                <div class="about-detail-heading">
+                  <span class="about-detail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-11-2 14"/></svg></span>
+                  <div><h3>Teknoloji Yığını</h3><p>Hafif, modüler ve istemci odaklı mimari</p></div>
+                </div>
+                <ul class="about-stack-list">
+                  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span><strong>Vanilla JavaScript (ES6+)</strong> — modüler mimari</span></li>
+                  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span><strong>HTML5 &amp; Modern CSS3</strong> — Bento Grid ve Glassmorphism</span></li>
+                  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span><strong>Özel SVG veri görselleştirme motoru</strong></span></li>
+                  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span><strong>LocalStorage</strong> — istemci taraflı state yönetimi</span></li>
+                  <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg><span><strong>Vercel CI/CD</strong> — dağıtım akışı</span></li>
+                </ul>
+              </article>
+              <article class="card about-detail-card">
+                <div class="about-detail-heading">
+                  <span class="about-detail-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/><path d="m16 3 2 2 3-3"/></svg></span>
+                  <div><h3>Geliştirici &amp; Sürüm</h3><p>Ürün tasarımı ve kullanıcı deneyimi</p></div>
+                </div>
+                <div class="about-developer">
+                  <span class="about-developer-avatar" aria-hidden="true">UE</span>
+                  <div class="about-developer-copy"><strong>Umut Hakan Ergün</strong><span>Frontend &amp; UI/UX Developer</span></div>
+                </div>
+                <div class="about-version"><span>Mevcut sürüm</span><strong>v2.2 Enterprise Bento Edition</strong></div>
+                <div class="about-links">
+                  <a href="https://github.com/UmutErgun21/vaultflow-fintech" target="_blank" rel="noopener noreferrer" aria-label="VaultFlow GitHub deposunu yeni sekmede aç">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 6v-3.9a3.4 3.4 0 0 0-.9-2.7c3-.3 6.1-1.5 6.1-6.7a5.2 5.2 0 0 0-1.4-3.6 4.8 4.8 0 0 0-.1-3.6S17.5 1.2 15 3a13.2 13.2 0 0 0-7 0C5.5 1.2 4.3 1.5 4.3 1.5a4.8 4.8 0 0 0-.1 3.6 5.2 5.2 0 0 0-1.4 3.6c0 5.2 3.1 6.4 6.1 6.7A3.4 3.4 0 0 0 8 18v4"/></svg>
+                    GitHub
+                  </a>
+                  <a href="./" target="_blank" rel="noopener noreferrer" aria-label="VaultFlow canlı demosunu yeni sekmede aç">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7m-1-6-9 9"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></svg>
+                    Canlı Demo
+                  </a>
+                </div>
+              </article>
+            </div>
+          </section>
+        </div>
+      </section>
+
       <section id="recurring-module" class="spa-section" data-views="recurring" aria-label="Düzenli gelir ve sabit giderler">
         <div class="section-head">
           <h2><iconify-icon icon="lucide:repeat"></iconify-icon>Düzenli Gelir ve Sabit Giderler</h2>
@@ -2023,6 +2157,12 @@ html[data-theme="dark"] {
       title: 'Raporlar, PDF & CSV Merkezi',
       sub: 'Yerel finans hareketlerinizi özetleyin, CSV indirin veya PDF yazdırın.',
       icon: 'lucide:file-chart-column-increasing'
+    },
+    about: {
+      crumb: 'Hakkımızda & Mimari',
+      title: 'VaultFlow Hakkında',
+      sub: 'Ürün vizyonu, finansal modüller ve sistem mimarisine genel bakış.',
+      icon: 'lucide:layers-3'
     },
     profile: {
       crumb: 'Profil & Hesap Merkezi',
