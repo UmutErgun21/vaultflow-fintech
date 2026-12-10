@@ -709,6 +709,14 @@ html[data-theme="dark"] .profile-plan-card { background: linear-gradient(135deg,
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+@media print {
+  .icon-rail, .topbar, .dashboard-welcome-actions, .saas-report-actions, .btn, .cmd-backdrop, .auth-backdrop { display: none !important; }
+  .app-shell { display: block !important; }
+  .main-stage { width: 100% !important; padding: 0 !important; }
+  .container { max-width: none !important; padding: 0 !important; }
+  .spa-section.is-hidden { display: none !important; }
+  body, .card { color: #111 !important; background: #fff !important; box-shadow: none !important; }
+}
 
 html[data-theme="dark"] {
   --bg: #071A16;
@@ -741,7 +749,11 @@ html[data-theme="dark"] {
 .rail-brand { width: 100%; min-width: 0; margin: 1px 0 8px; display: flex; justify-content: center; }
 .rail-logo { width: 42px; height: 42px; flex: 0 0 42px; margin: 0; border-color: rgba(255,255,255,.17); border-radius: 14px; background: rgba(255,255,255,.09); color: #E8FFF4; }
 .rail-brand-name, .rail-collapse, .rail-section-label, .daily-limit-card, .rail-profile-copy, .rail-profile-action { display: none; }
-.rail-nav { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 9px; }
+.rail-nav {
+  width: 100%; min-height: 0; flex: 1 1 auto; display: flex; flex-direction: column; align-items: center; gap: 9px;
+  overflow-x: hidden; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none;
+}
+.rail-nav::-webkit-scrollbar { display: none; }
 .rail-pill { inset: 0; border: 0; border-radius: 50%; background: #6EE7B7; box-shadow: 0 7px 22px rgba(32,192,132,.2); }
 .rail-btn {
   width: 46px; height: 46px; min-height: 46px; padding: 0; flex: 0 0 46px;
@@ -752,7 +764,7 @@ html[data-theme="dark"] {
 .rail-btn.active, .rail-btn.active:hover, .rail-btn.active:focus-visible { color: #06241E; background: transparent; }
 .rail-btn:hover, .rail-btn:focus-visible { color: #F1FAF5; background: rgba(255,255,255,.11); }
 .rail-btn::after {
-  left: calc(100% + 12px); top: 50%; width: max-content; max-width: 220px;
+  position: fixed; left: 108px; top: var(--rail-tip-top,50%); width: max-content; max-width: 220px;
   padding: 8px 11px; border: 1px solid rgba(255,255,255,.12); border-radius: 11px;
   background: rgba(9,28,25,.96); color: #F8FAFC; font-size: 11px; font-weight: 650;
   line-height: 1.35; white-space: normal; box-shadow: 0 12px 30px rgba(0,0,0,.25);
@@ -791,13 +803,110 @@ html[data-theme="dark"] {
 .dashboard-date iconify-icon { color: var(--primary); font-size: 13px; }
 .dashboard-welcome h1 { margin: 12px 0 0; color: var(--text); font-size: clamp(24px,2.4vw,34px); font-weight: 800; letter-spacing: -.9px; line-height: 1.15; }
 .dashboard-welcome p { margin: 7px 0 0; color: var(--muted); font-size: 11px; }
+.welcome-live-summary { margin-top: 13px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--muted); font-size: 9px; }
+.welcome-live-summary > strong { color: var(--text); font: 800 17px var(--mono); }
+.welcome-live-summary .dashboard-kpi-chip { display: inline-flex; gap: 5px; align-items: center; }
+.dashboard-target-input { width: 100px; min-height: 27px; padding: 4px 6px; font-size: 9px; }
+.card-limit-summary { margin: -8px 0 16px; }
+.card-limit-summary > div:first-child { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 8px; }
+.card-limit-summary strong { color: var(--text); font: 700 9px var(--mono); }
+.card-limit-track { height: 5px; margin-top: 6px; overflow: hidden; border-radius: 999px; background: rgba(255,255,255,.14); }
+.card-limit-track span { height: 100%; display: block; border-radius: inherit; background: linear-gradient(90deg,#34D399,#6EE7B7); }
+.dashboard-welcome-actions { max-width: 660px; }
+.dashboard-welcome-actions .btn { font-size: 9px; }
 .dashboard-welcome-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .dashboard-welcome-actions .btn { min-height: 42px; }
 .btn-statement { border-color: var(--border); background: var(--surface); color: var(--text); }
 .btn-statement:hover { background: var(--surface-soft); }
 .cockpit-grid { min-width: 0; display: grid; grid-template-columns: 360px minmax(0,1fr); grid-template-rows: minmax(250px,1fr) minmax(230px,auto); gap: 20px 24px; align-items: stretch; }
+.dashboard-kpi-grid { min-width: 0; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; }
+.dashboard-kpi-grid::before { content: "KATMAN 2 · CANLI KPI & MİKRO TRENDLER"; grid-column: 1 / -1; color: var(--muted); font: 750 8px var(--mono); letter-spacing: .12em; }
+.dashboard-kpi-card { min-width: 0; padding: 17px; }
+.dashboard-kpi-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 10px; font-weight: 700; }
+.dashboard-kpi-card strong { display: block; margin-top: 11px; color: var(--text); font: 800 clamp(18px,2vw,25px)/1.2 var(--mono); overflow-wrap: anywhere; }
+.dashboard-kpi-foot { margin-top: 9px; display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 9px; }
+.dashboard-kpi-chip { padding: 4px 7px; border-radius: 999px; background: rgba(110,231,183,.12); color: var(--primary); font-size: 8px; font-weight: 800; white-space: nowrap; }
+.dashboard-kpi-meter { height: 5px; margin-top: 11px; overflow: hidden; border-radius: 999px; background: var(--surface-soft); }
+.dashboard-kpi-meter span { height: 100%; display: block; border-radius: inherit; background: linear-gradient(90deg,#34D399,#6EE7B7); transition: width .35s ease; }
+.dashboard-kpi-spark { width: 58px; height: 23px; color: var(--primary); }
+.cockpit-grid { grid-template-columns: 360px minmax(0,1.35fr) minmax(225px,.78fr); }
 .cockpit-grid > * { min-width: 0; margin: 0; }
 .cockpit-card-panel { grid-column: 1; grid-row: 1 / span 2; padding: 22px; }
+.asset-balance-panel { grid-column: 2; grid-row: 1; }
+.cashflow-panel { grid-column: 2; grid-row: 2; }
+.category-insight-panel { grid-column: 3; grid-row: 1 / span 2; padding: 20px; }
+.category-insight-chart { position: relative; height: 180px; margin: 12px 0; }
+.category-insight-list { margin: 0; padding: 0; display: grid; gap: 9px; list-style: none; }
+.category-insight-list li { display: grid; grid-template-columns: 9px minmax(0,1fr) auto; align-items: center; gap: 7px; color: var(--muted); font-size: 9px; }
+.category-insight-list i { width: 8px; height: 8px; border-radius: 50%; background: var(--category-color,var(--primary)); }
+.category-insight-list strong { color: var(--text); font: 700 9px var(--mono); }
+.dashboard-trend-head { margin: 15px 0 7px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dashboard-trend-head h3 { margin: 0; font-size: 10px; }
+.dashboard-trend-period { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-soft); }
+.dashboard-trend-period button { padding: 5px 7px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 8px; font-weight: 750; cursor: pointer; }
+.dashboard-trend-period button[aria-pressed="true"] { background: var(--surface-mint); color: var(--primary); }
+.dashboard-trend-chart-box { position: relative; height: 170px; }
+.dashboard-layer { min-width: 0; display: grid; gap: 13px; }
+.dashboard-layer-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dashboard-layer-heading h2 { margin: 0; font-size: 14px; }
+.dashboard-layer-heading p { margin: 4px 0 0; color: var(--muted); font-size: 9px; }
+.dashboard-three-grid { min-width: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
+.dashboard-mini-panel { min-width: 0; padding: 18px; }
+.dashboard-mini-panel h3 { margin: 0; font-size: 11px; }
+.dashboard-mini-panel > p { margin: 5px 0 13px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+.dashboard-goal-list, .dashboard-upcoming-list, .dashboard-market-list, .dashboard-insight-list { margin: 0; padding: 0; display: grid; gap: 10px; list-style: none; }
+.dashboard-goal-row { display: grid; gap: 6px; }
+.dashboard-goal-meta, .dashboard-upcoming-row { display: flex; justify-content: space-between; align-items: center; gap: 9px; color: var(--muted); font-size: 9px; }
+.dashboard-goal-meta strong, .dashboard-upcoming-row strong { color: var(--text); font-size: 9px; }
+.dashboard-goal-track { height: 6px; overflow: hidden; border-radius: 999px; background: var(--surface-soft); }
+.dashboard-goal-track span { height: 100%; display: block; border-radius: inherit; background: linear-gradient(90deg,#10B981,#6EE7B7); }
+.dashboard-market-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 8px; color: var(--muted); font-size: 9px; }
+.dashboard-market-row strong { color: var(--text); font: 700 9px var(--mono); }
+.dashboard-market-change { color: var(--income); font-size: 8px; font-weight: 750; }
+.dashboard-disclaimer { margin-top: 12px; padding-top: 9px; border-top: 1px solid var(--border); color: var(--muted); font-size: 8px; line-height: 1.5; }
+.dashboard-insight-list li { display: flex; align-items: flex-start; gap: 9px; padding: 10px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-soft); color: var(--text); font-size: 9px; line-height: 1.5; }
+.dashboard-insight-list i { flex: 0 0 auto; color: var(--primary); font-style: normal; }
+.dashboard-health-score { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.dashboard-health-score strong { color: var(--primary); font: 800 24px var(--mono); }
+.dashboard-history-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.dashboard-history-tools .input { min-width: 150px; flex: 1 1 180px; }
+.dashboard-table-wrap { width: 100%; overflow-x: auto; }
+.dashboard-table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+.dashboard-table th { padding: 9px 10px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 8px; font-weight: 750; text-transform: uppercase; }
+.dashboard-table td { padding: 11px 10px; border-bottom: 1px solid var(--border); color: var(--text); font-size: 9px; }
+.dashboard-table tbody tr:last-child td { border-bottom: 0; }
+.dashboard-table .dashboard-table-amount { font: 750 9px var(--mono); text-align: right; }
+.dashboard-community-note { padding: 12px; border: 1px dashed var(--border); border-radius: 11px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+.saas-page-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.saas-page-grid > .span-all { grid-column: 1 / -1; }
+.saas-page-card { min-width: 0; padding: 20px; }
+.saas-page-card h3 { margin: 0 0 7px; font-size: 13px; }
+.saas-page-card > p { margin: 0 0 14px; color: var(--muted); font-size: 10px; line-height: 1.55; }
+.saas-form { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end; gap: 10px; }
+.saas-form .field { margin: 0; }
+.saas-form .span-all { grid-column: 1 / -1; }
+.saas-data-list { display: grid; gap: 8px; }
+.saas-data-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 10px; padding: 11px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface-soft); }
+.saas-data-row strong { display: block; overflow: hidden; color: var(--text); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.saas-data-row small { display: block; margin-top: 4px; color: var(--muted); font-size: 8px; }
+.saas-data-row .saas-row-value { color: var(--text); font: 700 10px var(--mono); text-align: right; }
+.saas-empty { padding: 15px; border: 1px dashed var(--border); border-radius: 11px; color: var(--muted); font-size: 9px; text-align: center; }
+.saas-row-actions { display: flex; gap: 5px; }
+.saas-row-actions { flex-wrap: wrap; }
+.saas-row-actions .debt-payment-input { width: 90px; min-height: 30px; padding: 5px 7px; font-size: 8px; }
+.saas-row-actions button { min-height: 30px; padding: 0 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--muted); font-size: 8px; cursor: pointer; }
+.saas-row-actions button:hover { border-color: var(--primary); color: var(--primary); }
+.saas-market-card { padding: 16px; display: grid; gap: 9px; }
+.saas-market-card strong { font: 750 15px var(--mono); }
+.saas-report-actions { display: flex; flex-wrap: wrap; gap: 9px; }
+.market-watch-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px; }
+.market-watch-options label { padding: 11px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-soft); color: var(--text); font-size: 9px; }
+.market-watch-options input { margin-right: 6px; accent-color: #34D399; }
+.market-provider-state { margin: 8px 0 14px; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 10px; }
+.market-provider-state .pulse-dot { background: #F59A7A; }
+.dashboard-kpi-chip.is-expense-alert { background: rgba(244,63,94,.12); color: #FB7185; }
+.dashboard-layer-marker { color: var(--muted); font: 750 8px var(--mono); letter-spacing: .12em; }
+.dashboard-layer-three-marker { margin: 2px 0 -7px; }
 .cockpit-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .cockpit-panel-head h2, .asset-heading h2, .flow-heading h2 { margin: 0; font-size: 13px; font-weight: 800; }
 .cockpit-panel-head p, .flow-heading p { margin: 4px 0 0; color: var(--muted); font-size: 9px; }
@@ -861,41 +970,52 @@ html[data-theme="dark"] {
 @media (max-width: 1180px) {
   .app-shell { grid-template-columns: 94px minmax(0,1fr); }
   .container { padding-right: 24px; padding-left: 24px; }
-  .cockpit-grid { grid-template-columns: 310px minmax(0,1fr); gap: 16px; }
+  .cockpit-grid { grid-template-columns: 300px minmax(0,1fr) minmax(205px,.75fr); gap: 16px; }
   .topbar-inner { padding-right: 24px; padding-left: 24px; }
   .period-badges { max-width: 210px; }
 }
 @media (max-width: 900px) {
   .app-shell { grid-template-columns: 94px minmax(0,1fr); }
-  .cockpit-grid { grid-template-columns: minmax(250px,.85fr) minmax(0,1.15fr); gap: 14px; }
+  .cockpit-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
+  .cockpit-card-panel { grid-column: 1; grid-row: 1 / span 2; }
+  .asset-balance-panel, .cashflow-panel { grid-column: 2; }
+  .category-insight-panel { grid-column: 1 / -1; grid-row: 3; }
+  .dashboard-kpi-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .dashboard-three-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .dashboard-three-grid > :last-child { grid-column: 1 / -1; }
   .asset-heading { display: grid; }
   .period-badges { max-width: none; justify-content: flex-start; }
 }
 @media (max-width: 680px) {
-  .app-shell { display: block; padding-bottom: 74px; }
-  .icon-rail { position: fixed; inset: auto 12px 12px; z-index: 80; width: auto; height: 62px; margin: 0; padding: 5px 8px; flex-direction: row; justify-content: center; gap: 3px; border-radius: 999px; }
+  .app-shell { display: block; padding-bottom: 12px; }
+  .icon-rail { position: fixed; inset: 12px auto 12px 10px; z-index: 80; width: 58px; height: auto; margin: 0; padding: 8px 5px; flex-direction: column; justify-content: flex-start; gap: 7px; border-radius: 30px; }
   .rail-brand, .rail-spacer { display: none; }
-  .rail-nav { width: auto; min-width: 0; flex: 1; display: flex; flex-direction: row; justify-content: space-around; gap: 1px; }
+  .rail-nav { width: 100%; min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; gap: 7px; }
   .rail-section-label, .rail-btn span { display: none; }
-  .rail-btn { width: 38px; height: 38px; min-height: 38px; flex: 1 1 0; }
+  .rail-btn { width: 42px; height: 42px; min-height: 42px; flex: 0 0 42px; }
   .rail-pill { border-radius: 50%; }
-  .rail-btn::after { display: none; }
-  .rail-theme, .rail-profile { width: 38px; min-width: 38px; min-height: 38px; height: 38px; flex: 0 0 38px; }
-  .rail-avatar { width: 34px; height: 34px; min-height: 34px; flex-basis: 34px; }
-  .main-stage { width: 100%; }
+  .rail-btn::after { display: block; left: 77px; max-width: min(220px,calc(100vw - 90px)); }
+  .rail-theme, .rail-profile { width: 42px; min-width: 42px; min-height: 42px; height: 42px; flex: 0 0 42px; }
+  .rail-avatar { width: 36px; height: 36px; min-height: 36px; flex-basis: 36px; }
+  .main-stage { width: 100%; padding-left: 78px; }
   .topbar-inner { padding: 10px 14px; gap: 6px; }
   .cmd-trigger { min-width: 0; width: 100%; order: 2; }
   .topbar-account-actions { margin-left: auto; }
   .profile-shortcut-copy, .profile-shortcut > .profile-pro { display: none; }
-  .header-theme-toggle { width: 38px; min-height: 38px; padding: 0; justify-content: center; }
-  .header-theme-toggle span { display: none; }
   .topbar-inner > .btn:not(.btn-accent) { min-height: 38px; padding: 0 9px; }
   .topbar-inner > .btn-accent { min-height: 38px; padding: 0 10px; }
   .container { padding: 20px 14px 28px; gap: 16px; }
   .dashboard-welcome { align-items: flex-start; flex-direction: column; gap: 13px; }
   .dashboard-welcome-actions { width: 100%; justify-content: flex-start; }
   .cockpit-grid { grid-template-columns: minmax(0,1fr); grid-template-rows: auto; gap: 13px; }
-  .cockpit-card-panel, .asset-balance-panel, .cashflow-panel { grid-column: 1; grid-row: auto; }
+  .cockpit-card-panel, .asset-balance-panel, .cashflow-panel, .category-insight-panel { grid-column: 1; grid-row: auto; }
+  .dashboard-kpi-grid, .dashboard-three-grid, .saas-page-grid { grid-template-columns: minmax(0,1fr); }
+  .dashboard-three-grid > :last-child, .saas-page-grid > .span-all { grid-column: auto; }
+  .dashboard-layer-heading { align-items: flex-start; }
+  .dashboard-welcome-actions .btn { flex: 1 1 44%; }
+  .saas-form { grid-template-columns: minmax(0,1fr); }
+  .saas-form .span-all { grid-column: auto; }
+  .dashboard-trend-head { align-items: flex-start; flex-direction: column; }
   .cockpit-card-panel { padding: 19px; }
   .virtual-card-stage { margin: 24px auto 20px; max-width: 420px; }
   .virtual-card { min-height: 205px; }
@@ -925,29 +1045,67 @@ html[data-theme="dark"] {
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5z"/><path d="M8 9.5h8v5H8zM10 12h.01M14 12h.01"/></svg>
       </button>
     </div>
-    <nav class="rail-nav" id="rail-nav" aria-label="Görünümler">
+    <nav class="rail-nav" id="rail-nav" aria-label="Finans modülleri">
       <div class="rail-pill" id="rail-pill" aria-hidden="true"></div>
-      <button type="button" class="rail-btn active" data-view-target="cockpit" data-tip="Genel Bakış" aria-label="Genel Bakış">
+      <button type="button" class="rail-btn active" data-view-target="cockpit" data-tip="Genel Bakış (Ana Kokpit)" aria-label="Genel Bakış, Ana Kokpit">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>
-        <span>Genel Bakış</span>
+        <span>Genel Bakış (Ana Kokpit)</span>
       </button>
-      <button type="button" class="rail-btn" data-view-target="cards" data-tip="Kartlarım & Cüzdanlar" aria-label="Kartlarım ve Cüzdanlar">
+      <button type="button" class="rail-btn" data-view-target="cards" data-tip="Sanal Kartlar & Cüzdanlar" aria-label="Sanal Kartlar ve Cüzdanlar">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 9h18M7 15h3"/><path d="M17 13h.01"/></svg>
+        <span>Sanal Kartlar &amp; Cüzdanlar</span>
       </button>
-      <button type="button" class="rail-btn" data-view-target="transactions" data-tip="İşlemler & Ödemeler" aria-label="İşlemler ve Ödemeler">
+      <button type="button" class="rail-btn" data-view-target="transactions" data-tip="Gelir & Gider İşlemleri" aria-label="Gelir ve Gider İşlemleri">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h15l-3-3M20 17H5l3 3"/><path d="M19 7v5M5 12v5"/></svg>
+        <span>Gelir &amp; Gider İşlemleri</span>
       </button>
-      <button type="button" class="rail-btn" data-view-target="analytics" data-tip="Canlı Analitik & Huni" aria-label="Canlı Analitik ve Huni">
+      <button type="button" class="rail-btn" data-view-target="funnel" data-tip="Nakit Akışı Hunisi (Funnel)" aria-label="Nakit Akışı Hunisi">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7z"/></svg>
+        <span>Nakit Akışı Hunisi (Funnel)</span>
+      </button>
+      <button type="button" class="rail-btn" data-view-target="analytics" data-tip="Canlı Finansal Analitik" aria-label="Canlı Finansal Analitik">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5M4 19h17"/><path d="m7 15 4-4 3 2 6-7"/><path d="M17 6h3v3"/></svg>
+        <span>Canlı Finansal Analitik</span>
       </button>
-      <button type="button" class="rail-btn" data-view-target="budgets" data-tip="Bütçe Limitleri" aria-label="Bütçe Limitleri">
+      <button type="button" class="rail-btn" data-view-target="budgets" data-tip="Kategori Bütçe Limitleri" aria-label="Kategori Bütçe Limitleri">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="m12 12 6.4-6.4"/></svg>
+        <span>Kategori Bütçe Limitleri</span>
       </button>
-      <button type="button" class="rail-btn" data-view-target="simulator" data-tip="Gelecek Simülasyonu" aria-label="Gelecek Simülasyonu">
+      <button type="button" class="rail-btn" data-view-target="simulator" data-tip="Gelecek Projeksiyonu & Simülasyon" aria-label="Gelecek Projeksiyonu ve Simülasyon">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M5 15l4-4 3 3 7-8"/><path d="M15 6h4v4"/><circle cx="5" cy="15" r="1" fill="currentColor"/></svg>
+        <span>Gelecek Projeksiyonu &amp; Simülasyon</span>
       </button>
-      <button type="button" class="rail-btn" data-view-target="community" data-tip="Topluluk ve Aile" aria-label="Topluluk ve Aile">
+      <button type="button" class="rail-btn" data-view-target="investments" data-tip="Yatırım & Portföy Takibi" aria-label="Yatırım ve Portföy Takibi">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M5 16l4-5 3 3 7-9"/><path d="M15 5h4v4"/></svg>
+        <span>Yatırım &amp; Portföy Takibi</span>
+      </button>
+      <button type="button" class="rail-btn" data-view-target="debt" data-tip="Kredi & Borç Yönetimi" aria-label="Kredi ve Borç Yönetimi">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg>
+        <span>Kredi &amp; Borç Yönetimi</span>
+      </button>
+      <button type="button" class="rail-btn" data-view-target="recurring" data-tip="Abonelik & Düzenli Ödemeler" aria-label="Abonelik ve Düzenli Ödemeler">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"/></svg>
+        <span>Abonelik &amp; Düzenli Ödemeler</span>
+      </button>
+      <button type="button" class="rail-btn" data-view-target="goals" data-tip="Tasarruf Kumbaraları & Hedefler" aria-label="Tasarruf Kumbaraları ve Hedefler">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M8 5h8M5 9h14l-1 11H6L5 9Z"/><path d="M9 13h6M10 16h4"/></svg>
+        <span>Tasarruf Kumbaraları &amp; Hedefler</span>
+      </button>
+      <button type="button" class="rail-btn" data-view-target="markets" data-tip="Döviz, Altın & Kripto Kurları" aria-label="Döviz, Altın ve Kripto Kurları">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5c-.7-.7-1.6-1-3-1-1.4 0-2.5.7-2.5 1.8 0 3 6 1.2 6 4.3 0 1.2-1.2 2-3 2-1.4 0-2.5-.4-3.3-1.2M12 5.5v13"/></svg>
+        <span>Döviz, Altın &amp; Kripto Kurları</span>
+      </button>
+      <button type="button" class="rail-btn" data-view-target="bills" data-tip="Fatura & Vergi Takvimi" aria-label="Fatura ve Vergi Takvimi">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4m8-4v4M4 10h16M8 14h3m-3 3h7"/></svg>
+        <span>Fatura &amp; Vergi Takvimi</span>
+      </button>
+      <button type="button" class="rail-btn" data-view-target="community" data-tip="Topluluk & Aile Bütçesi" aria-label="Topluluk ve Aile Bütçesi">
         <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17 14a5 5 0 0 1 3.5 4.8"/></svg>
+        <span>Topluluk &amp; Aile Bütçesi</span>
+      </button>
+      <button type="button" class="rail-btn" data-view-target="reports" data-tip="Raporlar, PDF & CSV Merkezi" aria-label="Raporlar, PDF ve CSV Merkezi">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8m-8 4h8"/></svg>
+        <span>Raporlar, PDF &amp; CSV Merkezi</span>
       </button>
     </nav>
     <div class="rail-spacer"></div>
@@ -1011,16 +1169,43 @@ html[data-theme="dark"] {
 
       <section class="dashboard-welcome spa-section" data-views="cockpit overview" aria-label="Finansal karşılama">
         <div class="dashboard-welcome-copy">
+          <span class="dashboard-layer-marker">KATMAN 1 · KARŞILAMA &amp; HIZLI KOMUT</span>
           <span class="dashboard-date"><iconify-icon icon="lucide:calendar-days"></iconify-icon><time id="dashboard-date">Bugün</time></span>
           <h1 id="welcome-greeting">İyi akşamlar, Umut</h1>
-          <p>Finansal akışın kontrol altında</p>
+          <p id="welcome-summary">Finansal akışın kontrol altında</p>
+          <div class="welcome-live-summary"><span>Net finansal varlık</span><strong id="dashboard-hero-networth">₺0,00</strong><span class="dashboard-kpi-chip">Aylık tasarruf <b id="dashboard-hero-savings">%0,0</b></span></div>
         </div>
         <div class="dashboard-welcome-actions">
           <button type="button" class="btn btn-statement" id="hero-export"><iconify-icon icon="lucide:download"></iconify-icon>Hesap Özeti</button>
           <button type="button" class="btn btn-accent" id="hero-quick-add"><iconify-icon icon="lucide:arrow-up-right"></iconify-icon>Yeni İşlem / Para Gönder</button>
+          <button type="button" class="btn" data-dashboard-action="income"><iconify-icon icon="lucide:plus"></iconify-icon>Gelir Ekle</button>
+          <button type="button" class="btn" data-dashboard-action="expense"><iconify-icon icon="lucide:minus"></iconify-icon>Gider Ekle</button>
+          <button type="button" class="btn" data-dashboard-action="transfer"><iconify-icon icon="lucide:arrow-left-right"></iconify-icon>Para Transferi</button>
+          <button type="button" class="btn" data-dashboard-action="report"><iconify-icon icon="lucide:file-down"></iconify-icon>Rapor Al</button>
         </div>
       </section>
 
+      <section class="dashboard-kpi-grid spa-section" data-views="cockpit overview" aria-label="Canlı finansal göstergeler">
+        <article class="card dashboard-kpi-card">
+          <div class="dashboard-kpi-top"><span>Toplam Net Varlık</span><svg class="dashboard-kpi-spark" viewBox="0 0 58 23" fill="none" aria-hidden="true"><path d="M1 18 10 14 18 16 27 8 36 11 45 4 57 2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <strong id="dashboard-kpi-networth">₺0,00</strong><div class="dashboard-kpi-foot"><span>Nakit + yatırılan anapara</span><span class="dashboard-kpi-chip" id="dashboard-kpi-net-change">—</span></div>
+        </article>
+        <article class="card dashboard-kpi-card">
+          <div class="dashboard-kpi-top"><span>Aylık Toplam Gelir</span><span class="dashboard-kpi-chip">Bu ay</span></div>
+          <strong id="dashboard-kpi-income">₺0,00</strong><div class="dashboard-kpi-meter" role="progressbar" aria-label="Gelir hedefi ilerlemesi" aria-valuemin="0" aria-valuemax="100"><span id="dashboard-income-meter"></span></div>
+          <div class="dashboard-kpi-foot"><label for="dashboard-income-target">Aylık hedef (₺)</label><input id="dashboard-income-target" class="input dashboard-target-input" type="number" min="0" step="500" inputmode="decimal" placeholder="Hedef belirle"></div>
+        </article>
+        <article class="card dashboard-kpi-card">
+          <div class="dashboard-kpi-top"><span>Aylık Toplam Gider</span><span class="dashboard-kpi-chip" id="dashboard-expense-change">—</span></div>
+          <strong id="dashboard-kpi-expense">₺0,00</strong><div class="dashboard-kpi-foot"><span>Geçen aya göre</span><span id="dashboard-expense-comparison">Karşılaştırma hazırlanıyor</span></div>
+        </article>
+        <article class="card dashboard-kpi-card">
+          <div class="dashboard-kpi-top"><span>Serbest Nakit &amp; Yatırım Gücü</span><span class="dashboard-kpi-chip" id="dashboard-liquidity-ratio">%0</span></div>
+          <strong id="dashboard-kpi-liquid">₺0,00</strong><div class="dashboard-kpi-foot"><span id="dashboard-liquidity-caption">Nakit tamponu</span><span id="dashboard-invested-caption">Yatırım ₺0,00</span></div>
+        </article>
+      </section>
+
+      <div class="dashboard-layer-marker dashboard-layer-three-marker spa-section" data-views="cockpit overview">KATMAN 3 · ANA GÖRSEL MERKEZ</div>
       <section class="cockpit-grid spa-section" data-views="cockpit overview" aria-label="Finansal bento kokpiti">
         <article class="card cockpit-card-panel" aria-label="Kartlarım">
           <div class="cockpit-panel-head">
@@ -1042,6 +1227,7 @@ html[data-theme="dark"] {
               </div>
             </div>
           </div>
+          <div class="card-limit-summary"><div><span>Günlük demo kart limiti</span><strong id="dashboard-card-limit">₺0,00</strong></div><div class="card-limit-track"><span id="dashboard-card-limit-bar"></span></div></div>
           <div class="virtual-card-actions">
             <button type="button" class="card-action" data-card-action="details" aria-pressed="false"><iconify-icon icon="lucide:eye"></iconify-icon>Detayları Göster</button>
             <button type="button" class="card-action" data-card-action="freeze" aria-pressed="false"><iconify-icon icon="lucide:snowflake"></iconify-icon>Dondur</button>
@@ -1064,6 +1250,8 @@ html[data-theme="dark"] {
             <canvas id="balance-chart" role="img" aria-label="Son altı aydaki kümülatif bakiye trendi"></canvas>
             <div class="chart-empty" id="balance-empty" hidden><span>Henüz bakiye trendi oluşturacak işlem yok.</span></div>
           </div>
+          <div class="dashboard-trend-head"><h3>Gelir vs Gider &amp; Net Bakiye</h3><div class="dashboard-trend-period" role="group" aria-label="Grafik dönemi"><button type="button" data-trend-period="weekly" aria-pressed="false">Haftalık</button><button type="button" data-trend-period="monthly" aria-pressed="true">Aylık</button><button type="button" data-trend-period="yearly" aria-pressed="false">Yıllık</button></div></div>
+          <div class="dashboard-trend-chart-box"><canvas id="dashboard-trend-chart" role="img" aria-label="Gelir, gider ve net bakiye trend grafiği"></canvas><div class="chart-empty" id="dashboard-trend-empty" hidden><span>Trend için henüz finansal işlem yok.</span></div></div>
         </article>
 
         <article class="card cashflow-panel" aria-label="Gelir ve gider akışı">
@@ -1079,6 +1267,38 @@ html[data-theme="dark"] {
             <canvas id="cockpit-cashflow-chart" role="img" aria-label="Son altı ayın gelir ve gider sütun grafiği"></canvas>
             <div class="chart-empty" id="cockpit-cashflow-empty" hidden><span>Son altı ayda işlem bulunamadı.</span></div>
           </div>
+        </article>
+        <article class="card category-insight-panel" aria-label="Harcama kategorileri dağılımı">
+          <div class="bento-top"><div><h2 class="bento-title">Harcama Kategorileri</h2><p class="bento-caption">Bu ayın ilk dört kategorisi</p></div><span class="badge-live"><span class="pulse-dot"></span>Canlı</span></div>
+          <div class="category-insight-chart"><canvas id="dashboard-category-chart" role="img" aria-label="Bu ayki harcamaların kategori dağılımı"></canvas><div class="chart-empty" id="dashboard-category-empty" hidden><span>Bu ay henüz harcama kaydı yok.</span></div></div>
+          <ul class="category-insight-list" id="dashboard-category-list" aria-live="polite"></ul>
+        </article>
+      </section>
+
+      <section class="dashboard-layer spa-section" data-views="cockpit overview" aria-labelledby="dashboard-layer-four-title">
+        <div class="dashboard-layer-heading"><div><h2 id="dashboard-layer-four-title">Hedefler, Yaklaşan Ödemeler &amp; Piyasa Özeti</h2><p>Mevcut hedef ve düzenli ödeme kayıtlarından derlenir.</p></div><span class="bento-caption">KATMAN 4</span></div>
+        <div class="dashboard-three-grid">
+          <article class="card dashboard-mini-panel"><div class="bento-top"><h3>Tasarruf Hedefleri</h3><button type="button" class="btn" data-switch-view="goals">Hedefleri Aç</button></div><p>Hedef ilerlemesi mevcut simülasyon kayıtlarına dayanır.</p><ul class="dashboard-goal-list" id="dashboard-goal-list"></ul></article>
+          <article class="card dashboard-mini-panel"><div class="bento-top"><h3>Yaklaşan Ödemeler</h3><button type="button" class="btn" data-switch-view="recurring">Ödemeleri Aç</button></div><p>Aktif düzenli ödeme kayıtlarından sonraki tarihler.</p><ul class="dashboard-upcoming-list" id="dashboard-upcoming-list"></ul></article>
+          <article class="card dashboard-mini-panel"><div class="bento-top"><h3>Piyasa &amp; Kur Özeti</h3><button type="button" class="btn" data-switch-view="markets">Piyasaları Aç</button></div><p class="dashboard-market-row"><span>USD / TRY</span><strong>Sağlayıcı bekleniyor</strong><span class="dashboard-kpi-chip">—</span></p><p class="dashboard-market-row"><span>EUR / TRY</span><strong>Sağlayıcı bekleniyor</strong><span class="dashboard-kpi-chip">—</span></p><p class="dashboard-market-row"><span>Gram Altın · BIST 100 · Kripto</span><strong>Bağlı değil</strong><span class="dashboard-kpi-chip">—</span></p><div class="dashboard-disclaimer">Canlı piyasa verisi sağlayıcısı bağlı değil; fiyat veya getiri tahmini gösterilmez.</div></article>
+        </div>
+      </section>
+
+      <section class="dashboard-layer spa-section" data-views="cockpit overview" aria-labelledby="dashboard-layer-five-title">
+        <div class="dashboard-layer-heading"><div><h2 id="dashboard-layer-five-title">Finansal İçgörüler &amp; Bütçe Sağlığı</h2><p>İşlem ve kategori limitlerinden türetilen otomatik sinyaller; yatırım tavsiyesi değildir.</p></div><span class="bento-caption">KATMAN 5 · KURAL TABANLI</span></div>
+        <div class="dashboard-three-grid">
+          <article class="card dashboard-mini-panel"><h3>Akıllı Finansal İçgörüler</h3><p>Harcama dağılımı ve ay içi değişim.</p><ul class="dashboard-insight-list" id="dashboard-insight-list"></ul></article>
+          <article class="card dashboard-mini-panel"><div class="dashboard-health-score"><div><h3>Bütçe Sağlık Skoru</h3><p>Kategori limitlerine göre kalan pay</p></div><strong id="dashboard-budget-score">%—</strong></div><div class="dashboard-kpi-meter" role="progressbar" aria-label="Bütçe sağlık skoru" aria-valuemin="0" aria-valuemax="100"><span id="dashboard-budget-meter"></span></div><div id="dashboard-budget-summary" class="dashboard-disclaimer">Kategori limitleri yükleniyor.</div><button type="button" class="btn" data-switch-view="budgets">Limitleri Yönet</button></article>
+          <article class="card dashboard-mini-panel"><h3>Aylık Tasarruf Önerisi</h3><p id="dashboard-savings-advice">Kişisel harcama veriniz değerlendiriliyor.</p><div class="dashboard-disclaimer">Otomatik hesaplama; kişisel finansal tavsiye değildir.</div></article>
+        </div>
+      </section>
+
+      <section class="dashboard-layer spa-section" data-views="cockpit overview" aria-labelledby="dashboard-layer-six-title">
+        <div class="dashboard-layer-heading"><div><h2 id="dashboard-layer-six-title">Son Finansal Hareketler &amp; Topluluk</h2><p>İşlem tablosu kendi kayıtlarınızdan güncellenir.</p></div><button type="button" class="btn" data-switch-view="transactions">Tüm İşlemler</button></div>
+        <article class="card dashboard-mini-panel">
+          <div class="dashboard-history-tools"><input id="dashboard-history-search" class="input" type="search" placeholder="Açıklama veya kategori ara" aria-label="Son işlemlerde ara"><select id="dashboard-history-filter" class="input" aria-label="İşlem türü filtresi"><option value="all">Tüm hareketler</option><option value="income">Gelir</option><option value="expense">Gider</option></select></div>
+          <div class="dashboard-table-wrap"><table class="dashboard-table"><thead><tr><th>İşlem</th><th>Kategori</th><th>Tarih</th><th>Durum</th><th>Tutar</th></tr></thead><tbody id="dashboard-recent-transactions"></tbody></table></div>
+          <div class="dashboard-community-note"><strong>Topluluk akışı:</strong> Bu yerel çalışma alanında yalnızca bu tarayıcıdaki işlem kayıtları bulunur. Paylaşımlı ekip etkinliği için sunucu bağlantısı yapılandırılmalıdır.</div>
         </article>
       </section>
 
@@ -1292,7 +1512,7 @@ html[data-theme="dark"] {
 
       </div>
 
-      <section id="revenue-funnel" class="card funnel-card spa-section" data-views="cockpit overview analytics" aria-label="Gelirden birikime nakit akış hunisi">
+      <section id="revenue-funnel" class="card funnel-card spa-section" data-views="cockpit overview analytics funnel" aria-label="Gelirden birikime nakit akış hunisi">
         <div class="funnel-heading">
           <div class="funnel-title">
             <h2><iconify-icon icon="lucide:filter"></iconify-icon>Gelirden Birikime Nakit Akış Hunisi</h2>
@@ -1429,6 +1649,55 @@ html[data-theme="dark"] {
           <article class="card community-card"><span class="dashboard-member-avatar" style="--member:#C7E7DA">UE</span><div><strong>Umut</strong><small>Developer · Çalışma alanı sahibi</small></div></article>
           <article class="card community-card"><span class="dashboard-member-avatar" style="--member:#F5D7C2">SK</span><div><strong>Selin K.</strong><small>Designer · Aktif üye</small></div></article>
           <article class="card community-card"><span class="dashboard-member-avatar" style="--member:#D8DDF3">MA</span><div><strong>Mert A.</strong><small>Analyst · Aktif üye</small></div></article>
+        </div>
+      </section>
+
+      <section id="investments-module" class="spa-section" data-views="investments" aria-label="Yatırım ve portföy takibi">
+        <div class="section-head"><h2><iconify-icon icon="lucide:chart-no-axes-combined"></iconify-icon>Yatırım &amp; Portföy Takibi</h2><p>Manuel portföy kayıtları; piyasa değerleri kullanıcı tarafından güncellenir, otomatik fiyat akışı yoktur.</p></div>
+        <div class="saas-page-grid">
+          <article class="card saas-page-card"><h3>Portföy Özeti</h3><p>Toplam maliyet ve kullanıcı tarafından girilen güncel değer.</p><div class="dashboard-kpi-foot"><span>Yatırılan maliyet</span><strong id="portfolio-cost-total">₺0,00</strong></div><div class="dashboard-kpi-foot"><span>Girilen piyasa değeri</span><strong id="portfolio-market-total">₺0,00</strong></div><div class="dashboard-kpi-foot"><span>Fark</span><strong id="portfolio-change-total">₺0,00</strong></div></article>
+          <article class="card saas-page-card"><h3>Varlık Ekle / Güncelle</h3><p>Bu kayıtlar finansal işlem defterinden ayrıdır.</p><form class="saas-form" id="portfolio-form"><div class="field"><label for="portfolio-name">Varlık adı</label><input class="input" id="portfolio-name" maxlength="60" placeholder="Örn. BIST 30 fonu" required></div><div class="field"><label for="portfolio-type">Varlık türü</label><select class="input" id="portfolio-type"><option>Fon</option><option>Hisse</option><option>Altın</option><option>Kripto</option><option>Diğer</option></select></div><div class="field"><label for="portfolio-cost">Maliyet (₺)</label><input class="input" id="portfolio-cost" type="number" min="0.01" step="0.01" required></div><div class="field"><label for="portfolio-value">Güncel değer (₺)</label><input class="input" id="portfolio-value" type="number" min="0" step="0.01" required></div><button class="btn btn-accent span-all" type="submit">Portföye Ekle</button></form></article>
+          <article class="card saas-page-card span-all"><h3>Portföy Varlıkları</h3><div id="portfolio-list" class="saas-data-list"></div></article>
+        </div>
+      </section>
+
+      <section id="debt-module" class="spa-section" data-views="debt" aria-label="Kredi ve borç yönetimi">
+        <div class="section-head"><h2><iconify-icon icon="lucide:landmark"></iconify-icon>Kredi &amp; Borç Yönetimi</h2><p>Bakiyeleri yerel olarak takip edin; faiz maliyeti tahmini kalan bakiye ve yıllık oran üzerinden basitçe hesaplanır.</p></div>
+        <div class="saas-page-grid">
+          <article class="card saas-page-card"><h3>Borç Özeti</h3><p>Kaydettiğiniz kalan borç ve aylık yaklaşık faiz karşılığı.</p><div class="dashboard-kpi-foot"><span>Toplam kalan borç</span><strong id="debt-total">₺0,00</strong></div><div class="dashboard-kpi-foot"><span>Aylık yaklaşık faiz</span><strong id="debt-monthly-interest">₺0,00</strong></div></article>
+          <article class="card saas-page-card"><h3>Borç / Kredi Ekle</h3><form class="saas-form" id="debt-form"><div class="field"><label for="debt-name">Kredi / borç adı</label><input class="input" id="debt-name" maxlength="60" placeholder="Örn. Taşıt kredisi" required></div><div class="field"><label for="debt-balance">Kalan bakiye (₺)</label><input class="input" id="debt-balance" type="number" min="0.01" step="0.01" required></div><div class="field"><label for="debt-rate">Yıllık faiz (%)</label><input class="input" id="debt-rate" type="number" min="0" max="200" step="0.1" value="0" required></div><button class="btn btn-accent" type="submit">Borç Kaydet</button></form></article>
+          <article class="card saas-page-card span-all"><h3>Aktif Borçlar</h3><div id="debt-list" class="saas-data-list"></div></article>
+        </div>
+      </section>
+
+      <section id="goals-module" class="spa-section" data-views="goals" aria-label="Tasarruf hedefleri">
+        <div class="section-head"><h2><iconify-icon icon="lucide:target"></iconify-icon>Tasarruf Kumbaraları &amp; Hedefler</h2><p>Simülasyon modülünde kaydettiğiniz hedefleri ve ilerlemeyi görüntüleyin.</p></div>
+        <div class="saas-page-grid"><article class="card saas-page-card span-all"><h3>Aktif Hedefler</h3><div id="goals-page-list" class="saas-data-list"></div><button type="button" class="btn btn-accent" data-switch-view="simulator">Projeksiyon Oluştur / Hedefleri Yönet</button></article></div>
+      </section>
+
+      <section id="markets-module" class="spa-section" data-views="markets" aria-label="Piyasa ve kur takibi">
+        <div class="section-head"><h2><iconify-icon icon="lucide:chart-candlestick"></iconify-icon>Döviz, Altın &amp; Kripto Kurları</h2><p>İzleme listenizi düzenleyin. Canlı fiyat bağlantısı yapılandırılana kadar bu sayfada piyasa kotasyonu gösterilmez.</p></div>
+        <div class="saas-page-grid">
+          <article class="card saas-page-card"><h3>İzleme Listesi</h3><p>Varlıkları seçin; fiyatlar için güvenilir bir veri sağlayıcısı bağlantısı gerekir.</p><div class="market-watch-options"><label><input type="checkbox" data-market-watch="USD/TRY"> USD / TRY</label><label><input type="checkbox" data-market-watch="EUR/TRY"> EUR / TRY</label><label><input type="checkbox" data-market-watch="Gram Altın"> Gram Altın</label><label><input type="checkbox" data-market-watch="BIST 100"> BIST 100</label><label><input type="checkbox" data-market-watch="BTC/TRY"> BTC / TRY</label></div></article>
+          <article class="card saas-page-card"><h3>Veri Durumu</h3><div class="market-provider-state"><span class="pulse-dot"></span><strong>Canlı sağlayıcı bağlı değil</strong></div><p>Güncel kur, zaman damgası ve değişim bilgisi ancak API sağlayıcısı ve anahtarları güvenli biçimde yapılandırıldığında gösterilir. Bu uygulama dış servislere istek göndermez.</p></article>
+          <article class="card saas-page-card span-all"><h3>Takip Edilen Piyasalar</h3><div id="market-watch-list" class="saas-data-list"></div></article>
+        </div>
+      </section>
+
+      <section id="bills-module" class="spa-section" data-views="bills" aria-label="Fatura ve vergi takvimi">
+        <div class="section-head"><h2><iconify-icon icon="lucide:calendar-days"></iconify-icon>Fatura &amp; Vergi Takvimi</h2><p>Ödeme ve vergi hatırlatmalarını ekleyin; kayıtlar bu tarayıcıda saklanır.</p></div>
+        <div class="saas-page-grid">
+          <article class="card saas-page-card"><h3>Hatırlatma Ekle</h3><form class="saas-form" id="bill-form"><div class="field"><label for="bill-name">Açıklama</label><input class="input" id="bill-name" maxlength="60" placeholder="Örn. Elektrik faturası" required></div><div class="field"><label for="bill-kind">Tür</label><select class="input" id="bill-kind"><option>Fatura</option><option>Vergi</option><option>Diğer</option></select></div><div class="field"><label for="bill-date">Son ödeme tarihi</label><input class="input" id="bill-date" type="date" required></div><div class="field"><label for="bill-amount">Tutar (₺, isteğe bağlı)</label><input class="input" id="bill-amount" type="number" min="0" step="0.01"></div><button class="btn btn-accent span-all" type="submit">Takvime Ekle</button></form></article>
+          <article class="card saas-page-card"><h3>Takvim Özeti</h3><p>Yaklaşan ve tamamlanan yerel hatırlatmalar.</p><div class="dashboard-kpi-foot"><span>Açık hatırlatma</span><strong id="bill-open-count">0</strong></div><div class="dashboard-kpi-foot"><span>Yaklaşan tutar</span><strong id="bill-upcoming-total">₺0,00</strong></div></article>
+          <article class="card saas-page-card span-all"><h3>Ödeme Takvimi</h3><div id="bill-list" class="saas-data-list"></div></article>
+        </div>
+      </section>
+
+      <section id="reports-module" class="spa-section" data-views="reports" aria-label="Rapor merkezi">
+        <div class="section-head"><h2><iconify-icon icon="lucide:file-chart-column-increasing"></iconify-icon>Raporlar, PDF &amp; CSV Merkezi</h2><p>İşlem verilerinden oluşturulan yerel özetler ve dışa aktarma araçları.</p></div>
+        <div class="saas-page-grid">
+          <article class="card saas-page-card"><h3>Rapor Özeti</h3><div class="dashboard-kpi-foot"><span>Toplam işlem</span><strong id="reports-tx-count">0</strong></div><div class="dashboard-kpi-foot"><span>Net varlık</span><strong id="reports-net-worth">₺0,00</strong></div><div class="dashboard-kpi-foot"><span>Bu ay gelir / gider</span><strong id="reports-month-summary">₺0,00 / ₺0,00</strong></div></article>
+          <article class="card saas-page-card"><h3>Dışa Aktar</h3><p>CSV dışa aktarımı mevcut işlem geçmişini indirir. PDF için yazdırma penceresinde “PDF olarak kaydet” seçeneğini kullanın.</p><div class="saas-report-actions"><button type="button" class="btn btn-accent" data-report-action="csv">CSV İndir</button><button type="button" class="btn" data-report-action="pdf">PDF / Yazdır</button></div></article>
         </div>
       </section>
 
@@ -1707,11 +1976,53 @@ html[data-theme="dark"] {
       sub: 'Aylık limitlerinizi ve kategori bazlı harcama sağlığını izleyin.',
       icon: 'lucide:chart-pie'
     },
+    funnel: {
+      crumb: 'Nakit Akışı Hunisi',
+      title: 'Gelirden Birikime Nakit Akış Hunisi',
+      sub: 'Gelir, zorunlu giderler ve serbest birikim arasındaki dönüşümü izleyin.',
+      icon: 'lucide:filter'
+    },
     recurring: {
       crumb: 'Düzenli Ödemeler',
       title: 'Düzenli Gelir ve Sabit Giderler',
       sub: 'Tekrarlayan gelirlerinizi, sabit giderlerinizi ve ödeme günlerini yönetin.',
       icon: 'lucide:repeat'
+    },
+    investments: {
+      crumb: 'Yatırım & Portföy',
+      title: 'Yatırım & Portföy Takibi',
+      sub: 'Kendi girdiğiniz yatırım maliyetlerini ve değer tahminlerinizi takip edin.',
+      icon: 'lucide:chart-no-axes-combined'
+    },
+    debt: {
+      crumb: 'Kredi & Borç',
+      title: 'Kredi & Borç Yönetimi',
+      sub: 'Kalan yükümlülükleri ve basit aylık faiz tahminini takip edin.',
+      icon: 'lucide:landmark'
+    },
+    goals: {
+      crumb: 'Tasarruf Hedefleri',
+      title: 'Tasarruf Kumbaraları & Hedefler',
+      sub: 'Simülasyon modülündeki hedef ilerlemesini görüntüleyin.',
+      icon: 'lucide:target'
+    },
+    markets: {
+      crumb: 'Döviz & Piyasalar',
+      title: 'Döviz, Altın & Kripto Kurları',
+      sub: 'Piyasa izleme listenizi yönetin; canlı veri sağlayıcısı bağlı değildir.',
+      icon: 'lucide:chart-candlestick'
+    },
+    bills: {
+      crumb: 'Fatura & Vergi Takvimi',
+      title: 'Fatura & Vergi Takvimi',
+      sub: 'Yerel ödeme hatırlatmaları oluşturun ve tamamlananları işaretleyin.',
+      icon: 'lucide:calendar-days'
+    },
+    reports: {
+      crumb: 'Rapor Merkezi',
+      title: 'Raporlar, PDF & CSV Merkezi',
+      sub: 'Yerel finans hareketlerinizi özetleyin, CSV indirin veya PDF yazdırın.',
+      icon: 'lucide:file-chart-column-increasing'
     },
     profile: {
       crumb: 'Profil & Hesap Merkezi',
@@ -1730,6 +2041,14 @@ html[data-theme="dark"] {
 
     const railGroup = bindPillGroup('#rail-nav', '#rail-pill', '.rail-btn', 23, (el) => {
       switchView(el.dataset.viewTarget || 'cockpit', 'rail');
+    });
+    railGroup?.items.forEach((button) => {
+      const positionTooltip = () => {
+        const rect = button.getBoundingClientRect();
+        button.style.setProperty('--rail-tip-top', `${rect.top + rect.height / 2}px`);
+      };
+      button.addEventListener('mouseenter', positionTooltip);
+      button.addEventListener('focus', positionTooltip);
     });
 
     bindPillGroup('#filter-pills', '#pills-slider', '.pill', 7);
@@ -1790,6 +2109,20 @@ html[data-theme="dark"] {
 
     document.querySelectorAll('[data-switch-view]').forEach((el) => {
       el.addEventListener('click', () => switchView(el.dataset.switchView, 'direct'));
+    });
+    document.querySelectorAll('[data-dashboard-action]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const action = button.dataset.dashboardAction;
+        if (action === 'report') {
+          document.getElementById('export-csv-btn')?.click();
+          return;
+        }
+        if (action === 'income' || action === 'expense') {
+          document.querySelector(`.type-btn[data-type="${action}"]`)?.click();
+        }
+        switchView('transactions', 'action');
+        setTimeout(() => document.getElementById('tx-amount')?.focus(), 120);
+      });
     });
 
     function jumpToNewTransaction() {
@@ -1860,5 +2193,6 @@ html[data-theme="dark"] {
 <script src="funnel.js"></script>
 <script src="simulator.js"></script>
 <script src="budgets.js"></script>
+<script src="workspace-modules.js"></script>
 </body>
 </html>

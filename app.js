@@ -223,7 +223,10 @@ class VaultFlowApp {
     this.store = new TransactionStore(STORAGE_KEY);
     this.accounts = new AccountStore();
     this.recurring = new RecurringStore();
-    this.state = { type: 'expense', filter: 'all', category: 'all', query: '', activityFilter: 'all' };
+    this.state = {
+      type: 'expense', filter: 'all', category: 'all', query: '', activityFilter: 'all',
+      dashboardQuery: '', dashboardFilter: 'all'
+    };
     this.selectedDate = toISODate(new Date());
     this.calendarDateFilter = false;
     this.savingsPeriod = 'monthly';
@@ -284,6 +287,33 @@ class VaultFlowApp {
       toasts: document.getElementById('toast-stack'),
       welcomeGreeting: document.getElementById('welcome-greeting'),
       welcomeSummary: document.getElementById('welcome-summary'),
+      dashboardHeroNetWorth: document.getElementById('dashboard-hero-networth'),
+      dashboardHeroSavings: document.getElementById('dashboard-hero-savings'),
+      dashboardKpiNetWorth: document.getElementById('dashboard-kpi-networth'),
+      dashboardNetChange: document.getElementById('dashboard-kpi-net-change'),
+      dashboardKpiIncome: document.getElementById('dashboard-kpi-income'),
+      dashboardIncomeTarget: document.getElementById('dashboard-income-target'),
+      dashboardIncomeMeter: document.getElementById('dashboard-income-meter'),
+      dashboardKpiExpense: document.getElementById('dashboard-kpi-expense'),
+      dashboardExpenseChange: document.getElementById('dashboard-expense-change'),
+      dashboardExpenseComparison: document.getElementById('dashboard-expense-comparison'),
+      dashboardKpiLiquid: document.getElementById('dashboard-kpi-liquid'),
+      dashboardLiquidityRatio: document.getElementById('dashboard-liquidity-ratio'),
+      dashboardLiquidityCaption: document.getElementById('dashboard-liquidity-caption'),
+      dashboardInvestedCaption: document.getElementById('dashboard-invested-caption'),
+      dashboardCardLimit: document.getElementById('dashboard-card-limit'),
+      dashboardCardLimitBar: document.getElementById('dashboard-card-limit-bar'),
+      dashboardCategoryList: document.getElementById('dashboard-category-list'),
+      dashboardGoalList: document.getElementById('dashboard-goal-list'),
+      dashboardUpcomingList: document.getElementById('dashboard-upcoming-list'),
+      dashboardInsightList: document.getElementById('dashboard-insight-list'),
+      dashboardBudgetScore: document.getElementById('dashboard-budget-score'),
+      dashboardBudgetMeter: document.getElementById('dashboard-budget-meter'),
+      dashboardBudgetSummary: document.getElementById('dashboard-budget-summary'),
+      dashboardSavingsAdvice: document.getElementById('dashboard-savings-advice'),
+      dashboardHistorySearch: document.getElementById('dashboard-history-search'),
+      dashboardHistoryFilter: document.getElementById('dashboard-history-filter'),
+      dashboardRecentTransactions: document.getElementById('dashboard-recent-transactions'),
       accountAvatars: document.getElementById('account-avatars'),
       heroQuickAdd: document.getElementById('hero-quick-add'),
       heroExport: document.getElementById('hero-export'),
@@ -357,10 +387,11 @@ class VaultFlowApp {
       this.renderProfile();
       this.renderHero();
       this.renderNotifications();
+      this.renderExpandedDashboard();
     });
     window.addEventListener('storage', (event) => {
       if (event.key === STORAGE_KEY) refreshFromStorage();
-      if ([RECURRING_KEY, ACCOUNTS_KEY, 'vaultflow_goals', 'vaultflow_budgets', NOTIFICATIONS_READ_KEY].includes(event.key)) {
+      if ([RECURRING_KEY, ACCOUNTS_KEY, 'vaultflow_goals', 'vaultflow_budgets', 'vaultflow_portfolio_v1', NOTIFICATIONS_READ_KEY].includes(event.key)) {
         this.refreshModuleStorage(event.key);
       }
       if (event.key === AUTH_USERS_KEY) this.refreshAuthUsers();
@@ -872,6 +903,27 @@ class VaultFlowApp {
     this.dom.exportBtn?.addEventListener('click', () => this.exportCSV());
     this.dom.heroQuickAdd?.addEventListener('click', () => document.getElementById('topbar-new-tx')?.click());
     this.dom.heroExport?.addEventListener('click', () => this.dom.exportBtn?.click());
+    this.dom.dashboardHistorySearch?.addEventListener('input', () => {
+      this.state.dashboardQuery = this.dom.dashboardHistorySearch.value.trim().toLocaleLowerCase('tr-TR');
+      this.renderExpandedDashboard();
+    });
+    this.dom.dashboardHistoryFilter?.addEventListener('change', () => {
+      this.state.dashboardFilter = this.dom.dashboardHistoryFilter.value;
+      this.renderExpandedDashboard();
+    });
+    this.dom.dashboardIncomeTarget?.addEventListener('change', () => {
+      const target = Number(this.dom.dashboardIncomeTarget.value);
+      if (!Number.isFinite(target) || target <= 0) {
+        this.toast('Aylık gelir hedefi sıfırdan büyük olmalı.', 'error');
+        return;
+      }
+      if (!writeStoredJSON('vaultflow_income_target', target)) {
+        this.toast('Gelir hedefi kaydedilemedi.', 'error');
+        return;
+      }
+      this.renderExpandedDashboard();
+      this.toast('Aylık gelir hedefi kaydedildi.', 'success');
+    });
     this.dom.activityTabs.forEach((button) => button.addEventListener('click', () => {
       this.state.activityFilter = button.dataset.activityFilter || 'all';
       this.dom.activityTabs.forEach((tab) => tab.setAttribute('aria-pressed', String(tab === button)));
@@ -1061,6 +1113,7 @@ class VaultFlowApp {
     this.renderRecurring();
     this.renderProfile();
     this.renderNotifications();
+    this.renderExpandedDashboard();
   }
 
   renderKPIs() {
@@ -1098,6 +1151,180 @@ class VaultFlowApp {
     this.dom.meter?.setAttribute('aria-valuenow', String(Math.round(Math.max(0, Math.min(rate, 100)))));
   }
 
+  renderExpandedDashboard() {
+    const now = new Date();
+    const monthKey = toISODate(now).slice(0, 7);
+    const previousDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    const previousKey = toISODate(previousDate).slice(0, 7);
+    const monthly = { income: 0, expense: 0 };
+    const previous = { income: 0, expense: 0 };
+    const categorySpend = new Map();
+    let investedCost = 0;
+    let todayExpense = 0;
+    const todayKey = toISODate(now);
+    this.store.items.forEach((transaction) => {
+      const amount = Number(transaction.amount) || 0;
+      const date = String(transaction.date || '');
+      if (transaction.type === 'expense' && transaction.category === 'Yatırım') investedCost += amount;
+      if (date.startsWith(monthKey)) {
+        if (transaction.type === 'income') monthly.income += amount;
+        if (transaction.type === 'expense') {
+          monthly.expense += amount;
+          categorySpend.set(transaction.category, (categorySpend.get(transaction.category) || 0) + amount);
+        }
+      } else if (date.startsWith(previousKey)) {
+        if (transaction.type === 'income') previous.income += amount;
+        if (transaction.type === 'expense') previous.expense += amount;
+      }
+      if (date === todayKey && transaction.type === 'expense') todayExpense += amount;
+    });
+
+    const cashBalance = this.computeSummary().balance;
+    const portfolio = readStoredJSON('vaultflow_portfolio_v1', []);
+    const portfolioRecords = Array.isArray(portfolio) ? portfolio.filter((item) => item && typeof item === 'object') : [];
+    const portfolioCost = portfolioRecords.reduce((sum, item) => {
+      const value = Number(item.cost);
+      return sum + (Number.isFinite(value) && value > 0 ? value : 0);
+    }, 0);
+    const portfolioValue = portfolioRecords.reduce((sum, item) => {
+      const value = Number(item.marketValue ?? item.cost);
+      return sum + (Number.isFinite(value) && value > 0 ? value : 0);
+    }, 0);
+    const totalWealth = cashBalance + portfolioValue;
+    const savingsRate = monthly.income > 0 ? ((monthly.income - monthly.expense) / monthly.income) * 100 : 0;
+    const liquidityRatio = totalWealth > 0 ? Math.max(0, cashBalance) / totalWealth * 100 : 0;
+    const currency = (value) => `${value < 0 ? '−' : ''}${moneyFormatter.format(Math.abs(value))}`;
+    const setText = (element, value) => { if (element) element.textContent = value; };
+    setText(this.dom.dashboardHeroNetWorth, currency(totalWealth));
+    setText(this.dom.dashboardHeroSavings, `%${percentFormatter.format(savingsRate)}`);
+    setText(this.dom.dashboardKpiNetWorth, currency(totalWealth));
+    const portfolioChange = portfolioCost > 0 ? ((portfolioValue - portfolioCost) / portfolioCost) * 100 : null;
+    setText(this.dom.dashboardNetChange, portfolioChange === null
+      ? 'Portföy kaydı yok'
+      : `${portfolioChange > 0 ? '+' : ''}%${percentFormatter.format(portfolioChange)}`);
+    this.dom.dashboardNetChange?.classList.toggle('is-expense-alert', portfolioChange !== null && portfolioChange < 0);
+    setText(this.dom.dashboardKpiIncome, moneyFormatter.format(monthly.income));
+    setText(this.dom.dashboardKpiExpense, moneyFormatter.format(monthly.expense));
+    setText(this.dom.dashboardKpiLiquid, currency(cashBalance));
+    setText(this.dom.dashboardLiquidityRatio, `%${percentFormatter.format(liquidityRatio)}`);
+    setText(this.dom.dashboardInvestedCaption, `Yatırım anaparası ${moneyFormatter.format(investedCost)}`);
+    const cashBuffer = monthly.expense > 0 ? Math.max(0, cashBalance) / monthly.expense : 0;
+    setText(this.dom.dashboardLiquidityCaption, monthly.expense > 0 ? `${percentFormatter.format(cashBuffer)} aylık nakit tamponu` : 'Gider oluşunca nakit tamponu hesaplanır');
+
+    const target = Number(readStoredJSON('vaultflow_income_target', 0)) || 0;
+    if (this.dom.dashboardIncomeTarget && document.activeElement !== this.dom.dashboardIncomeTarget) {
+      this.dom.dashboardIncomeTarget.value = target > 0 ? String(target) : '';
+    }
+    if (this.dom.dashboardIncomeMeter) {
+      const progress = target > 0 ? Math.min(100, (monthly.income / target) * 100) : 0;
+      this.dom.dashboardIncomeMeter.style.width = `${progress}%`;
+      this.dom.dashboardIncomeMeter.parentElement?.setAttribute('aria-valuenow', String(Math.round(progress)));
+    }
+
+    if (previous.expense > 0) {
+      const difference = ((monthly.expense - previous.expense) / previous.expense) * 100;
+      setText(this.dom.dashboardExpenseChange, `${difference > 0 ? '+' : ''}%${percentFormatter.format(difference)}`);
+      setText(this.dom.dashboardExpenseComparison, `${difference > 0 ? 'Artış' : 'Azalış'} · ${moneyFormatter.format(Math.abs(monthly.expense - previous.expense))}`);
+      this.dom.dashboardExpenseChange?.classList.toggle('is-expense-alert', difference > 0);
+    } else {
+      setText(this.dom.dashboardExpenseChange, 'İlk dönem');
+      setText(this.dom.dashboardExpenseComparison, 'Geçen ay karşılaştırılabilir kayıt yok');
+      this.dom.dashboardExpenseChange?.classList.remove('is-expense-alert');
+    }
+
+    const dailyCardLimit = 2500;
+    setText(this.dom.dashboardCardLimit, moneyFormatter.format(dailyCardLimit));
+    if (this.dom.dashboardCardLimitBar) this.dom.dashboardCardLimitBar.style.width = `${Math.min(100, (todayExpense / dailyCardLimit) * 100)}%`;
+
+    const topCategories = [...categorySpend.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
+    if (this.dom.dashboardCategoryList) {
+      const categoryColors = Object.values(CATEGORIES);
+      this.dom.dashboardCategoryList.innerHTML = topCategories.length
+        ? topCategories.map(([name, value], index) => {
+          const share = monthly.expense > 0 ? value / monthly.expense * 100 : 0;
+          const color = (CATEGORIES[name] || categoryColors[index % categoryColors.length]).color;
+          return `<li><i style="--category-color:${escapeHTML(color)}"></i><span>${escapeHTML(name)}</span><strong>%${percentFormatter.format(share)}</strong></li>`;
+        }).join('')
+        : '<li class="saas-empty">Bu ay harcama kaydı yok.</li>';
+    }
+
+    const goals = readStoredJSON('vaultflow_goals', []);
+    if (this.dom.dashboardGoalList) {
+      const rows = Array.isArray(goals) ? goals.filter((goal) => goal && typeof goal === 'object').slice(0, 3) : [];
+      this.dom.dashboardGoalList.innerHTML = rows.length
+        ? rows.map((goal) => {
+          const targetAmount = Number(goal.target) || 0;
+          const initial = Number(goal.initial) || 0;
+          const progress = targetAmount > 0 ? Math.max(0, Math.min(100, initial / targetAmount * 100)) : 0;
+          return `<li class="dashboard-goal-row"><div class="dashboard-goal-meta"><strong>${escapeHTML(goal.name || 'Tasarruf hedefi')}</strong><span>${percentFormatter.format(progress)}%</span></div><div class="dashboard-goal-track"><span style="width:${progress}%"></span></div><div class="dashboard-goal-meta"><span>Başlangıç ${moneyFormatter.format(initial)}</span><span>Hedef ${moneyFormatter.format(targetAmount)}</span></div></li>`;
+        }).join('')
+        : '<li class="saas-empty">Örnek hedefler: Acil Durum Fonu · Yatırım Sermayesi · Teknoloji &amp; Ekipman. Kendi ilerlemeniz için hedef oluşturun.</li>';
+    }
+
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const upcoming = this.recurring.items.filter((item) => item.active && item.type === 'expense')
+      .map((item) => ({ item, due: this.getNextRecurringDate(item.day) }))
+      .sort((a, b) => a.due - b.due).slice(0, 4);
+    if (this.dom.dashboardUpcomingList) {
+      this.dom.dashboardUpcomingList.innerHTML = upcoming.length
+        ? upcoming.map(({ item, due }) => {
+          const days = Math.round((due - today) / 86400000);
+          const dueLabel = days === 0 ? 'Bugün' : days === 1 ? 'Yarın' : `${days} gün`;
+          return `<li class="dashboard-upcoming-row"><span><strong>${escapeHTML(item.description)}</strong><br>${dueLabel} · ${escapeHTML(item.category)}</span><strong>${moneyFormatter.format(item.amount)}</strong></li>`;
+        }).join('')
+        : '<li class="saas-empty">Yaklaşan düzenli ödeme kaydı yok.</li>';
+    }
+
+    const limits = readStoredJSON('vaultflow_budgets', {});
+    const validLimits = limits && typeof limits === 'object' && !Array.isArray(limits) ? limits : {};
+    const totalLimit = Object.values(validLimits).reduce((sum, raw) => {
+      const value = Number(raw);
+      return sum + (Number.isFinite(value) && value > 0 ? value : 0);
+    }, 0);
+    const budgetUsed = Object.keys(validLimits)
+      .reduce((sum, category) => sum + (categorySpend.get(category) || 0), 0);
+    const overBudgetCount = Object.entries(validLimits).filter(([name, rawLimit]) => {
+      const limit = Number(rawLimit);
+      return Number.isFinite(limit) && limit > 0 && (categorySpend.get(name) || 0) > limit;
+    }).length;
+    const budgetScore = totalLimit > 0
+      ? Math.max(0, Math.min(100, Math.round(((totalLimit - budgetUsed) / totalLimit) * 100) - overBudgetCount * 10))
+      : null;
+    setText(this.dom.dashboardBudgetScore, budgetScore === null ? '%—' : `%${budgetScore}`);
+    setText(this.dom.dashboardBudgetSummary, totalLimit > 0
+      ? `${moneyFormatter.format(budgetUsed)} / ${moneyFormatter.format(totalLimit)} kullanıldı · ${overBudgetCount} kategori limit üstünde`
+      : 'Henüz kategori bütçesi ayarlanmamış.');
+    if (this.dom.dashboardBudgetMeter) this.dom.dashboardBudgetMeter.style.width = `${budgetScore ?? 0}%`;
+
+    const insights = [];
+    if (overBudgetCount > 0) insights.push(`${overBudgetCount} kategori belirlenen aylık bütçe limitini aştı; bütçeler sayfasında gözden geçirin.`);
+    else if (totalLimit > 0) insights.push('Kategori harcamalarınız mevcut limitlerin içinde görünüyor.');
+    if (topCategories[0]) insights.push(`Bu ay en yüksek harcama ${topCategories[0][0]} kategorisinde: ${moneyFormatter.format(topCategories[0][1])}.`);
+    if (monthly.expense > monthly.income) insights.push('Bu ay giderler gelirleri aşıyor; yeni hedef belirlemeden önce nakit akışını inceleyin.');
+    if (!insights.length) insights.push('Kişisel içgörü üretmek için işlem ve bütçe kaydı ekleyin.');
+    if (this.dom.dashboardInsightList) {
+      this.dom.dashboardInsightList.innerHTML = insights.slice(0, 3)
+        .map((text) => `<li><i aria-hidden="true">✦</i><span>${escapeHTML(text)}</span></li>`).join('');
+    }
+    const savingsAdvice = monthly.income <= 0
+      ? 'Kişisel tasarruf değerlendirmesi için önce gelir ve gider işlemlerinizi kaydedin.'
+      : monthly.expense >= monthly.income
+        ? 'Önce en yüksek harcama kategorisini ve zorunlu/isteğe bağlı kalemleri gözden geçirin. Birikim hedefi için önce pozitif aylık nakit akışı oluşturun.'
+        : 'Gelirinizin bir bölümünü düzenli hedeflere ayırmayı değerlendirin. Öneri, yalnızca kayıtlı gelir ve gider toplamlarına dayanır.';
+    setText(this.dom.dashboardSavingsAdvice, savingsAdvice);
+
+    const dashboardNeedle = this.state.dashboardQuery;
+    const recentRows = this.store.items
+      .filter((transaction) => (this.state.dashboardFilter === 'all' || transaction.type === this.state.dashboardFilter)
+        && (!dashboardNeedle || `${transaction.description} ${transaction.category}`.toLocaleLowerCase('tr-TR').includes(dashboardNeedle)))
+      .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt)
+      .slice(0, 8);
+    if (this.dom.dashboardRecentTransactions) {
+      this.dom.dashboardRecentTransactions.innerHTML = recentRows.length
+        ? recentRows.map((transaction) => `<tr><td>${escapeHTML(transaction.description)}</td><td>${escapeHTML(transaction.category)}</td><td>${escapeHTML(formatDate(transaction.date))}</td><td><span class="dashboard-kpi-chip">Kaydedildi</span></td><td class="dashboard-table-amount ${transaction.type === 'income' ? 'income' : 'expense'}">${transaction.type === 'income' ? '+' : '−'}${moneyFormatter.format(Number(transaction.amount) || 0)}</td></tr>`).join('')
+        : '<tr><td colspan="5" class="saas-empty">Aramanıza uygun işlem bulunamadı.</td></tr>';
+    }
+  }
   renderList() {
     if (!this.dom.count || !this.dom.list) return;
     const rows = this.getVisibleTransactions();
@@ -1319,6 +1546,7 @@ class VaultFlowApp {
     this.dom.recurringForm?.reset();
     if (this.dom.recurringDay) this.dom.recurringDay.value = '1';
     this.renderRecurring();
+    this.renderExpandedDashboard();
     this.renderProfile();
     this.renderNotifications();
     this.toast('Düzenli kalem eklendi.', 'success');
@@ -1333,6 +1561,7 @@ class VaultFlowApp {
       return;
     }
     this.renderRecurring();
+    this.renderExpandedDashboard();
     this.renderProfile();
     this.renderNotifications();
   }
@@ -1345,6 +1574,7 @@ class VaultFlowApp {
       return;
     }
     this.renderRecurring();
+    this.renderExpandedDashboard();
     this.renderProfile();
     this.renderNotifications();
     this.toast('Düzenli kalem silindi.', 'success');
@@ -1520,6 +1750,7 @@ class VaultFlowApp {
     this.renderHero();
     this.renderNotifications();
     this.renderBento();
+    this.renderExpandedDashboard();
   }
 
   toast(message, type = 'success') {

@@ -283,6 +283,75 @@
     return { categories, totalExpense, months };
   };
 
+  const summarizeDashboardTrend = (items, period) => {
+    const now = new Date();
+    const starts = [];
+    if (period === 'weekly') {
+      const currentMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      currentMonday.setDate(currentMonday.getDate() - ((currentMonday.getDay() + 6) % 7));
+      for (let offset = 11; offset >= 0; offset -= 1) {
+        const start = new Date(currentMonday);
+        start.setDate(start.getDate() - offset * 7);
+        starts.push(start);
+      }
+    } else if (period === 'yearly') {
+      for (let offset = 4; offset >= 0; offset -= 1) {
+        starts.push(new Date(now.getFullYear() - offset, 0, 1));
+      }
+    } else {
+      for (let offset = 11; offset >= 0; offset -= 1) {
+        starts.push(new Date(now.getFullYear(), now.getMonth() - offset, 1));
+      }
+    }
+
+    const keyOf = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    const firstStart = starts[0];
+    const startKey = keyOf(firstStart);
+    const buckets = starts.map((start) => ({
+      start,
+      key: keyOf(start),
+      label: period === 'weekly'
+        ? start.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
+        : period === 'yearly'
+          ? String(start.getFullYear())
+          : start.toLocaleDateString('tr-TR', { month: 'short' }),
+      income: 0,
+      expense: 0,
+      balance: 0
+    }));
+
+    let openingBalance = 0;
+    items.forEach((transaction) => {
+      const dateKey = String(transaction.date || '');
+      const amount = Number(transaction.amount);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey) || !Number.isFinite(amount)) return;
+      if (dateKey < startKey) {
+        openingBalance += transaction.type === 'income' ? amount : -amount;
+        return;
+      }
+      const date = new Date(`${dateKey}T00:00:00`);
+      let index;
+      if (period === 'weekly') {
+        const calendarDays = (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate())
+          - Date.UTC(firstStart.getFullYear(), firstStart.getMonth(), firstStart.getDate())) / 86400000;
+        index = Math.floor(calendarDays / 7);
+      }
+      else if (period === 'yearly') index = date.getFullYear() - firstStart.getFullYear();
+      else index = (date.getFullYear() - firstStart.getFullYear()) * 12 + date.getMonth() - firstStart.getMonth();
+      const bucket = buckets[index];
+      if (!bucket) return;
+      if (transaction.type === 'income') bucket.income += amount;
+      else if (transaction.type === 'expense') bucket.expense += amount;
+    });
+
+    let runningBalance = openingBalance;
+    buckets.forEach((bucket) => {
+      runningBalance += bucket.income - bucket.expense;
+      bucket.balance = Math.round(runningBalance * 100) / 100;
+    });
+    return buckets;
+  };
+
   class AnalyticsCharts {
     constructor() {
       this.refs = {
@@ -292,6 +361,14 @@
         cockpitFlow: {
           canvas: document.getElementById('cockpit-cashflow-chart'),
           empty: document.getElementById('cockpit-cashflow-empty')
+        },
+        dashboardTrend: {
+          canvas: document.getElementById('dashboard-trend-chart'),
+          empty: document.getElementById('dashboard-trend-empty')
+        },
+        dashboardCategory: {
+          canvas: document.getElementById('dashboard-category-chart'),
+          empty: document.getElementById('dashboard-category-empty')
         }
       };
       if (!this.refs.category.canvas || !this.refs.category.empty
@@ -314,6 +391,18 @@
       this.cashChart = this.buildCashflowChart();
       this.balanceChart = this.buildBalanceChart();
       this.cockpitFlowChart = this.buildCockpitFlowChart();
+      this.dashboardTrendPeriod = 'monthly';
+      this.dashboardTrendChart = this.buildDashboardTrendChart();
+      this.dashboardCategoryChart = this.buildDashboardCategoryChart();
+      document.querySelectorAll('[data-trend-period]').forEach((button) => {
+        button.addEventListener('click', () => {
+          this.dashboardTrendPeriod = button.dataset.trendPeriod || 'monthly';
+          document.querySelectorAll('[data-trend-period]').forEach((item) => {
+            item.setAttribute('aria-pressed', String(item === button));
+          });
+          this.refreshDashboardCharts();
+        });
+      });
       this.applyTheme(false);
       this.refresh();
 
@@ -553,6 +642,67 @@
       });
     }
 
+    buildDashboardTrendChart() {
+      return new Chart(this.refs.dashboardTrend.canvas, {
+        data: {
+          labels: [],
+          datasets: [
+            {
+              type: 'bar', label: 'Gelir', data: [], borderRadius: 6, borderSkipped: false, maxBarThickness: 15,
+              backgroundColor: (ctx) => gradientFill(ctx.chart, '110, 231, 183', 0.88, 0.3)
+            },
+            {
+              type: 'bar', label: 'Gider', data: [], borderRadius: 6, borderSkipped: false, maxBarThickness: 15,
+              backgroundColor: (ctx) => gradientFill(ctx.chart, '249, 115, 22', 0.82, 0.26)
+            },
+            {
+              type: 'line', label: 'Net Bakiye', data: [], yAxisID: 'y1', tension: 0.4, borderWidth: 2,
+              borderColor: '#34D399', pointRadius: 2, pointHoverRadius: 5, fill: true,
+              backgroundColor: (ctx) => gradientFill(ctx.chart, '110, 231, 183', 0.18, 0.01)
+            }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            x: { grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 7, color: cssVar('--chart-text') } },
+            y: { position: 'left', grid: { color: cssVar('--grid') }, border: { display: false }, ticks: { maxTicksLimit: 4, callback: (value) => `₺${compactFmt.format(value)}` } },
+            y1: { position: 'right', grid: { display: false }, border: { display: false }, ticks: { maxTicksLimit: 3, callback: (value) => `₺${compactFmt.format(value)}` } }
+          },
+          plugins: {
+            legend: { labels: { usePointStyle: true, pointStyle: 'circle', boxWidth: 7, padding: 10, color: cssVar('--chart-text') } },
+            tooltip: {
+              ...this.tooltipBase(),
+              callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ${moneyFmt.format(ctx.parsed.y)}` }
+            }
+          }
+        }
+      });
+    }
+
+    buildDashboardCategoryChart() {
+      return new Chart(this.refs.dashboardCategory.canvas, {
+        type: 'doughnut',
+        data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderWidth: 2, hoverOffset: 5 }] },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '72%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              ...this.tooltipBase(),
+              callbacks: {
+                label: (ctx) => {
+                  const total = ctx.dataset.data.reduce((sum, value) => sum + value, 0) || 1;
+                  return ` ${ctx.label}: ${moneyFmt.format(ctx.parsed)} (%${rateFmt.format(ctx.parsed / total * 100)})`;
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
     /** Re-reads theme tokens from CSS variables and repaints every chart */
     applyTheme(animate) {
       const tokens = {
@@ -597,11 +747,26 @@
       cockpitFlow.options.scales.y.ticks.color = tokens.text;
       cockpitFlow.options.scales.y.grid.color = tokens.grid;
 
+      const dashboardTrend = this.dashboardTrendChart;
+      dashboardTrend.$theme = tokens;
+      dashboardTrend.options.plugins.legend.labels.color = tokens.text;
+      paintTooltip(dashboardTrend.options.plugins.tooltip);
+      dashboardTrend.options.scales.x.ticks.color = tokens.text;
+      dashboardTrend.options.scales.y.ticks.color = tokens.text;
+      dashboardTrend.options.scales.y.grid.color = tokens.grid;
+      dashboardTrend.options.scales.y1.ticks.color = tokens.text;
+      const dashboardCategory = this.dashboardCategoryChart;
+      dashboardCategory.$theme = tokens;
+      paintTooltip(dashboardCategory.options.plugins.tooltip);
+      dashboardCategory.data.datasets[0].borderColor = tokens.surface;
+
       const mode = animate ? undefined : 'none';
       cat.update(mode);
       flow.update(mode);
       balance.update(mode);
       cockpitFlow.update(mode);
+      dashboardTrend.update(mode);
+      dashboardCategory.update(mode);
     }
 
     setVisible(key, hasData) {
@@ -641,6 +806,40 @@
       cockpitFlow.data.datasets[1].data = months.map((m) => m.expense);
       this.setVisible('cockpitFlow', months.some((m) => m.income || m.expense));
       cockpitFlow.update();
+      this.refreshDashboardCharts();
+    }
+
+    refreshDashboardCharts() {
+      const items = readTransactions();
+      const buckets = summarizeDashboardTrend(items, this.dashboardTrendPeriod);
+      const trend = this.dashboardTrendChart;
+      trend.data.labels = buckets.map((bucket) => bucket.label);
+      trend.data.datasets[0].data = buckets.map((bucket) => Math.round(bucket.income * 100) / 100);
+      trend.data.datasets[1].data = buckets.map((bucket) => Math.round(bucket.expense * 100) / 100);
+      trend.data.datasets[2].data = buckets.map((bucket) => bucket.balance);
+      this.setVisible('dashboardTrend', buckets.some((bucket) => bucket.income || bucket.expense));
+      trend.update();
+
+      const currentDate = new Date();
+      const month = `${currentDate.getFullYear()}-${String(currentDate.getMonth() + 1).padStart(2, '0')}`;
+      const categoryTotals = new Map();
+      items.forEach((transaction) => {
+        if (transaction.type !== 'expense' || !String(transaction.date || '').startsWith(month)) return;
+        const amount = Number(transaction.amount) || 0;
+        categoryTotals.set(transaction.category, (categoryTotals.get(transaction.category) || 0) + amount);
+      });
+      const sortedCategories = [...categoryTotals.entries()].sort((a, b) => b[1] - a[1]);
+      const top = sortedCategories.slice(0, 4);
+      const otherTotal = sortedCategories.slice(4).reduce((sum, [, amount]) => sum + amount, 0);
+      if (otherTotal > 0) top.push(['Diğer kategoriler', otherTotal]);
+      const category = this.dashboardCategoryChart;
+      const colors = top.map(([name]) => CATEGORY_COLORS[name] || CATEGORY_COLORS['Diğer']);
+      category.data.labels = top.map(([name]) => name);
+      category.data.datasets[0].data = top.map(([, amount]) => Math.round(amount * 100) / 100);
+      category.data.datasets[0].backgroundColor = colors;
+      category.$categoryHex = colors;
+      this.setVisible('dashboardCategory', top.length > 0);
+      category.update();
     }
   }
 
