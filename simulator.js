@@ -74,7 +74,10 @@
     try {
       const items = JSON.parse(localStorage.getItem(DATA_KEY));
       if (!Array.isArray(items)) return 0;
-      return items.reduce((sum, t) => sum + (t.type === 'income' ? 1 : -1) * (Number(t.amount) || 0), 0);
+      return items.reduce((sum, t) => {
+        if (t.type !== 'income' && t.type !== 'expense') return sum;
+        return sum + (t.type === 'income' ? 1 : -1) * (Number(t.amount) || 0);
+      }, 0);
     } catch (error) {
       return 0;
     }

@@ -225,7 +225,7 @@ class VaultFlowApp {
     this.recurring = new RecurringStore();
     this.state = {
       type: 'expense', filter: 'all', category: 'all', query: '', activityFilter: 'all',
-      dashboardQuery: '', dashboardFilter: 'all'
+      dashboardQuery: '', dashboardFilter: 'all', dashboardCategory: 'all'
     };
     this.selectedDate = toISODate(new Date());
     this.calendarDateFilter = false;
@@ -313,6 +313,7 @@ class VaultFlowApp {
       dashboardSavingsAdvice: document.getElementById('dashboard-savings-advice'),
       dashboardHistorySearch: document.getElementById('dashboard-history-search'),
       dashboardHistoryFilter: document.getElementById('dashboard-history-filter'),
+      dashboardCategoryFilter: document.getElementById('dashboard-category-filter'),
       dashboardRecentTransactions: document.getElementById('dashboard-recent-transactions'),
       accountAvatars: document.getElementById('account-avatars'),
       heroQuickAdd: document.getElementById('hero-quick-add'),
@@ -857,6 +858,8 @@ class VaultFlowApp {
     }
     if (this.dom.categoryFilter) this.dom.categoryFilter.innerHTML = '<option value="all">Tüm Kategoriler</option>'
       + names.map((n) => `<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`).join('');
+    if (this.dom.dashboardCategoryFilter) this.dom.dashboardCategoryFilter.innerHTML = '<option value="all">Tüm kategoriler</option>'
+      + names.map((n) => `<option value="${escapeHTML(n)}">${escapeHTML(n)}</option>`).join('');
   }
 
   populateRecurringCategories() {
@@ -910,6 +913,14 @@ class VaultFlowApp {
     this.dom.dashboardHistoryFilter?.addEventListener('change', () => {
       this.state.dashboardFilter = this.dom.dashboardHistoryFilter.value;
       this.renderExpandedDashboard();
+    });
+    this.dom.dashboardCategoryFilter?.addEventListener('change', () => {
+      this.state.dashboardCategory = this.dom.dashboardCategoryFilter.value;
+      this.renderExpandedDashboard();
+    });
+    this.dom.dashboardRecentTransactions?.addEventListener('click', (event) => {
+      const button = event.target?.closest?.('[data-dashboard-delete]');
+      if (button) this.handleDelete(button.dataset.dashboardDelete);
     });
     this.dom.dashboardIncomeTarget?.addEventListener('change', () => {
       const target = Number(this.dom.dashboardIncomeTarget.value);
@@ -1053,10 +1064,10 @@ class VaultFlowApp {
     const header = ['Tarih', 'Tür', 'Kategori', 'Açıklama', 'Tutar (TRY)'];
     const body = rows.map((t) => [
       t.date,
-      t.type === 'income' ? 'Gelir' : 'Gider',
+      t.type === 'income' ? 'Gelir' : t.type === 'transfer' ? 'Transfer' : 'Gider',
       t.category,
       t.description,
-      `${t.type === 'income' ? '' : '-'}${t.amount.toFixed(2).replace('.', ',')}`
+      `${t.type === 'expense' ? '-' : ''}${t.amount.toFixed(2).replace('.', ',')}`
     ]);
     const csv = [header, ...body].map((r) => r.map(csvCell).join(';')).join('\r\n');
 
@@ -1080,7 +1091,8 @@ class VaultFlowApp {
     let income = 0;
     let expense = 0;
     for (const t of this.store.items) {
-      balance += t.type === 'income' ? t.amount : -t.amount;
+      if (t.type === 'income') balance += t.amount;
+      else if (t.type === 'expense') balance -= t.amount;
       if (t.date.startsWith(currentMonth)) {
         if (t.type === 'income') income += t.amount;
         else expense += t.amount;
@@ -1236,14 +1248,18 @@ class VaultFlowApp {
     setText(this.dom.dashboardCardLimit, moneyFormatter.format(dailyCardLimit));
     if (this.dom.dashboardCardLimitBar) this.dom.dashboardCardLimitBar.style.width = `${Math.min(100, (todayExpense / dailyCardLimit) * 100)}%`;
 
-    const topCategories = [...categorySpend.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
+    const sortedCategories = [...categorySpend.entries()].sort((a, b) => b[1] - a[1]);
+    const topCategories = sortedCategories.slice(0, 4);
+    const chartCategories = [...topCategories];
+    const otherCategoriesTotal = sortedCategories.slice(4).reduce((sum, [, value]) => sum + value, 0);
+    if (otherCategoriesTotal > 0) chartCategories.push(['Diğer kategoriler', otherCategoriesTotal]);
     if (this.dom.dashboardCategoryList) {
       const categoryColors = Object.values(CATEGORIES);
-      this.dom.dashboardCategoryList.innerHTML = topCategories.length
-        ? topCategories.map(([name, value], index) => {
+      this.dom.dashboardCategoryList.innerHTML = chartCategories.length
+        ? chartCategories.map(([name, value], index) => {
           const share = monthly.expense > 0 ? value / monthly.expense * 100 : 0;
           const color = (CATEGORIES[name] || categoryColors[index % categoryColors.length]).color;
-          return `<li><i style="--category-color:${escapeHTML(color)}"></i><span>${escapeHTML(name)}</span><strong>%${percentFormatter.format(share)}</strong></li>`;
+          return `<li data-chart-index="${index}" tabindex="0"><i style="--category-color:${escapeHTML(color)}"></i><span>${escapeHTML(name)}<small>%${percentFormatter.format(share)}</small></span><strong>${moneyFormatter.format(value)}</strong></li>`;
         }).join('')
         : '<li class="saas-empty">Bu ay harcama kaydı yok.</li>';
     }
@@ -1264,13 +1280,20 @@ class VaultFlowApp {
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const upcoming = this.recurring.items.filter((item) => item.active && item.type === 'expense')
       .map((item) => ({ item, due: this.getNextRecurringDate(item.day) }))
+      .map(({ item, due }) => ({ name: item.description, category: item.category, amount: item.amount, due }))
+      .concat((() => {
+        const bills = readStoredJSON('vaultflow_bills_v1', []);
+        return Array.isArray(bills) ? bills.filter((bill) => bill && !bill.paid).map((bill) => ({
+          name: bill.name, category: bill.kind, amount: Number(bill.amount) || 0, due: new Date(`${bill.date}T00:00:00`)
+        })).filter((bill) => !Number.isNaN(bill.due.getTime())) : [];
+      })())
       .sort((a, b) => a.due - b.due).slice(0, 4);
     if (this.dom.dashboardUpcomingList) {
       this.dom.dashboardUpcomingList.innerHTML = upcoming.length
-        ? upcoming.map(({ item, due }) => {
+        ? upcoming.map(({ name, category, amount, due }) => {
           const days = Math.round((due - today) / 86400000);
-          const dueLabel = days === 0 ? 'Bugün' : days === 1 ? 'Yarın' : `${days} gün`;
-          return `<li class="dashboard-upcoming-row"><span><strong>${escapeHTML(item.description)}</strong><br>${dueLabel} · ${escapeHTML(item.category)}</span><strong>${moneyFormatter.format(item.amount)}</strong></li>`;
+          const dueLabel = days < 0 ? `${Math.abs(days)} gün gecikmiş` : days === 0 ? 'Bugün' : days === 1 ? 'Yarın' : `${days} gün`;
+          return `<li class="dashboard-upcoming-row"><span><strong>${escapeHTML(name)}</strong><br>${dueLabel} · ${escapeHTML(category)}</span><strong>${moneyFormatter.format(amount)}</strong></li>`;
         }).join('')
         : '<li class="saas-empty">Yaklaşan düzenli ödeme kaydı yok.</li>';
     }
@@ -1290,11 +1313,22 @@ class VaultFlowApp {
     const budgetScore = totalLimit > 0
       ? Math.max(0, Math.min(100, Math.round(((totalLimit - budgetUsed) / totalLimit) * 100) - overBudgetCount * 10))
       : null;
-    setText(this.dom.dashboardBudgetScore, budgetScore === null ? '%—' : `%${budgetScore}`);
+    const billRecords = readStoredJSON('vaultflow_bills_v1', []);
+    const openBills = Array.isArray(billRecords) ? billRecords.filter((bill) => bill && !bill.paid) : [];
+    const overdueBills = openBills.filter((bill) => new Date(`${bill.date}T00:00:00`) < today).length;
+    const dueSoonBills = openBills.filter((bill) => {
+      const due = new Date(`${bill.date}T00:00:00`);
+      const days = Math.ceil((due - today) / 86400000);
+      return days >= 0 && days <= 7;
+    }).length;
+    const billScore = Math.max(0, 100 - overdueBills * 25 - dueSoonBills * 10);
+    const healthScore = Math.round(Math.max(0, Math.min(100,
+      Math.max(0, Math.min(100, savingsRate)) * 0.5 + (budgetScore ?? 50) * 0.35 + billScore * 0.15)));
+    setText(this.dom.dashboardBudgetScore, `%${healthScore}`);
     setText(this.dom.dashboardBudgetSummary, totalLimit > 0
-      ? `${moneyFormatter.format(budgetUsed)} / ${moneyFormatter.format(totalLimit)} kullanıldı · ${overBudgetCount} kategori limit üstünde`
-      : 'Henüz kategori bütçesi ayarlanmamış.');
-    if (this.dom.dashboardBudgetMeter) this.dom.dashboardBudgetMeter.style.width = `${budgetScore ?? 0}%`;
+      ? `Sağlık ${healthScore}/100 · Tasarruf %${percentFormatter.format(savingsRate)} · ${moneyFormatter.format(budgetUsed)} / ${moneyFormatter.format(totalLimit)} bütçe kullanıldı · ${overdueBills} gecikmiş, ${dueSoonBills} yaklaşan fatura`
+      : `Sağlık ${healthScore}/100 · Tasarruf %${percentFormatter.format(savingsRate)} · Bütçe limiti tanımlanmamış · ${overdueBills} gecikmiş, ${dueSoonBills} yaklaşan fatura`);
+    if (this.dom.dashboardBudgetMeter) this.dom.dashboardBudgetMeter.style.width = `${healthScore}%`;
 
     const insights = [];
     if (overBudgetCount > 0) insights.push(`${overBudgetCount} kategori belirlenen aylık bütçe limitini aştı; bütçeler sayfasında gözden geçirin.`);
@@ -1316,13 +1350,14 @@ class VaultFlowApp {
     const dashboardNeedle = this.state.dashboardQuery;
     const recentRows = this.store.items
       .filter((transaction) => (this.state.dashboardFilter === 'all' || transaction.type === this.state.dashboardFilter)
+        && (this.state.dashboardCategory === 'all' || transaction.category === this.state.dashboardCategory)
         && (!dashboardNeedle || `${transaction.description} ${transaction.category}`.toLocaleLowerCase('tr-TR').includes(dashboardNeedle)))
       .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt)
       .slice(0, 8);
     if (this.dom.dashboardRecentTransactions) {
       this.dom.dashboardRecentTransactions.innerHTML = recentRows.length
-        ? recentRows.map((transaction) => `<tr><td>${escapeHTML(transaction.description)}</td><td>${escapeHTML(transaction.category)}</td><td>${escapeHTML(formatDate(transaction.date))}</td><td><span class="dashboard-kpi-chip">Kaydedildi</span></td><td class="dashboard-table-amount ${transaction.type === 'income' ? 'income' : 'expense'}">${transaction.type === 'income' ? '+' : '−'}${moneyFormatter.format(Number(transaction.amount) || 0)}</td></tr>`).join('')
-        : '<tr><td colspan="5" class="saas-empty">Aramanıza uygun işlem bulunamadı.</td></tr>';
+        ? recentRows.map((transaction) => `<tr><td>${escapeHTML(transaction.description)}</td><td><span class="dashboard-kpi-chip">${escapeHTML(transaction.category)}</span></td><td>${escapeHTML(formatDate(transaction.date))}</td><td><span class="dashboard-kpi-chip">${transaction.type === 'transfer' ? 'Transfer' : 'Kaydedildi'}</span></td><td class="dashboard-table-amount ${transaction.type === 'income' ? 'income' : transaction.type === 'expense' ? 'expense' : ''}">${transaction.type === 'income' ? '+' : transaction.type === 'expense' ? '−' : '↔'}${moneyFormatter.format(Number(transaction.amount) || 0)}</td><td><button type="button" class="icon-btn" data-dashboard-delete="${escapeHTML(transaction.id)}" aria-label="İşlemi sil"><iconify-icon icon="lucide:trash-2"></iconify-icon></button></td></tr>`).join('')
+        : '<tr><td colspan="6" class="saas-empty">Aramanıza uygun işlem bulunamadı.</td></tr>';
     }
   }
   renderList() {
@@ -1338,14 +1373,14 @@ class VaultFlowApp {
 
   rowTemplate(t) {
     const meta = CATEGORIES[t.category] || CATEGORIES[DEFAULT_CATEGORY];
-    const sign = t.type === 'income' ? '+' : '−';
+    const sign = t.type === 'income' ? '+' : t.type === 'transfer' ? '↔' : '−';
     return `<li class="tx">
       <span class="tx-icon badge" style="--c:${meta.color}"><iconify-icon icon="${meta.icon}"></iconify-icon></span>
       <div class="tx-main">
         <strong>${escapeHTML(t.description)}</strong>
         <div class="tx-meta"><span class="badge" style="--c:${meta.color}">${escapeHTML(t.category)}</span><time datetime="${escapeHTML(t.date)}">${formatDate(t.date)}</time></div>
       </div>
-      <span class="tx-amount ${t.type === 'income' ? 'income' : 'expense'}">${sign}${moneyFormatter.format(t.amount)}</span>
+      <span class="tx-amount ${t.type === 'income' ? 'income' : t.type === 'expense' ? 'expense' : ''}">${sign}${moneyFormatter.format(t.amount)}</span>
       <button class="icon-btn" type="button" data-delete="${escapeHTML(t.id)}" aria-label="İşlemi sil"><iconify-icon icon="lucide:trash-2"></iconify-icon></button>
     </li>`;
   }
@@ -1501,13 +1536,14 @@ class VaultFlowApp {
     this.dom.activityList.innerHTML = rows.map((t) => {
       const meta = CATEGORIES[t.category] || CATEGORIES[DEFAULT_CATEGORY];
       const income = t.type === 'income';
-      const activityIcon = income
-        ? '<path d="M7 17 17 7M7 7h10v10"/>'
+      const transfer = t.type === 'transfer';
+      const activityIcon = income || transfer
+        ? '<path d="M4 8h15l-3-3m4 11H5l3 3"/>'
         : '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12h8"/>';
       return `<li class="activity-row">
         <span class="activity-icon" style="--c:${meta.color}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${activityIcon}</svg></span>
         <div class="activity-main"><strong>${escapeHTML(t.description)}</strong><small>${escapeHTML(t.category)} · ${formatDate(t.date)}</small></div>
-        <div class="activity-end"><span class="activity-amount ${income ? 'income' : 'expense'}">${income ? '+' : '−'}${moneyFormatter.format(t.amount)}</span><span class="activity-status">Live</span></div>
+        <div class="activity-end"><span class="activity-amount ${income ? 'income' : transfer ? '' : 'expense'}">${income ? '+' : transfer ? '↔' : '−'}${moneyFormatter.format(t.amount)}</span><span class="activity-status">${transfer ? 'Transfer' : 'Live'}</span></div>
       </li>`;
     }).join('');
   }
@@ -1697,6 +1733,21 @@ class VaultFlowApp {
         });
       });
     }
+    const bills = readStoredJSON('vaultflow_bills_v1', []);
+    if (Array.isArray(bills)) {
+      bills.filter((bill) => bill && !bill.paid).forEach((bill) => {
+        const due = new Date(`${bill.date}T00:00:00`);
+        if (Number.isNaN(due.getTime())) return;
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const daysLeft = Math.ceil((due - today) / 86400000);
+        if (daysLeft > 7) return;
+        notices.push({
+          id: `bill:${bill.id}:${bill.date}`,
+          icon: daysLeft < 0 ? 'lucide:circle-alert' : 'lucide:calendar-clock',
+          text: `${bill.name}: ${daysLeft < 0 ? `${Math.abs(daysLeft)} gün gecikmiş` : daysLeft === 0 ? 'bugün ödenmeli' : `${daysLeft} gün içinde ödenecek`}${Number(bill.amount) > 0 ? ` · ${moneyFormatter.format(Number(bill.amount))}` : ''}.`
+        });
+      });
+    }
     this.recurring.items.filter((item) => item.active).forEach((item) => {
       const due = this.getNextRecurringDate(item.day);
       const today = new Date();
@@ -1773,4 +1824,7 @@ class VaultFlowApp {
   }
 }
 
-document.addEventListener('DOMContentLoaded', () => new VaultFlowApp().init());
+document.addEventListener('DOMContentLoaded', () => {
+  window.vaultFlowApp = new VaultFlowApp();
+  window.vaultFlowApp.init();
+});

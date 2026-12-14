@@ -230,17 +230,27 @@
       const cy = (chartArea.top + chartArea.bottom) / 2;
       const arc = chart.getDatasetMeta(0).data[0];
       const inner = arc ? arc.innerRadius : 80;
-      const amount = moneyFmt.format(chart.$total || 0);
-      const size = Math.max(11, Math.min(19, (inner * 1.7) / (amount.length * 0.62)));
+      const activeIndex = chart.$activeIndex;
+      const active = Number.isInteger(activeIndex) && activeIndex >= 0;
+      const amountValue = active ? chart.$categoryTotals?.[activeIndex] || 0 : chart.$total || 0;
+      const amount = moneyFmt.format(amountValue);
+      const label = active ? chart.data.labels[activeIndex] : 'Toplam Gider';
+      const percent = active && chart.$total ? `%${rateFmt.format(amountValue / chart.$total * 100)}` : '';
+      const size = Math.max(10, Math.min(18, (inner * 1.55) / (amount.length * 0.62)));
       ctx.save();
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillStyle = chart.$theme.text;
-      ctx.font = "600 12px 'Plus Jakarta Sans', sans-serif";
-      ctx.fillText('Toplam Gider', cx, cy - size * 0.9);
+      ctx.font = "600 10px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(label, cx, cy - (active ? size * 1.15 : size * 0.82));
       ctx.fillStyle = chart.$theme.ink;
       ctx.font = `600 ${size}px 'JetBrains Mono', monospace`;
-      ctx.fillText(amount, cx, cy + size * 0.5);
+      ctx.fillText(amount, cx, cy + (active ? 0 : size * 0.32));
+      if (percent) {
+        ctx.fillStyle = chart.$theme.text;
+        ctx.font = "600 9px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(percent, cx, cy + size * 1.05);
+      }
       ctx.restore();
     }
   };
@@ -266,11 +276,12 @@
         totalExpense += t.amount;
       }
       const month = monthMap.get(String(t.date).slice(0, 7));
-      if (month) month[t.type === 'income' ? 'income' : 'expense'] += t.amount;
+      if (month && (t.type === 'income' || t.type === 'expense')) month[t.type] += Number(t.amount) || 0;
     });
 
     let balance = items.reduce((total, t) => {
       if (String(t.date).slice(0, 7) >= months[0].key) return total;
+      if (t.type !== 'income' && t.type !== 'expense') return total;
       const amount = Number(t.amount) || 0;
       return total + (t.type === 'income' ? amount : -amount);
     }, 0);
@@ -326,7 +337,8 @@
       const amount = Number(transaction.amount);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey) || !Number.isFinite(amount)) return;
       if (dateKey < startKey) {
-        openingBalance += transaction.type === 'income' ? amount : -amount;
+        if (transaction.type === 'income') openingBalance += amount;
+        else if (transaction.type === 'expense') openingBalance -= amount;
         return;
       }
       const date = new Date(`${dateKey}T00:00:00`);
@@ -394,6 +406,19 @@
       this.dashboardTrendPeriod = 'monthly';
       this.dashboardTrendChart = this.buildDashboardTrendChart();
       this.dashboardCategoryChart = this.buildDashboardCategoryChart();
+      const categoryList = document.getElementById('dashboard-category-list');
+      categoryList?.addEventListener('pointerover', (event) => {
+        const row = event.target.closest('[data-chart-index]');
+        if (row) this.setDashboardCategoryActive(Number(row.dataset.chartIndex));
+      });
+      categoryList?.addEventListener('focusin', (event) => {
+        const row = event.target.closest('[data-chart-index]');
+        if (row) this.setDashboardCategoryActive(Number(row.dataset.chartIndex));
+      });
+      categoryList?.addEventListener('pointerleave', () => this.setDashboardCategoryActive(null));
+      categoryList?.addEventListener('focusout', (event) => {
+        if (!categoryList.contains(event.relatedTarget)) this.setDashboardCategoryActive(null);
+      });
       document.querySelectorAll('[data-trend-period]').forEach((button) => {
         button.addEventListener('click', () => {
           this.dashboardTrendPeriod = button.dataset.trendPeriod || 'monthly';
@@ -684,9 +709,12 @@
     buildDashboardCategoryChart() {
       return new Chart(this.refs.dashboardCategory.canvas, {
         type: 'doughnut',
-        data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderWidth: 2, hoverOffset: 5 }] },
+        data: { labels: [], datasets: [{ data: [], backgroundColor: [], borderWidth: 0, borderRadius: 7, spacing: 4, hoverOffset: 4 }] },
         options: {
-          responsive: true, maintainAspectRatio: false, cutout: '72%',
+          responsive: true, maintainAspectRatio: false, cutout: '78%',
+          onHover: (event, elements, chart) => {
+            this.setDashboardCategoryActive(elements.length ? elements[0].index : null, chart);
+          },
           plugins: {
             legend: { display: false },
             tooltip: {
@@ -699,7 +727,19 @@
               }
             }
           }
-        }
+        },
+        plugins: [centerTextPlugin]
+      });
+    }
+
+    setDashboardCategoryActive(index, chart = this.dashboardCategoryChart) {
+      if (!chart) return;
+      const activeIndex = Number.isInteger(index) && index >= 0 && index < chart.data.labels.length ? index : null;
+      if (chart.$activeIndex === activeIndex) return;
+      chart.$activeIndex = activeIndex;
+      chart.draw();
+      document.querySelectorAll('#dashboard-category-list [data-chart-index]').forEach((row) => {
+        row.classList.toggle('is-active', Number(row.dataset.chartIndex) === activeIndex);
       });
     }
 
@@ -829,6 +869,7 @@
         categoryTotals.set(transaction.category, (categoryTotals.get(transaction.category) || 0) + amount);
       });
       const sortedCategories = [...categoryTotals.entries()].sort((a, b) => b[1] - a[1]);
+      const total = sortedCategories.reduce((sum, [, amount]) => sum + amount, 0);
       const top = sortedCategories.slice(0, 4);
       const otherTotal = sortedCategories.slice(4).reduce((sum, [, amount]) => sum + amount, 0);
       if (otherTotal > 0) top.push(['Diğer kategoriler', otherTotal]);
@@ -838,6 +879,9 @@
       category.data.datasets[0].data = top.map(([, amount]) => Math.round(amount * 100) / 100);
       category.data.datasets[0].backgroundColor = colors;
       category.$categoryHex = colors;
+      category.$categoryTotals = top.map(([, amount]) => amount);
+      category.$total = total;
+      category.$activeIndex = null;
       this.setVisible('dashboardCategory', top.length > 0);
       category.update();
     }
