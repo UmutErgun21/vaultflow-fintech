@@ -10,6 +10,7 @@
   const RESET_FLAG = 'vaultflow_reset_done';
   const EVENT_DATA = 'vaultflow:data-changed';
   const EVENT_THEME = 'vaultflow:theme-changed';
+  const EVENT_UPDATED = 'vaultflow:updated';
 
   const CATEGORY_COLORS = {
     'Maaş': '#10B981',
@@ -66,18 +67,22 @@
   const installStorageBridge = () => {
     const nativeSet = Storage.prototype.setItem;
     const nativeRemove = Storage.prototype.removeItem;
-    const notify = (storage, key) => {
-      if (key === DATA_KEY && storage === window.localStorage) {
+    const notify = (storage, key, operation) => {
+      const storageKey = String(key);
+      if (storageKey.startsWith('vaultflow_') && storage === window.localStorage) {
+        document.dispatchEvent(new CustomEvent(EVENT_UPDATED, { detail: { key: storageKey, operation } }));
+      }
+      if (storageKey === DATA_KEY && storage === window.localStorage) {
         document.dispatchEvent(new CustomEvent(EVENT_DATA));
       }
     };
     Storage.prototype.setItem = function (key, value) {
       nativeSet.call(this, key, value);
-      notify(this, key);
+      notify(this, key, 'set');
     };
     Storage.prototype.removeItem = function (key) {
       nativeRemove.call(this, key);
-      notify(this, key);
+      notify(this, key, 'remove');
     };
   };
 
@@ -398,7 +403,7 @@
       }
 
       Chart.defaults.font.family = "'Plus Jakarta Sans', system-ui, sans-serif";
-      Chart.defaults.font.size = 12;
+      Chart.defaults.font.size = 13;
       this.categoryChart = this.buildCategoryChart();
       this.cashChart = this.buildCashflowChart();
       this.balanceChart = this.buildBalanceChart();

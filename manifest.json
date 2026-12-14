@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "VaultFlow Pro Finans Analitik",
+  "short_name": "VaultFlow",
+  "description": "Kişisel finans, nakit akışı ve portföy analitiği.",
+  "lang": "tr-TR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071110",
+  "theme_color": "#071110",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

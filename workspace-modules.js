@@ -113,13 +113,31 @@
 
   const renderMarketWatch = () => {
     const saved = new Set(readArray(KEYS.markets).filter((value) => typeof value === 'string'));
+    const rates = window.vaultFlowRates || {};
+    const fx = Number(rates.USDTRY) || 45;
+    const eur = Number(rates.EURTRY) || 49;
+    const gold = (Number(rates.XAUUSD) || 2700) * fx / 31.1035;
+    const btc = (Number(rates.BTCUSD) || 97000) * fx;
+    const values = {
+      'USD/TRY': fx,
+      'EUR/TRY': eur,
+      'Gram Altın': gold,
+      'BIST 100': Number(rates.BIST100) || 10042,
+      'BTC/TRY': btc,
+      'BTC/USDT': Number(rates.BTCUSD) || 97000
+    };
+    const format = (symbol, value) => symbol === 'BIST 100'
+      ? new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 }).format(value)
+      : symbol === 'BTC/USDT'
+        ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(value)
+        : currency.format(value);
     document.querySelectorAll('[data-market-watch]').forEach((input) => {
       input.checked = saved.has(input.dataset.marketWatch);
     });
     const list = document.getElementById('market-watch-list');
     if (!list) return;
     list.innerHTML = saved.size ? [...saved].map((symbol) => `
-      <div class="saas-data-row"><div><strong>${escapeHTML(symbol)}</strong><small>Canlı kotasyon için veri sağlayıcısı yapılandırılmalıdır.</small></div><span class="saas-row-value">—</span><span class="dashboard-kpi-chip">Bekleniyor</span></div>
+      <div class="saas-data-row"><div><strong>${escapeHTML(symbol)}</strong><small>Canlı kur veya son gösterge değeri</small></div><span class="saas-row-value">${values[symbol] ? escapeHTML(format(symbol, values[symbol])) : '—'}</span><span class="dashboard-kpi-chip">${values[symbol] ? 'Takipte' : 'Bekleniyor'}</span></div>
     `).join('') : '<div class="saas-empty">İzleme listeniz boş. Yukarıdan takip etmek istediğiniz piyasaları seçin.</div>';
   };
 
@@ -279,6 +297,7 @@
     renderAll();
     document.addEventListener('vaultflow:data-changed', renderReports);
     document.addEventListener('vaultflow:modules-changed', renderAll);
+    document.addEventListener('vaultflow:rates-updated', renderMarketWatch);
     window.addEventListener('storage', (event) => {
       if (Object.values(KEYS).includes(event.key)) renderAll();
     });

@@ -92,10 +92,10 @@ const derivePasswordHash = async (password, saltHex) => {
   return bytesToHex(new Uint8Array(bits));
 };
 const DEFAULT_ACCOUNTS = [
-  { id: 'account-main', name: 'Ana Vadesiz', icon: 'lucide:wallet', color: '#0F3D36' },
-  { id: 'account-savings', name: 'Birikim Kasası', icon: 'lucide:piggy-bank', color: '#10B981' },
-  { id: 'account-investment', name: 'Yatırım Portföyü', icon: 'lucide:chart-no-axes-combined', color: '#0F766E' },
-  { id: 'account-card', name: 'Kredi Kartı', icon: 'lucide:credit-card', color: '#F97316' }
+  { id: 'account-main', name: 'Ana Vadesiz TL', currency: 'TRY', icon: 'lucide:wallet', color: '#0F3D36' },
+  { id: 'account-savings', name: 'USD Birikim', currency: 'USD', icon: 'lucide:piggy-bank', color: '#10B981' },
+  { id: 'account-investment', name: 'Yatırım Portföyü', currency: 'TRY', icon: 'lucide:chart-no-axes-combined', color: '#0F766E' },
+  { id: 'account-card', name: 'Kredi Kartı', currency: 'TRY', icon: 'lucide:credit-card', color: '#F97316' }
 ];
 
 class AccountStore {
@@ -104,7 +104,8 @@ class AccountStore {
     this.items = Array.isArray(saved)
       ? saved.filter((account) => account && typeof account === 'object').map((account) => ({
         id: String(account.id || generateId()),
-        name: String(account.name || 'Hesap').trim().slice(0, 32),
+        name: String(account.name === 'Birikim Kasası' && account.id === 'account-savings' ? 'USD Birikim' : account.name || 'Hesap').trim().slice(0, 32),
+        currency: ['TRY', 'USD', 'EUR'].includes(account.currency) ? account.currency : account.id === 'account-savings' ? 'USD' : 'TRY',
         icon: String(account.icon || 'lucide:wallet'),
         color: String(account.color || '#0F3D36')
       }))
@@ -112,10 +113,11 @@ class AccountStore {
     if (saved === null) writeStoredJSON(ACCOUNTS_KEY, this.items);
   }
 
-  add(name) {
+  add(name, currency = 'TRY') {
     const account = {
       id: generateId(),
       name: name.trim().slice(0, 32),
+      currency: ['TRY', 'USD', 'EUR'].includes(currency) ? currency : 'TRY',
       icon: 'lucide:wallet-cards',
       color: '#10B981'
     };
@@ -138,6 +140,7 @@ class RecurringStore {
       day: Math.min(31, Math.max(1, Math.trunc(Number(item.day) || 1))),
       auto: Boolean(item.auto),
       active: item.active !== false,
+      lastAppliedMonth: typeof item.lastAppliedMonth === 'string' ? item.lastAppliedMonth : '',
       createdAt: Number(item.createdAt) || Date.now()
     })).filter((item) => item.description && item.amount > 0) : [];
   }
@@ -195,23 +198,29 @@ class TransactionStore {
   persist(items = this.items) {
     try {
       localStorage.setItem(this.key, JSON.stringify(items));
+      return true;
     } catch (error) {
       console.warn('VaultFlow: data could not be saved.', error);
+      return false;
     }
   }
 
   add(transaction) {
     const record = { id: generateId(), createdAt: Date.now(), ...transaction };
     this.items.push(record);
-    this.persist();
+    if (!this.persist()) {
+      this.items.pop();
+      return null;
+    }
     return record;
   }
 
   remove(id) {
-    const before = this.items.length;
-    this.items = this.items.filter((t) => t.id !== id);
-    this.persist();
-    return this.items.length < before;
+    const next = this.items.filter((t) => t.id !== id);
+    if (next.length === this.items.length) return false;
+    if (!this.persist(next)) return false;
+    this.items = next;
+    return true;
   }
 }
 
@@ -346,6 +355,7 @@ class VaultFlowApp {
       accountAddToggle: document.getElementById('account-add-toggle'),
       accountAddForm: document.getElementById('account-add-form'),
       accountNewName: document.getElementById('account-new-name'),
+      accountNewCurrency: document.getElementById('account-new-currency'),
       recurringForm: document.getElementById('recurring-form'),
       recurringName: document.getElementById('recurring-name'),
       recurringAmount: document.getElementById('recurring-amount'),
@@ -382,7 +392,13 @@ class VaultFlowApp {
         console.warn('VaultFlow: live transaction data could not be refreshed.', error);
       }
     };
-    document.addEventListener('vaultflow:data-changed', refreshFromStorage);
+    document.addEventListener('vaultflow:updated', (event) => {
+      const key = event.detail?.key;
+      if (key === STORAGE_KEY) refreshFromStorage();
+      else if ([RECURRING_KEY, ACCOUNTS_KEY, 'vaultflow_goals', 'vaultflow_budgets', 'vaultflow_portfolio_v1', 'vaultflow_bills_v1', NOTIFICATIONS_READ_KEY].includes(key)) {
+        this.refreshModuleStorage(key);
+      }
+    });
     document.addEventListener('vaultflow:modules-changed', () => {
       this.renderBento();
       this.renderProfile();
@@ -399,6 +415,7 @@ class VaultFlowApp {
       if (event.key === AUTH_SESSION_KEY) this.handleAuthStorageEvent(event);
     });
     this.render();
+    this.processAutomaticRecurring();
   }
 
   initAuth() {
@@ -535,8 +552,10 @@ class VaultFlowApp {
 
     const topbarProfile = document.getElementById('topbar-profile');
     const railAvatar = document.querySelector('.rail-avatar');
+    const railProfile = document.querySelector('.rail-profile');
     topbarProfile?.setAttribute('aria-label', user ? `${name} · ${roleLabel} hesap ve oturum bilgileri` : 'Giriş yap');
     railAvatar?.setAttribute('aria-label', user ? `${name} · ${roleLabel} hesap ve oturum bilgileri` : 'Giriş yap');
+    railProfile?.setAttribute('data-tip', user ? `Hesap ve oturum · ${name} · ${roleLabel}` : 'Oturum açılmadı · Hesap ve oturum');
     if (this.dom.authCurrent) this.dom.authCurrent.hidden = !user;
     if (this.dom.authClose) this.dom.authClose.hidden = !user;
     if (this.dom.profileLogout) this.dom.profileLogout.disabled = !user;
@@ -815,31 +834,37 @@ class VaultFlowApp {
     let theme = 'dark';
     try {
       const savedTheme = localStorage.getItem('vaultflow_theme');
-      if (savedTheme === 'light' || savedTheme === 'dark') theme = savedTheme;
+      if (['dark', 'obsidian', 'light'].includes(savedTheme)) theme = savedTheme;
     } catch (error) {
       console.warn('VaultFlow: saved theme could not be read.', error);
     }
 
     this.applyTheme(theme);
     this.dom.themeToggle?.addEventListener('click', () => {
-      const nextTheme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      const themes = ['dark', 'obsidian', 'light'];
+      const currentIndex = themes.indexOf(document.documentElement.dataset.theme);
+      const nextTheme = themes[(currentIndex + 1) % themes.length];
       this.applyTheme(nextTheme, true);
     });
   }
 
   applyTheme(theme, persist = false) {
-    const selectedTheme = theme === 'light' ? 'light' : 'dark';
-    const isDark = selectedTheme === 'dark';
+    const selectedTheme = ['dark', 'obsidian', 'light'].includes(theme) ? theme : 'dark';
     document.documentElement.dataset.theme = selectedTheme;
     if (this.dom.themeToggleIcon) {
-      this.dom.themeToggleIcon.innerHTML = isDark
+      this.dom.themeToggleIcon.innerHTML = selectedTheme !== 'light'
         ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>'
         : '<path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/>';
     }
     if (this.dom.themeToggleLabel) {
-      this.dom.themeToggleLabel.textContent = isDark ? 'Aydınlık Mod' : 'Karanlık Mod';
+      this.dom.themeToggleLabel.textContent = selectedTheme === 'dark' ? 'Obsidyen Altın'
+        : selectedTheme === 'obsidian' ? 'Açık Kurumsal' : 'Zümrüt Koyu';
     }
-    this.dom.themeToggle?.setAttribute('aria-label', `${isDark ? 'Aydınlık' : 'Karanlık'} temaya geç`);
+    const nextTheme = selectedTheme === 'dark' ? 'Obsidyen Altın'
+      : selectedTheme === 'obsidian' ? 'Açık Kurumsal' : 'Zümrüt Koyu';
+    this.dom.themeToggle?.setAttribute('aria-label', `${selectedTheme === 'dark' ? 'Zümrüt Koyu' : selectedTheme === 'obsidian' ? 'Obsidyen Altın' : 'Açık Kurumsal'} tema etkin. ${nextTheme} temaya geç`);
+    const themeColors = { dark: '#071110', obsidian: '#11100D', light: '#F3F5F7' };
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', themeColors[selectedTheme]);
 
     if (persist) {
       try {
@@ -964,7 +989,7 @@ class VaultFlowApp {
       event.preventDefault();
       const name = this.dom.accountNewName?.value.trim();
       if (!name) return;
-      if (!this.accounts.add(name)) {
+      if (!this.accounts.add(name, this.dom.accountNewCurrency?.value || 'TRY')) {
         this.toast('Yeni hesap eklenemedi.', 'error');
         return;
       }
@@ -990,6 +1015,11 @@ class VaultFlowApp {
     this.dom.recurringList?.addEventListener('click', (event) => {
       const button = event.target?.closest?.('[data-recurring-remove]');
       if (button) this.removeRecurring(button.dataset.recurringRemove);
+      const applyButton = event.target?.closest?.('[data-recurring-apply]');
+      if (applyButton) this.applyRecurringItem(applyButton.dataset.recurringApply);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') this.processAutomaticRecurring();
     });
     this.dom.notificationButtons.forEach((button) => button.addEventListener('click', () => this.markNotificationsRead()));
     this.dom.markNotificationsRead?.addEventListener('click', () => this.markNotificationsRead());
@@ -1037,7 +1067,9 @@ class VaultFlowApp {
     if (!description) return this.toast('Lütfen bir açıklama yazın.', 'error');
     if (!date) return this.toast('Lütfen bir tarih seçin.', 'error');
 
-    this.store.add({ type: this.state.type, amount, description, category: this.dom.category.value, date });
+    if (!this.store.add({ type: this.state.type, amount, description, category: this.dom.category.value, date, accountId: this.accounts.items[0]?.id, currency: 'TRY', nativeAmount: amount })) {
+      return this.toast('İşlem tarayıcı depolama alanına kaydedilemedi.', 'error');
+    }
     this.dom.amount.value = '';
     this.dom.description.value = '';
     this.dom.amount.focus();
@@ -1051,23 +1083,26 @@ class VaultFlowApp {
   }
 
   handleDelete(id) {
-    if (this.store.remove(id)) {
-      this.render();
-      this.toast('İşlem silindi.', 'error');
-    }
+    if (!this.store.items.some((transaction) => transaction.id === id)) return;
+    if (!this.store.remove(id)) return this.toast('İşlem silinemedi; tarayıcı depolama alanını kontrol edin.', 'error');
+    this.render();
+    this.toast('İşlem silindi.', 'success');
   }
 
   exportCSV() {
     const rows = this.getVisibleTransactions();
     if (!rows.length) return this.toast('Dışa aktarılacak işlem bulunamadı.', 'warn');
 
-    const header = ['Tarih', 'Tür', 'Kategori', 'Açıklama', 'Tutar (TRY)'];
+    const header = ['Tarih', 'Tür', 'Kategori', 'Açıklama', 'Tutar (TRY)', 'Cüzdan', 'Cüzdan Tutarı', 'Para Birimi'];
     const body = rows.map((t) => [
       t.date,
       t.type === 'income' ? 'Gelir' : t.type === 'transfer' ? 'Transfer' : 'Gider',
       t.category,
       t.description,
-      `${t.type === 'expense' ? '-' : ''}${t.amount.toFixed(2).replace('.', ',')}`
+      `${t.type === 'expense' ? '-' : ''}${t.amount.toFixed(2).replace('.', ',')}`,
+      this.accounts.items.find((account) => account.id === t.accountId)?.name || 'Ana Vadesiz TL',
+      Number(t.nativeAmount ?? t.amount).toFixed(2).replace('.', ','),
+      t.currency || 'TRY'
     ]);
     const csv = [header, ...body].map((r) => r.map(csvCell).join(';')).join('\r\n');
 
@@ -1279,7 +1314,7 @@ class VaultFlowApp {
 
     const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const upcoming = this.recurring.items.filter((item) => item.active && item.type === 'expense')
-      .map((item) => ({ item, due: this.getNextRecurringDate(item.day) }))
+      .map((item) => ({ item, due: this.getRecurringDueDate(item) }))
       .map(({ item, due }) => ({ name: item.description, category: item.category, amount: item.amount, due }))
       .concat((() => {
         const bills = readStoredJSON('vaultflow_bills_v1', []);
@@ -1585,6 +1620,7 @@ class VaultFlowApp {
     this.renderExpandedDashboard();
     this.renderProfile();
     this.renderNotifications();
+    this.processAutomaticRecurring();
     this.toast('Düzenli kalem eklendi.', 'success');
   }
 
@@ -1616,7 +1652,7 @@ class VaultFlowApp {
     this.toast('Düzenli kalem silindi.', 'success');
   }
 
-  getNextRecurringDate(day) {
+  getNextRecurringDate(day, skipCurrentMonth = false) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const makeDueDate = (year, month) => {
@@ -1624,8 +1660,113 @@ class VaultFlowApp {
       return new Date(year, month, Math.min(day, lastDay));
     };
     let due = makeDueDate(today.getFullYear(), today.getMonth());
-    if (due < today) due = makeDueDate(today.getFullYear(), today.getMonth() + 1);
+    if (due < today || skipCurrentMonth) due = makeDueDate(today.getFullYear(), today.getMonth() + 1);
     return due;
+  }
+
+  getRecurringDueDate(item) {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const month = this.getCurrentRecurringMonth();
+    const dueDay = Math.min(item.day, new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate());
+    if (item.lastAppliedMonth !== month && dueDay <= today.getDate()) {
+      return new Date(today.getFullYear(), today.getMonth(), dueDay);
+    }
+    return this.getNextRecurringDate(item.day, item.lastAppliedMonth === month);
+  }
+
+  getCurrencyRateToTRY(currency) {
+    const rates = window.vaultFlowRates || {};
+    if (currency === 'USD') return Number(rates.USDTRY) || 45;
+    if (currency === 'EUR') return Number(rates.EURTRY) || 49;
+    return 1;
+  }
+
+  getAccountBalances() {
+    const balances = new Map(this.accounts.items.map((account) => [account.id, 0]));
+    const mainAccountId = this.accounts.items[0]?.id;
+    this.store.items.forEach((transaction) => {
+      const sourceId = transaction.accountId || mainAccountId;
+      const source = this.accounts.items.find((account) => account.id === sourceId);
+      if (!source) return;
+      const amount = Number(transaction.amount) || 0;
+      const nativeAmount = Number.isFinite(Number(transaction.nativeAmount))
+        ? Number(transaction.nativeAmount)
+        : amount / this.getCurrencyRateToTRY(source.currency);
+      if (transaction.type === 'income') {
+        balances.set(sourceId, (balances.get(sourceId) || 0) + nativeAmount);
+      } else if (transaction.type === 'expense') {
+        balances.set(sourceId, (balances.get(sourceId) || 0) - nativeAmount);
+      } else if (transaction.type === 'transfer') {
+        balances.set(sourceId, (balances.get(sourceId) || 0) - nativeAmount);
+        const target = this.accounts.items.find((account) => account.id === transaction.transferTo);
+        if (target) {
+          const targetAmount = Number.isFinite(Number(transaction.targetAmount))
+            ? Number(transaction.targetAmount)
+            : amount / this.getCurrencyRateToTRY(target.currency);
+          balances.set(target.id, (balances.get(target.id) || 0) + targetAmount);
+        }
+      }
+    });
+    return balances;
+  }
+
+  getCurrentRecurringMonth() {
+    return toISODate(new Date()).slice(0, 7);
+  }
+
+  processAutomaticRecurring() {
+    const today = new Date();
+    const month = this.getCurrentRecurringMonth();
+    const dueItems = this.recurring.items.filter((item) => item.active && item.auto
+      && Math.min(item.day, new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate()) <= today.getDate()
+      && item.lastAppliedMonth !== month);
+    dueItems.forEach((item) => this.applyRecurringItem(item.id, true));
+  }
+
+  applyRecurringItem(id, automatic = false) {
+    const item = this.recurring.items.find((entry) => entry.id === id);
+    const today = new Date();
+    const month = this.getCurrentRecurringMonth();
+    const dueDay = item ? Math.min(item.day, new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate()) : 0;
+    if (!item || !item.active || item.lastAppliedMonth === month || dueDay > today.getDate()) {
+      if (!automatic) this.toast('Bu kalem henüz vadesinde değil veya bu ay zaten işlendi.', 'warn');
+      return false;
+    }
+    if (item.type === 'expense') {
+      const available = this.getAccountBalances().get(this.accounts.items[0]?.id) || 0;
+      if (available < item.amount) {
+        this.toast(`${item.description} için ana cüzdanda yeterli bakiye yok.`, 'error');
+        return false;
+      }
+    }
+    const alreadyApplied = this.store.items.some((transaction) => transaction.recurringId === id && transaction.recurringMonth === month);
+    if (!alreadyApplied) {
+      const transaction = this.store.add({
+        type: item.type,
+        amount: item.amount,
+        nativeAmount: item.amount,
+        currency: 'TRY',
+        accountId: this.accounts.items[0]?.id,
+        description: item.description,
+        category: item.category,
+        date: toISODate(new Date(today.getFullYear(), today.getMonth(), dueDay)),
+        recurringId: id,
+        recurringMonth: month
+      });
+      if (!transaction) {
+        this.toast('Vadesi gelen işlem kaydedilemedi; tekrar kalemi değişmeden bırakıldı.', 'error');
+        return false;
+      }
+    }
+    const next = this.recurring.items.map((entry) => entry.id === id ? { ...entry, lastAppliedMonth: month } : entry);
+    if (!this.recurring.write(next)) {
+      this.toast('Ödeme işlendi ancak tekrar kaydı güncellenemedi; yinelenen işlem denetimi etkin.', 'error');
+      return false;
+    }
+    this.render();
+    if (!automatic) this.toast(`${item.description} bu ayın işlemlerine eklendi.`);
+    return true;
   }
 
   renderRecurring() {
@@ -1654,12 +1795,16 @@ class VaultFlowApp {
       .sort((a, b) => a.day - b.day || a.description.localeCompare(b.description, 'tr-TR'))
       .map((item) => {
         const meta = CATEGORIES[item.category] || CATEGORIES[DEFAULT_CATEGORY];
-        const due = this.getNextRecurringDate(item.day);
+        const dueDay = Math.min(item.day, new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate());
+        const isDueThisMonth = item.active && item.lastAppliedMonth !== this.getCurrentRecurringMonth() && dueDay <= today.getDate();
+        const due = this.getRecurringDueDate(item);
         const daysLeft = Math.round((due - today) / 86400000);
-        const countdown = daysLeft === 0 ? 'Bugün'
-          : daysLeft === 1 ? '1 gün kaldı' : `${daysLeft} gün kaldı`;
+        const countdown = daysLeft < 0 ? `${Math.abs(daysLeft)} gün gecikmiş`
+          : daysLeft === 0 ? 'Bugün'
+            : daysLeft === 1 ? '1 gün kaldı' : `${daysLeft} gün kaldı`;
         const dueDate = toISODate(due);
         const sign = item.type === 'income' ? '+' : '−';
+        const dueThisMonth = isDueThisMonth;
         return `<li class="recurring-item ${item.active ? '' : 'inactive'}">
           <div class="recurring-item-head">
             <div class="recurring-item-title">
@@ -1672,6 +1817,7 @@ class VaultFlowApp {
           <div class="recurring-item-foot">
             <span class="recurring-due">Her ayın ${item.day}'i · ${formatDate(dueDate)} · ${countdown}</span>
             <label class="recurring-active-toggle"><input type="checkbox" data-recurring-toggle="${escapeHTML(item.id)}" ${item.active ? 'checked' : ''}>Aktif</label>
+            ${dueThisMonth && item.active ? `<button type="button" class="btn" data-recurring-apply="${escapeHTML(item.id)}">${item.auto ? 'Vadesini İşle' : 'Öde / Tahsil Et'}</button>` : item.lastAppliedMonth === this.getCurrentRecurringMonth() ? '<span class="recurring-status">Bu ay işlendi</span>' : ''}
             <button type="button" class="icon-btn" data-recurring-remove="${escapeHTML(item.id)}" aria-label="Düzenli kalemi sil"><iconify-icon icon="lucide:trash-2"></iconify-icon></button>
           </div>
         </li>`;
@@ -1693,10 +1839,11 @@ class VaultFlowApp {
         ? `Açık · ${goals.length} hedef` : 'Hazır · ilk hedefini oluştur';
     }
     if (!this.dom.accountMembers) return;
+    const balances = this.getAccountBalances();
     this.dom.accountMembers.innerHTML = this.accounts.items.map((account) => `
       <div class="member-card">
         <span class="member-avatar" style="--member:${escapeHTML(account.color || '#3B82F6')}"><iconify-icon icon="${escapeHTML(account.icon || 'lucide:wallet')}"></iconify-icon></span>
-        <div><strong>${escapeHTML(account.name)}</strong><small>Aktif hesap</small></div>
+      <div><strong>${escapeHTML(account.name)}</strong><small>${moneyFormatter.format((balances.get(account.id) || 0) * this.getCurrencyRateToTRY(account.currency))} · ${escapeHTML(account.currency || 'TRY')} bakiyesi ${new Intl.NumberFormat('tr-TR', { style: 'currency', currency: account.currency || 'TRY' }).format(balances.get(account.id) || 0)}</small></div>
       </div>`).join('')
       + '<button type="button" class="member-card member-add" id="account-add-toggle"><iconify-icon icon="lucide:plus"></iconify-icon>Yeni Hesap Ekle</button>';
     this.dom.accountAddToggle = this.dom.accountMembers.querySelector('#account-add-toggle');
@@ -1749,7 +1896,7 @@ class VaultFlowApp {
       });
     }
     this.recurring.items.filter((item) => item.active).forEach((item) => {
-      const due = this.getNextRecurringDate(item.day);
+      const due = this.getRecurringDueDate(item);
       const today = new Date();
       today.setHours(0, 0, 0, 0);
       const daysLeft = Math.round((due - today) / 86400000);
@@ -1757,7 +1904,7 @@ class VaultFlowApp {
       notices.push({
         id: `recurring:${item.id}:${toISODate(due)}`,
         icon: item.type === 'income' ? 'lucide:arrow-down-left' : 'lucide:calendar-clock',
-        text: `${item.description}: ${daysLeft === 0 ? 'bugün' : `${daysLeft} gün içinde`} ${item.type === 'income' ? 'tahsilat' : 'ödeme'}.`
+        text: `${item.description}: ${daysLeft < 0 ? `${Math.abs(daysLeft)} gün gecikmiş` : daysLeft === 0 ? 'bugün' : `${daysLeft} gün içinde`} ${item.type === 'income' ? 'tahsilat' : 'ödeme'}.`
       });
     });
     return notices;

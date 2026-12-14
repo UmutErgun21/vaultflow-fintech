@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>VaultFlow | Pro Finans Analitik Paneli</title>
+<meta name="theme-color" content="#071110">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -11,7 +14,7 @@
 <script>
 try {
   const savedTheme = localStorage.getItem('vaultflow_theme');
-  if (savedTheme === 'dark' || savedTheme === 'light') {
+  if (['dark', 'obsidian', 'light'].includes(savedTheme)) {
     document.documentElement.dataset.theme = savedTheme;
   }
 } catch (error) {
@@ -64,9 +67,31 @@ html[data-theme="dark"] {
   --shadow: 0 18px 46px rgba(0,0,0,.24);
   color-scheme: dark;
 }
+html[data-theme="obsidian"] {
+  color-scheme: dark;
+  --bg: #11100D;
+  --surface: #1B1914;
+  --surface-soft: #252219;
+  --surface-mint: #352B19;
+  --rail: #11100D;
+  --text: #F7F1E5;
+  --muted: #C0B69F;
+  --border: rgba(235,211,162,.17);
+  --primary: #E8B94F;
+  --primary-strong: #F4CD72;
+  --accent: #DDAA3B;
+  --income: #70D6A0;
+  --expense: #F47C76;
+  --accent-text: #F2CD78;
+  --field: #211E17;
+  --grid: rgba(255,230,180,.11);
+  --chart-text: #C0B69F;
+  --shadow: 0 18px 46px rgba(0,0,0,.32);
+  --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
 
 * { box-sizing: border-box; }
-html { min-width: 320px; background: var(--bg); scroll-behavior: smooth; }
+html { min-width: 320px; font-size: 15px; background: var(--bg); scroll-behavior: smooth; }
 body {
   min-width: 320px;
   min-height: 100vh;
@@ -74,7 +99,7 @@ body {
   overflow-x: hidden;
   background: var(--bg);
   color: var(--text);
-  font: 500 13px/1.5 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  font: 500 14px/1.55 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
   transition: background-color .28s ease, color .28s ease;
 }
 button, input, select { font: inherit; color: inherit; }
@@ -542,7 +567,7 @@ html[data-active-view="transactions"] .workspace { display: grid; grid-template-
 .member-card strong, .member-card small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .member-card small { margin-top: 3px; color: var(--muted); font-size: 8px; }
 .member-add { justify-content: center; color: var(--primary); cursor: pointer; }
-.account-add-form { margin-top: 12px; display: flex; gap: 8px; }
+.account-add-form { margin-top: 12px; display: grid; grid-template-columns: minmax(0,1fr) 88px auto; gap: 8px; }
 .account-add-form[hidden] { display: none; }
 .profile-notifications { grid-column: 1 / -1; }
 .profile-notification-list { margin: 12px 0 0; padding: 0; display: grid; gap: 7px; list-style: none; }
@@ -569,7 +594,7 @@ html[data-active-view="transactions"] .workspace { display: grid; grid-template-
 .recurring-amount { margin-top: 12px; font: 650 15px var(--mono); }
 .recurring-amount.income { color: var(--income); }
 .recurring-amount.expense { color: var(--expense); }
-.recurring-item-foot { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+.recurring-item-foot { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); flex-wrap: wrap; }
 .recurring-due, .recurring-active-toggle { color: var(--muted); font-size: 8px; }
 .recurring-empty { grid-column: 1 / -1; padding: 24px 12px; border: 1px dashed var(--border); border-radius: 14px; color: var(--muted); text-align: center; }
 .module-slot { grid-column: 1 / -1; }
@@ -1194,6 +1219,73 @@ html[data-theme="dark"] {
   body.printing-statement .finance-modal { width: 100%; max-height: none; padding: 0; overflow: visible; border: 0; box-shadow: none; color: #111; }
   body.printing-statement .finance-modal-head, body.printing-statement .statement-totals, body.printing-statement .statement-table-wrap { color: #111; }
 }
+.rail-btn { overflow: visible; }
+.rail-active-indicator { display: none; }
+.rail-btn.active .rail-active-indicator, .rail-btn[aria-current="page"] .rail-active-indicator {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: 38px;
+  height: 38px;
+  display: block;
+  border: 1px solid rgba(110,231,183,.42);
+  border-radius: 12px;
+  background: linear-gradient(145deg,rgba(110,231,183,.23),rgba(16,185,129,.12));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.1),0 0 18px rgba(16,185,129,.1);
+  pointer-events: none;
+  transform: translate(-50%,-50%);
+}
+.rail-btn.active, .rail-btn[aria-current="page"] { border-color: transparent; background: transparent; }
+.rail-btn > svg, .rail-btn > span:not(.rail-active-indicator) { position: relative; z-index: 1; }
+.sidebar-expanded .rail-btn.active .rail-active-indicator, .sidebar-expanded .rail-btn[aria-current="page"] .rail-active-indicator { left: 21px; }
+.sidebar-expanded .rail-btn.active::before, .sidebar-expanded .rail-btn[aria-current="page"]::before { left: 3px; }
+.rail-profile-copy small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.history-heading { margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.history-heading .card-title { margin: 0; }
+.history-tools { align-items: center; }
+.dashboard-table th, .dashboard-table td, .statement-table th, .statement-table td { font-size: 11px; }
+.dashboard-table th, .statement-table th { font-size: 10px; }
+.dashboard-kpi-top, .dashboard-kpi-foot, .category-insight-list li { font-size: 11px; }
+.category-insight-list strong { font-size: 11px; }
+.category-insight-list small { font-size: 10px; }
+.dashboard-layer-heading h2, .card-title { font-size: 16px; }
+.dashboard-kpi-card strong { font-size: clamp(20px,2vw,27px); font-variant-numeric: tabular-nums; }
+.bento-title, .dashboard-card-head h2 { font-size: 15px; }
+.dashboard-category-card .vertical-bar-label, .funnel-stage-name { font-size: 10px; }
+.dashboard-category-card .vertical-bar-value { font-size: 9px; }
+.dashboard-table-amount, .tx-amount, .activity-amount, .bento-rate, .balance-value { font-variant-numeric: tabular-nums; }
+.dashboard-disclaimer, .section-head p, .bento-caption, .field label { font-size: 12px; }
+.input, .btn, .cmd-item, .profile-notification { font-size: 12px; }
+.dashboard-category-card .vertical-bars { height: 122px; }
+html[data-theme="obsidian"] .dashboard-upgrade-card { background: #2A2418; border-color: rgba(232,185,79,.24); }
+html[data-theme="obsidian"] .dashboard-upgrade-card h2 { color: #F7F1E5; }
+html[data-theme="obsidian"] .dashboard-upgrade-card ul { color: #D7C9A9; }
+html[data-theme="obsidian"] .dashboard-metric, html[data-theme="obsidian"] .bento-mini { background: #252219; }
+html[data-theme="obsidian"] .vertical-bar-track, html[data-theme="obsidian"] .tickbar i { background: #312A1D; }
+html[data-theme="obsidian"] .dashboard-member-avatar { border-color: #30291D; color: #F7F1E5; }
+html[data-theme="obsidian"] .category-pills span { background: #302A20; color: #D7C9A9; }
+html[data-theme="obsidian"] .category-pills span:last-child, html[data-theme="obsidian"] .dashboard-active-icon,
+html[data-theme="obsidian"] .dashboard-plus { background: rgba(232,185,79,.16); color: #F2CD78; }
+html[data-theme="obsidian"] .period-toggle, html[data-theme="obsidian"] .pills { background: #252219; }
+html[data-theme="obsidian"] .period-toggle button[aria-pressed="true"], html[data-theme="obsidian"] .pills-slider { background: #A87824; }
+html[data-theme="obsidian"] .profile-plan-card { background: linear-gradient(135deg,#211E17,#483719); }
+html[data-theme="obsidian"] .icon-rail { background: #17140E; border-color: #352C1D; }
+html[data-theme="obsidian"] .rail-btn.active, html[data-theme="obsidian"] .rail-btn[aria-current="page"] { color: #FFF4D5; }
+html[data-theme="obsidian"] .rail-btn.active::before, html[data-theme="obsidian"] .rail-btn[aria-current="page"]::before { background: #E8B94F; box-shadow: 0 0 10px rgba(232,185,79,.58); }
+html[data-theme="obsidian"] .rail-btn.active .rail-active-indicator, html[data-theme="obsidian"] .rail-btn[aria-current="page"] .rail-active-indicator { border-color: rgba(232,185,79,.44); background: linear-gradient(145deg,rgba(232,185,79,.24),rgba(168,120,36,.12)); box-shadow: inset 0 1px 0 rgba(255,255,255,.1),0 0 18px rgba(232,185,79,.1); }
+html[data-theme="obsidian"] .rail-theme { color: #F2CD78; }
+html[data-theme="obsidian"] .rail-avatar { border-color: rgba(232,185,79,.42); }
+@media (max-width: 680px) {
+  .history-heading { align-items: flex-start; flex-direction: column; }
+  .sidebar-expanded .rail-btn.active .rail-active-indicator, .sidebar-expanded .rail-btn[aria-current="page"] .rail-active-indicator { left: 50%; }
+  .sidebar-expanded .rail-btn.active::before, .sidebar-expanded .rail-btn[aria-current="page"]::before { left: -5px; }
+}
+@media (max-width: 430px) {
+  .account-add-form { grid-template-columns: minmax(0,1fr) 76px; }
+  .account-add-form .input { min-width: 0; }
+  .account-add-form .btn { grid-column: 1 / -1; }
+}
 </style>
 </head>
 <body>
@@ -1364,7 +1456,7 @@ html[data-theme="dark"] {
         </article>
         <article class="card dashboard-kpi-card">
           <div class="dashboard-kpi-top"><span>Serbest Nakit &amp; Yatırım Gücü</span><span class="dashboard-kpi-chip" id="dashboard-liquidity-ratio">%0</span></div>
-          <strong id="dashboard-kpi-liquid">₺0,00</strong><div class="dashboard-kpi-foot"><span id="dashboard-liquidity-caption">Nakit tamponu</span><span id="dashboard-invested-caption">Yatırım ₺0,00</span></div>
+          <strong id="dashboard-kpi-liquid">₺0,00</strong><div class="dashboard-kpi-foot"><span id="dashboard-liquidity-caption">Nakit tamponu</span><span id="dashboard-invested-caption">Yatırım ₺0,00</span></div><div class="dashboard-disclaimer" id="dashboard-liquid-fx">Döviz karşılığı yükleniyor…</div>
         </article>
       </section>
 
@@ -1445,7 +1537,7 @@ html[data-theme="dark"] {
         <div class="dashboard-three-grid">
           <article class="card dashboard-mini-panel"><div class="bento-top"><h3>Tasarruf Hedefleri</h3><button type="button" class="btn" data-switch-view="goals">Hedefleri Aç</button></div><p>Hedef ilerlemesi mevcut simülasyon kayıtlarına dayanır.</p><ul class="dashboard-goal-list" id="dashboard-goal-list"></ul></article>
           <article class="card dashboard-mini-panel"><div class="bento-top"><h3>Yaklaşan Ödemeler</h3><button type="button" class="btn" data-switch-view="recurring">Ödemeleri Aç</button></div><p>Aktif düzenli ödeme kayıtlarından sonraki tarihler.</p><ul class="dashboard-upcoming-list" id="dashboard-upcoming-list"></ul></article>
-          <article class="card dashboard-mini-panel"><div class="bento-top"><h3>Piyasa &amp; Kur Özeti</h3><button type="button" class="btn" data-switch-view="markets">Piyasaları Aç</button></div><p class="dashboard-market-row"><span>USD / TRY</span><strong>Sağlayıcı bekleniyor</strong><span class="dashboard-kpi-chip">—</span></p><p class="dashboard-market-row"><span>EUR / TRY</span><strong>Sağlayıcı bekleniyor</strong><span class="dashboard-kpi-chip">—</span></p><p class="dashboard-market-row"><span>Gram Altın · BIST 100 · Kripto</span><strong>Bağlı değil</strong><span class="dashboard-kpi-chip">—</span></p><div class="dashboard-disclaimer">Canlı piyasa verisi sağlayıcısı bağlı değil; fiyat veya getiri tahmini gösterilmez.</div></article>
+          <article class="card dashboard-mini-panel"><div class="bento-top"><h3>Piyasa &amp; Kur Özeti</h3><button type="button" class="btn" data-switch-view="markets">Piyasaları Aç</button></div><p class="dashboard-market-row"><span>USD / TRY</span><strong id="dashboard-usdtry">Yükleniyor…</strong><span class="dashboard-kpi-chip">Canlı</span></p><p class="dashboard-market-row"><span>EUR / TRY</span><strong id="dashboard-eurtry">Yükleniyor…</strong><span class="dashboard-kpi-chip">Canlı</span></p><p class="dashboard-market-row"><span>Gram Altın · BTC / USDT</span><strong id="dashboard-gold-btc">Yükleniyor…</strong><span class="dashboard-kpi-chip">Canlı</span></p><div class="dashboard-disclaimer" id="dashboard-market-status">Piyasa verisi yükleniyor; bağlantı kurulamazsa son güvenli gösterge kullanılır.</div></article>
         </div>
       </section>
 
@@ -1568,6 +1660,7 @@ html[data-theme="dark"] {
             <div class="members-strip" id="account-members" aria-live="polite"></div>
             <form class="account-add-form" id="account-add-form" hidden>
               <input class="input" id="account-new-name" type="text" maxlength="32" placeholder="Yeni hesap adı" aria-label="Yeni hesap adı">
+              <select class="input" id="account-new-currency" aria-label="Hesap para birimi"><option value="TRY">TRY</option><option value="USD">USD</option><option value="EUR">EUR</option></select>
               <button type="submit" class="btn btn-accent"><iconify-icon icon="lucide:plus"></iconify-icon>Hesap Ekle</button>
             </form>
           </article>
@@ -1764,7 +1857,7 @@ html[data-theme="dark"] {
         </aside>
 
         <div class="card" id="history-card">
-          <h2 class="card-title"><iconify-icon icon="lucide:history"></iconify-icon>İşlem Geçmişi</h2>
+          <div class="history-heading"><h2 class="card-title"><iconify-icon icon="lucide:history"></iconify-icon>Son İşlemler</h2><button class="btn" type="button" id="csv-import-open"><iconify-icon icon="lucide:file-up"></iconify-icon>Ekstre İçe Aktar</button></div>
 
           <div class="history-tools">
             <div class="pills" id="filter-pills">
@@ -1822,7 +1915,7 @@ html[data-theme="dark"] {
       <section id="investments-module" class="spa-section" data-views="investments" aria-label="Yatırım ve portföy takibi">
         <div class="section-head"><h2><iconify-icon icon="lucide:chart-no-axes-combined"></iconify-icon>Yatırım &amp; Portföy Takibi</h2><p>Manuel portföy kayıtları; piyasa değerleri kullanıcı tarafından güncellenir, otomatik fiyat akışı yoktur.</p></div>
         <div class="saas-page-grid">
-          <article class="card saas-page-card"><h3>Portföy Özeti</h3><p>Toplam maliyet ve kullanıcı tarafından girilen güncel değer.</p><div class="dashboard-kpi-foot"><span>Yatırılan maliyet</span><strong id="portfolio-cost-total">₺0,00</strong></div><div class="dashboard-kpi-foot"><span>Girilen piyasa değeri</span><strong id="portfolio-market-total">₺0,00</strong></div><div class="dashboard-kpi-foot"><span>Fark</span><strong id="portfolio-change-total">₺0,00</strong></div></article>
+          <article class="card saas-page-card"><h3>Portföy Özeti</h3><p>Toplam maliyet ve kullanıcı tarafından girilen güncel değer.</p><div class="dashboard-kpi-foot"><span>Yatırılan maliyet</span><strong id="portfolio-cost-total">₺0,00</strong></div><div class="dashboard-kpi-foot"><span>Girilen piyasa değeri</span><strong id="portfolio-market-total">₺0,00</strong></div><div class="dashboard-kpi-foot"><span>Fark</span><strong id="portfolio-change-total">₺0,00</strong></div><div class="dashboard-disclaimer" id="portfolio-market-equivalent">USD / EUR karşılığı yükleniyor…</div></article>
           <article class="card saas-page-card"><h3>Varlık Ekle / Güncelle</h3><p>Bu kayıtlar finansal işlem defterinden ayrıdır.</p><form class="saas-form" id="portfolio-form"><div class="field"><label for="portfolio-name">Varlık adı</label><input class="input" id="portfolio-name" maxlength="60" placeholder="Örn. BIST 30 fonu" required></div><div class="field"><label for="portfolio-type">Varlık türü</label><select class="input" id="portfolio-type"><option>Fon</option><option>Hisse</option><option>Altın</option><option>Kripto</option><option>Diğer</option></select></div><div class="field"><label for="portfolio-cost">Maliyet (₺)</label><input class="input" id="portfolio-cost" type="number" min="0.01" step="0.01" required></div><div class="field"><label for="portfolio-value">Güncel değer (₺)</label><input class="input" id="portfolio-value" type="number" min="0" step="0.01" required></div><button class="btn btn-accent span-all" type="submit">Portföye Ekle</button></form></article>
           <article class="card saas-page-card span-all"><h3>Portföy Varlıkları</h3><div id="portfolio-list" class="saas-data-list"></div></article>
         </div>
@@ -1843,15 +1936,15 @@ html[data-theme="dark"] {
       </section>
 
       <section id="markets-module" class="spa-section" data-views="markets" aria-label="Piyasa ve kur takibi">
-        <div class="section-head"><h2><iconify-icon icon="lucide:chart-candlestick"></iconify-icon>Serbest Nakit, Döviz &amp; Yatırım Gücü</h2><p>Kurlar yerel simülasyondur; gerçek zamanlı veri veya yatırım tavsiyesi değildir.</p></div>
+        <div class="section-head"><h2><iconify-icon icon="lucide:chart-candlestick"></iconify-icon>Serbest Nakit, Döviz &amp; Yatırım Gücü</h2><p>Ücretsiz piyasa verisi sağlayıcılarından güncellenir; kesinti halinde son bilinen değerler kullanılır. Yatırım tavsiyesi değildir.</p></div>
         <div class="market-quote-grid" id="market-quote-grid"></div>
         <div class="market-tool-grid">
-          <article class="card saas-page-card"><h3>Hızlı Çevirici</h3><div class="field"><label for="market-convert-amount">Tutar</label><input class="input" id="market-convert-amount" type="number" min="0" step="0.01" value="100"></div><div class="field"><label for="market-convert-pair">Dönüşüm</label><select class="input" id="market-convert-pair"><option value="USD/TRY">USD → TRY</option><option value="EUR/TRY">EUR → TRY</option><option value="TRY/USD">TRY → USD</option><option value="TRY/EUR">TRY → EUR</option><option value="Gram Altın">TRY → Gram Altın</option></select></div><div class="market-result" id="market-convert-result" aria-live="polite"></div></article>
+          <article class="card saas-page-card"><h3>Hızlı Çevirici</h3><div class="field"><label for="market-convert-amount">Tutar</label><input class="input" id="market-convert-amount" type="number" min="0" step="0.01" value="100"></div><div class="field"><label for="market-convert-pair">Dönüşüm</label><select class="input" id="market-convert-pair"><option value="USD/TRY">USD → TRY</option><option value="EUR/TRY">EUR → TRY</option><option value="TRY/USD">TRY → USD</option><option value="TRY/EUR">TRY → EUR</option><option value="Gram Altın">TRY → Gram Altın</option><option value="BTC/USDT">BTC → USDT</option></select></div><div class="market-result" id="market-convert-result" aria-live="polite"></div></article>
           <article class="card saas-page-card"><h3>Varlık Al / Sat Simülatörü</h3><form id="market-trade-form" class="saas-form"><div class="field"><label for="market-trade-asset">Varlık</label><select class="input" id="market-trade-asset"><option value="USD/TRY">USD</option><option value="EUR/TRY">EUR</option><option value="Gram Altın">Gram Altın</option><option value="BTC/TRY">BTC</option><option value="BIST 100">BIST 100</option></select></div><div class="field"><label for="market-trade-side">İşlem</label><select class="input" id="market-trade-side"><option value="buy">Al</option><option value="sell">Sat</option></select></div><div class="field"><label for="market-trade-amount">Miktar</label><input class="input" id="market-trade-amount" type="number" min="0.000001" step="any" required></div><button class="btn btn-accent" type="submit">Simülasyonu Kaydet</button></form><p class="market-disclaimer">Alım ve satım simülasyonları işlem defterinize kaydedilir. Gerçek emir iletimi yapılmaz.</p></article>
         </div>
         <div class="saas-page-grid">
           <article class="card saas-page-card"><h3>İzleme Listesi</h3><p>Varlıkları seçin; fiyatlar için güvenilir bir veri sağlayıcısı bağlantısı gerekir.</p><div class="market-watch-options"><label><input type="checkbox" data-market-watch="USD/TRY"> USD / TRY</label><label><input type="checkbox" data-market-watch="EUR/TRY"> EUR / TRY</label><label><input type="checkbox" data-market-watch="Gram Altın"> Gram Altın</label><label><input type="checkbox" data-market-watch="BIST 100"> BIST 100</label><label><input type="checkbox" data-market-watch="BTC/TRY"> BTC / TRY</label></div></article>
-          <article class="card saas-page-card"><h3>Veri Durumu</h3><div class="market-provider-state"><span class="pulse-dot"></span><strong>Yerel simülasyon</strong></div><p>Fiyatlar örnek amaçlıdır ve canlı kotasyon değildir. Piyasaya bağlı işlem yapılmaz.</p></article>
+          <article class="card saas-page-card"><h3>Veri Durumu</h3><div class="market-provider-state"><span class="pulse-dot"></span><strong id="market-data-status-label">API yükleniyor</strong></div><p>Kur ve kotasyonlar ücretsiz sağlayıcılardan güncellenir; ağ/API kesintisinde son önbellek veya gösterge değerleri kullanılır. Emir iletimi yapılmaz.</p></article>
           <article class="card saas-page-card span-all"><h3>Takip Edilen Piyasalar</h3><div id="market-watch-list" class="saas-data-list"></div></article>
         </div>
       </section>
@@ -1955,7 +2048,7 @@ html[data-theme="dark"] {
       <section id="recurring-module" class="spa-section" data-views="recurring" aria-label="Düzenli gelir ve sabit giderler">
         <div class="section-head">
           <h2><iconify-icon icon="lucide:repeat"></iconify-icon>Düzenli Gelir ve Sabit Giderler</h2>
-          <p>Tekrarlayan kalemlerinizi ve yaklaşan ödeme günlerini yönetin.</p>
+          <p>Maaş, kira, faturalar ve abonelikleri planlayın; vadesi gelenleri tek tıkla veya otomatik işleyin.</p>
         </div>
         <div class="recurring-summary">
           <article class="card recurring-summary-card"><span>Toplam Sabit Gelir</span><strong id="recurring-income-total">₺0,00</strong></article>
@@ -2107,12 +2200,12 @@ html[data-theme="dark"] {
     <header class="finance-modal-head"><div><h2 id="quick-transaction-title">Yeni İşlem</h2><p>İşlem yerel finans defterinize kaydedilir.</p></div><button class="finance-close" type="button" data-modal-close aria-label="Pencereyi kapat"><iconify-icon icon="lucide:x"></iconify-icon></button></header>
     <form class="finance-form" id="quick-transaction-form">
       <div class="finance-segment" role="group" aria-label="İşlem türü"><button type="button" data-quick-type="expense" aria-pressed="true">Gider</button><button type="button" data-quick-type="income" aria-pressed="false">Gelir</button><button type="button" data-quick-type="transfer" aria-pressed="false">Transfer</button></div>
-      <div class="field"><label for="quick-tx-amount">Tutar (₺)</label><input class="input" id="quick-tx-amount" type="number" min="0.01" step="0.01" required></div>
+      <div class="field"><label for="quick-tx-amount">Tutar (<span data-quick-currency-label>TRY</span>)</label><input class="input" id="quick-tx-amount" type="number" min="0.01" step="0.01" required></div>
       <div class="field"><label for="quick-tx-date">Tarih</label><input class="input" id="quick-tx-date" type="date" required></div>
       <div class="field span-all"><label for="quick-tx-description">Açıklama</label><input class="input" id="quick-tx-description" maxlength="80" placeholder="Örn. Market alışverişi" required></div>
       <div class="field" data-quick-category-field><label for="quick-tx-category">Kategori</label><select class="input" id="quick-tx-category"></select></div>
       <div class="field" data-quick-account-field><label for="quick-tx-account">Hesap</label><select class="input" id="quick-tx-account"></select></div>
-      <div class="field span-all" data-quick-transfer-fields hidden><label for="quick-tx-transfer-to">Hedef hesap</label><select class="input" id="quick-tx-transfer-to"></select></div>
+      <div class="field span-all" data-quick-transfer-fields hidden><label for="quick-tx-transfer-to">Hedef hesap</label><select class="input" id="quick-tx-transfer-to"></select><small class="market-disclaimer" id="quick-transfer-conversion"></small></div>
       <button class="btn btn-accent span-all" type="submit">İşlemi Kaydet</button>
     </form>
   </section>
@@ -2120,6 +2213,7 @@ html[data-theme="dark"] {
 <div class="finance-backdrop" id="card-limit-backdrop" aria-hidden="true"><section class="finance-modal" role="dialog" aria-modal="true" aria-labelledby="card-limit-title"><header class="finance-modal-head"><div><h2 id="card-limit-title">Aylık Kart Limiti</h2><p>Limit değişikliği bu cihazda saklanır.</p></div><button class="finance-close" type="button" data-modal-close aria-label="Kapat"><iconify-icon icon="lucide:x"></iconify-icon></button></header><div class="limit-control"><label for="card-limit-range">Aylık üst sınır <strong id="card-limit-value">₺35.000</strong></label><input id="card-limit-range" type="range" min="1000" max="250000" step="1000" value="35000"><button class="btn btn-accent" type="button" id="card-limit-save">Limiti Kaydet</button></div></section></div>
 <div class="finance-backdrop" id="new-card-backdrop" aria-hidden="true"><section class="finance-modal" role="dialog" aria-modal="true" aria-labelledby="new-card-title"><header class="finance-modal-head"><div><h2 id="new-card-title">Sanal Kart Oluştur</h2><p>Yeni demo kartını seçtiğin görünümle kaydet.</p></div><button class="finance-close" type="button" data-modal-close aria-label="Kapat"><iconify-icon icon="lucide:x"></iconify-icon></button></header><form class="finance-form" id="new-card-form"><div class="field span-all"><label for="new-card-name">Kart adı</label><input class="input" id="new-card-name" maxlength="32" placeholder="Günlük harcamalar" required></div><div class="field span-all"><label for="new-card-color">Kart görünümü</label><select class="input" id="new-card-color"><option value="emerald">Zümrüt</option><option value="obsidian">Obsidyen Siyah</option><option value="gold">Altın</option></select></div><button class="btn btn-accent span-all" type="submit">Kart Oluştur</button></form></section></div>
 <div class="finance-backdrop" id="statement-backdrop" aria-hidden="true"><section class="finance-modal wide" role="dialog" aria-modal="true" aria-labelledby="statement-title"><header class="finance-modal-head"><div><h2 id="statement-title">Aylık Hesap Özeti</h2><p id="statement-period"></p></div><button class="finance-close" type="button" data-modal-close aria-label="Kapat"><iconify-icon icon="lucide:x"></iconify-icon></button></header><div id="statement-content"></div><div class="saas-report-actions"><button class="btn btn-accent" type="button" id="statement-print"><iconify-icon icon="lucide:printer"></iconify-icon>Yazdır / PDF Kaydet</button><button class="btn" type="button" id="statement-csv"><iconify-icon icon="lucide:download"></iconify-icon>CSV İndir</button></div></section></div>
+<div class="finance-backdrop" id="csv-import-backdrop" aria-hidden="true"><section class="finance-modal wide" role="dialog" aria-modal="true" aria-labelledby="csv-import-title"><header class="finance-modal-head"><div><h2 id="csv-import-title">Banka Ekstresi İçe Aktar</h2><p>CSV dosyanız bu tarayıcıda analiz edilir; otomatik kategorilendirme ve önizleme sonrası içe alınır.</p></div><button class="finance-close" type="button" data-modal-close aria-label="Kapat"><iconify-icon icon="lucide:x"></iconify-icon></button></header><form id="csv-import-form"><div class="field"><label for="csv-import-file">CSV dosyası</label><input class="input" id="csv-import-file" type="file" accept=".csv,text/csv" required></div><div id="csv-import-preview" class="statement-table-wrap" aria-live="polite"></div><p id="csv-import-message" class="market-disclaimer" role="status"></p><button class="btn btn-accent" id="csv-import-submit" type="submit" disabled>İşlemleri İçe Aktar</button></form></section></div>
 
 <div id="toast-stack" aria-live="polite"></div>
 
@@ -2317,6 +2411,12 @@ html[data-theme="dark"] {
 
     const railNav = document.getElementById('rail-nav');
     const railItems = [...(railNav?.querySelectorAll('.rail-btn') || [])];
+    railItems.forEach((button) => {
+      const indicator = document.createElement('span');
+      indicator.className = 'rail-active-indicator';
+      indicator.setAttribute('aria-hidden', 'true');
+      button.prepend(indicator);
+    });
     const railGroup = {
       items: railItems,
       activate(el, triggerCallback = true) {
@@ -2502,5 +2602,13 @@ html[data-theme="dark"] {
 <script src="budgets.js"></script>
 <script src="workspace-modules.js"></script>
 <script src="fintech-tools.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js')
+      .catch((error) => console.warn('VaultFlow: service worker registration failed.', error));
+  });
+}
+</script>
 </body>
 </html>
